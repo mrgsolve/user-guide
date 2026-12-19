@@ -4,41 +4,41 @@
 source("setup.R")
 ```
 
-
 Input data sets are used in mrgsolve to allow the user to specify
 interventions and input data items.
 
 Please see the mrgsolve help topic `?exdatasets` for examples of all of the
-data sets discussed in this chapter.  The example data sets are embedded in the
+data sets discussed in this chapter. The example data sets are embedded in the
 mrgsolve package and may be used at any time.
 
 ## Overview {#sec-datasets}
+
 Data sets are the primary mechanism for establishing the scope of your
-simulations in `mrsolve`, including individuals, interventions, observation
-times, and parameter values.  For both `data_set` and `idata_set` (see below),
+simulations in `mrgsolve`, including individuals, interventions, observation
+times, and parameter values. For both `data_set` and `idata_set` (see below),
 you may include columns in the data sets that have the same names as the
 parameters in your model (@sec-component-param, @sec-block-param).
 mrgsolve can recognize these columns and update the parameter list as the
-simulation proceeds.  This process is of key importance when planning and
+simulation proceeds. This process is of key importance when planning and
 executing complex simulations and is further discussed in section
 @sec-topic-parameter-update.
 
-
 ## Event data sets (`data`) {#sec-data-set}
-Event data sets are entered as `data.frame`, with one event per row.  Events may
-be observations, doses, or other type events.  In mrgsolve documentation, we
+
+Event data sets are entered as `data.frame`, with one event per row. Events may
+be observations, doses, or other type events. In mrgsolve documentation, we
 refer to these data sets as `data` or `data_set` (after the function that is
 used to associate the data set with the model object prior to simulation).
 
 Event data sets have several special column names that mrgsolve is always
 aware of:
 
-* `ID` the subject id.  This id does not need to be unique in the `data_set`:
-mrgsolve detects an new individual when the current value of `ID` is different
-from the immediate preceding value of `ID`.  However, we always recommend using
-unique `ID`.
+* `ID` the subject id. This id does not need to be unique in the `data_set`:
+  mrgsolve detects a new individual when the current value of `ID` is different
+  from the immediate preceding value of `ID`. However, we always recommend
+  using unique `ID`.
 * `time` or `TIME`: states the time of the data record
-* `evid` or `EVID`: the event id indicator.  `evid` can take the values:
+* `evid` or `EVID`: the event id indicator. `evid` can take the values:
 
     - __0__ = observation record; the ODE solver is not reset
     - __1__ = dosing event (bolus or infusion)
@@ -47,70 +47,72 @@ unique `ID`.
     - __4__ = reset and dose
     - __8__ = replace the amount in the compartment with `amt`
     - Other values for `EVID` are allowed; usually these are chosen to
-      identify specific landmark times in a simulation to enable 
+      identify specific landmark times in a simulation to enable
       internal decision-making.
       - `EVID` less than 100 is processed just like `EVID` 2: the record
-        is treated like a dosing record with a reset of the ODE solver  
-        inserting a hard discontinuity in the simulation, but no actual dose; this is associated with a small performance hit identical to what you 
-        get when there's a dose, so use this only when needed. 
-      - `EVID` 100 or greater is processed like like `EVID` 2, but there is 
-        not a restart of the ODE solver; use these `EVID` when you need the 
+        is treated like a dosing record with a reset of the ODE solver
+        inserting a hard discontinuity in the simulation, but no actual
+        dose; this is associated with a small performance hit identical to
+        what you get when there's a dose, so use this only when needed.
+      - `EVID` 100 or greater is processed like `EVID` 2, but there is
+        not a restart of the ODE solver; use these `EVID` when you need the
         model to pass through certain times so you can monitor the system
         internally but you don't need ODE solver reset.
 
 * `amt` or `AMT`: the dose amount (if `evid==1`)
-* `cmt` or `CMT`: the dosing compartment number.  This may also be a character
-value naming the compartment name.  The compartment number must be consistent 
-with the number of compartments in the model for dosing records (`evid`==1).  
-For observation records, a `cmt` value of 0 is acceptable.  Use a negative 
-compartment number with `evid` 2 to turn a compartment off.  
+* `cmt` or `CMT`: the dosing compartment number. This may also be a character
+  value naming the compartment name. The compartment number must be consistent
+  with the number of compartments in the model for dosing records (`evid`==1).
+  For observation records, a `cmt` value of 0 is acceptable. Use a negative
+  compartment number with `evid` 2 to turn a compartment off.
 * `rate` or `RATE`: if non-zero and `evid=1` or `evid=4`, implements a
-zero-order infusion of duration `F_CMT*amt/rate`, where `F_CMT` is the
-bioavailability fraction for the dosing compartment.  Use `rate = -1` to model
-the infusion rate and `rate = -2` to model the infusion duration, both in
-`$MAIN` (see @sec-block-main, @sec-spec-f, @sec-spec-r,
-@sec-spec-d).
+  zero-order infusion of duration `F_CMT*amt/rate`, where `F_CMT` is the
+  bioavailability fraction for the dosing compartment. Use `rate = -1` to model
+  the infusion rate and `rate = -2` to model the infusion duration, both in
+  `$MAIN` (see @sec-block-main, @sec-spec-f, @sec-spec-r,
+  @sec-spec-d).
 * `ii` or `II`: inter-dose interval; `ii=24` means daily dosing when the model
-time unit is hours
+  time unit is hours
 * `addl` or `ADDL`: additional doses; a non-zero value in `addl` requires
-non-zero `ii` on the same record
-* `ss` or `SS` steady state indicator; use 1 to implement steady-state dosing; 0
-otherwise.  mrgsolve also recognizes dosing records where `ss=2`.  This allows
-combination of different steady state dosing regimens under linear kinetics
-(e.g. 10 mg QAM and 20 mg QPM daily to steady state).
+  non-zero `ii` on the same record
+* `ss` or `SS` steady state indicator; use 1 to implement steady-state dosing;
+  0 otherwise. mrgsolve also recognizes dosing records where `ss=2`. This
+  allows combination of different steady state dosing regimens under linear
+  kinetics (e.g. 10 mg QAM and 20 mg QPM daily to steady state).
 
 The column names in the preceding list were written either as lower case form
-(e.g. `amt`) or upper case form (e.g. `AMT`).  Either may be used, however
-the data set will be checked for consistency of usage.  An error will be 
+(e.g. `amt`) or upper case form (e.g. `AMT`). Either may be used, however
+the data set will be checked for consistency of usage. An error will be
 issued in case a mixture of lower and upper case names are found.
 
 In addition to these special column names, mrgsolve will recognize columns in
 `data_set` that have the same name as items in the parameter list (see
-@sec-block-param and @sec-component-param).  When mrgsolve sees that the
+@sec-block-param and @sec-component-param). When mrgsolve sees that the
 names match up, it will update the values of those matching names based on what
-it finds as it moves through the data set (see 
+it finds as it moves through the data set (see
 @sec-topic-parameter-update).
 
 ### Two types of `data_set`
+
 mrgsolve distinguishes between two types of data sets: data sets that have *at
-least one observation record*  (`evid=0`) and data sets that have *no records
+least one observation record* (`evid=0`) and data sets that have *no records
 with `evid=0`*.
 
 * __Full data sets__ have a mix of observations and dosing events (likely, but
-not required).  When mrgsolve finds one record with `evid=0`, it assumes that
-__ALL__ output observation times are to come from the data set. In this case the
-simulation output time grid discussed in @sec-component-stime is ignored and
-only observations found in the data set appear in the simulated output.  Use
-full data sets when you want a highly customized sampling schedule or you are
-working with a clinical data set.
-* __Condensed data sets__ have no records with `evid=0`.  In this case,
-mrgsolve will fill the simulated output with observations at times specified
-by the output time grid (@sec-component-stime and see 
-@sec-topic-designs too).  These are very convenient to use because there is less
-data assembly burden and output data sets can easily be created with very dense
-sampling scheme or highly customized sampling schemes with very little work.
-Use a condensed data set when you want a uniform set of sampling times for all
-subjects in the data set.
+  not required). When mrgsolve finds one record with `evid=0`, it assumes that
+  __ALL__ output observation times are to come from the data set. In this case
+  the simulation output time grid discussed in @sec-component-stime is ignored
+  and only observations found in the data set appear in the simulated output.
+  Use full data sets when you want a highly customized sampling schedule or you
+  are working with a clinical data set.
+* __Condensed data sets__ have no records with `evid=0`. In this case,
+  mrgsolve will fill the simulated output with observations at times specified
+  by the output time grid (@sec-component-stime and see
+  @sec-topic-designs too). These are very convenient to use because there is
+  less data assembly burden and output data sets can easily be created with
+  very dense sampling scheme or highly customized sampling schemes with very
+  little work. Use a condensed data set when you want a uniform set of sampling
+  times for all subjects in the data set.
 
 __Example of condensed data set__
 
@@ -118,6 +120,7 @@ __Example of condensed data set__
 data(extran1, package = "mrgsolve")
 extran1
 ```
+
 See `?exdatasets` in the `R` help system after loading mrgsolve.
 
 __Example of full data set__
@@ -134,18 +137,19 @@ __Augmenting observations in a clinical data set__
 Occasionally, we want to simulate from a clinical data set (with observation
 records as actually observed in a population of patients) but we also want to
 augment those observations with a regular sequence of times (for example, to
-make a smooth profile on a plot).  In that case, you can set `obsaug  = TRUE`
+make a smooth profile on a plot). In that case, you can set `obsaug  = TRUE`
 when calling `mrgsim`.
 
 For example:
+
 ```{r obsaug-1}
 mod <- house()
 
 out <- 
   mod %>%
-    data_set(exTheoph, ID==1) %>%
-    carry.out(a.u.g) %>%
-    obsaug %>%
+    data_set(filter(exTheoph, ID==1)) %>%
+    carry_out(a.u.g) %>%
+    obsaug() %>%
     mrgsim(end = 24, delta = 1)
 
 out
@@ -154,28 +158,27 @@ out %>% select(time) %>% unlist() %>% unname()
 
 ```
 
-`obsaug` requests that the data set be augmented with observations from the
-simulation time grid.  We can optionally request an indicator called `a.u.g` to
+`obsaug()` requests that the data set be augmented with observations from the
+simulation time grid. We can optionally request an indicator called `a.u.g` to
 appear in the output that takes value of 1 for augmented observations and 0 for
 observations from the data set.
 
-
 ### Sorting requirements
-The `ID`s in the data set can appear in any order.  However, an error will be
-generated if `time` on any record is less that `time` on the previous record
-within any `ID`.
 
+The `ID`s in the data set can appear in any order. However, an error will be
+generated if `time` on any record is less than `time` on the previous record
+within any `ID`.
 
 ### Creating data sets
 
-There are several convenience functions provided to help you create data set 
-inputs for your simulation. 
+There are several convenience functions provided to help you create data set
+inputs for your simulation.
 
 #### `expand.ev()`
 
 The `expand.ev` function will create a data set with all combinations of your
-inputs. For example, to create a data set of 3 people receiving 250 mg 
-and 3 individuals receiving 500 mg, with each dose administered every 8 hours 
+inputs. For example, to create a data set of 3 people receiving 250 mg
+and 3 individuals receiving 500 mg, with each dose administered every 8 hours
 for 12 total doses
 
 ```{r}
@@ -184,8 +187,9 @@ data <- expand.ev(ID = 1:3, amt = c(250, 500), ii = 8, addl = 11)
 data
 ```
 
-Notice that `expand.ev` assumes that `time` is 0 and `cmt` is 1.  To dose as a
+Notice that `expand.ev` assumes that `time` is 0 and `cmt` is 1. To dose as a
 2-hour infusion into the second compartment use:
+
 ```{r}
 
 data <- expand.ev(ID=1:3, amt=250, rate=125, ii=8, addl=11, cmt=2)
@@ -193,11 +197,10 @@ data <- expand.ev(ID=1:3, amt=250, rate=125, ii=8, addl=11, cmt=2)
 data
 ```
 
-
 #### `as_data_set()`
 
-You can use the `as_data_set()` function to combine event objects or data 
-frames into a single data set input. 
+You can use the `as_data_set()` function to combine event objects or data
+frames into a single data set input.
 
 ```{r}
 e1 <- evd(amt = 250, rate = 10, ii = 24, addl = 5) %>% ev_rep(1:2)
@@ -206,12 +209,12 @@ e2 <- evd(amt = 10, ii = 12, addl = 10) %>% ev_rep(1:3)
 as_data_set(e1, e2)
 ```
 
-More examples of the `as_data_set()` pattern are provided in 
+More examples of the `as_data_set()` pattern are provided in
 @sec-event-as-data-set.
 
 #### `ev_days()`
 
-The `ev_days()` function will help you schedule events on certain days of the 
+The `ev_days()` function will help you schedule events on certain days of the
 week. For example, to give doses on Monday, Wednesday, and Friday only
 
 ```{r}
@@ -236,44 +239,47 @@ mod %>%
   plot(CP ~ time | factor(ID))
 ```
 
-Alternatively, just pass the data set to `mrgsim()`. 
+Alternatively, just pass the data set to `mrgsim()`.
 
 ```{r}
 mod %>% mrgsim(data)
 ```
 
+## Individual data sets (`idata`) {#sec-idata-set}
 
-## Individual data sets (`idata`)  {#sec-idata-set}
-Individual data sets carry individual-level data.  This individual data is used
+Individual data sets carry individual-level data. This individual data is used
 in several different ways:
 
 * __Individual-level parameters__: Just prior to simulating any individual,
-mrgsolve checks the appropriate row in `idata` (if supplied) for any columns
-with parameter names.  If parameter names are found, the parameter list is
-updated and that update remains in effect for the duration of that individual's
-data records.
-* __Individual- or group-level designs__: Each individual or group of individual
-may be assigned a different sampling design.  For example, individuals in arm 1
-may need to be simulated for 4 weeks whereas individuals in arm 2 may need to be
-simulated for 8 weeks.  `idata` may be used to identify one of several sampling
-designs for each individual or group of individuals.
+  mrgsolve checks the appropriate row in `idata` (if supplied) for any columns
+  with parameter names. If parameter names are found, the parameter list is
+  updated and that update remains in effect for the duration of that
+  individual's data records.
+* __Individual- or group-level designs__: Each individual or group of
+  individual may be assigned a different sampling design. For example,
+  individuals in arm 1 may need to be simulated for 4 weeks whereas individuals
+  in arm 2 may need to be simulated for 8 weeks. `idata` may be used to
+  identify one of several sampling designs for each individual or group of
+  individuals.
 * __Individual-level compartment initialization__: if a model has a compartment
-called `CMT` and mrgsolve finds a column in `idata` called `CMT_0`, the value
-of `CMT_0` will be used to initialize that compartment with, potentially a
-different value for each individual.  Note that there are several other ways to
-initialize compartments detailed in @sec-topic-init.
+  called `CMT` and mrgsolve finds a column in `idata` called `CMT_0`, the value
+  of `CMT_0` will be used to initialize that compartment with, potentially a
+  different value for each individual. Note that there are several other ways
+  to initialize compartments detailed in @sec-topic-init.
 
-`idata_set` are entered as `data.frame` with one unique `ID` per row.  In
-mrgsolve documentation, we refer to individual data sets  `idata` or
+`idata_set` are entered as `data.frame` with one unique `ID` per row. In
+mrgsolve documentation, we refer to individual data sets `idata` or
 `idata_set` to distinguish them from event data sets (see @sec-data-set).
 
 An `idata_set` looks like this:
+
 ```{r}
 data(exidata)
 
 exidata
 ```
-Here we have an `idata_set` with 10 subjects, one subject per row.  The `ID`
+
+Here we have an `idata_set` with 10 subjects, one subject per row. The `ID`
 column connects the data in each row to the data in a `data_set`, which also
 requires an `ID` column.
 
@@ -281,9 +287,10 @@ The `ID` column is the only required column name in `idata_set` and `ID` should
 always be a unique identifier for that row.
 
 ### Use case
+
 `idata_set` is usually helpful for implementing a batch of simulations when a
-`data_set` is not used.  The batch may be as a sensitivity analysis or for
-population simulation.  Usually, an events object is used with `idata`, but it
+`data_set` is not used. The batch may be as a sensitivity analysis or for
+population simulation. Usually, an events object is used with `idata`, but it
 is not required.
 
 Use the `idata_set` function to pass the data set into the problem.
@@ -303,54 +310,54 @@ mod %>%
 ```
 
 Because there were 10 subjects in the `idata_set`, we get 10 profiles in the
-output.  Each "individual" or "unit" received the same 100 mg dose.  We would
+output. Each "individual" or "unit" received the same 100 mg dose. We would
 use a `data_set` to assign different doses to different individuals.
 
 ## Numeric data only {#sec-numeric-only}
 
 The `data.frame` holding the `data_set` or `idata_set` may have any type of data
-in its columns.  However, only numeric data can actually get passed into the
-simulation engine.  mrgsolve will automatically look for non-numeric columns
+in its columns. However, only numeric data can actually get passed into the
+simulation engine. mrgsolve will automatically look for non-numeric columns
 and drop them from the `data_set` or `idata_set` with a warning.
 
-## Missing values 
+## Missing values
 
-If missing values (`NA`) are found in columns which match parameter names, 
-a warning will be issued and the user should expect `NaN` in the simulated 
-output if these parameters factor into the advance of the system. 
+If missing values (`NA`) are found in columns which match parameter names,
+a warning will be issued and the user should expect `NaN` in the simulated
+output if these parameters factor into the advance of the system.
 
-Starting with version 1.0.8, missing values in the following columns of 
+Starting with version 1.0.8, missing values in the following columns of
 input `data_set`s will be silently converted to `0`
 
-- `CMT`
-- `AMT`
-- `RATE`
-- `EVID`
-- `II`
-- `ADDL`
-- `SS`
+* `CMT`
+* `AMT`
+* `RATE`
+* `EVID`
+* `II`
+* `ADDL`
+* `SS`
 
-The lower case versions of these names may also include `NA` and will get 
+The lower case versions of these names may also include `NA` and will get
 converted to `0`
 
-- `cmt`
-- `amt`
-- `rate`
-- `evid`
-- `ii`
-- `addl`
-- `ss`
+* `cmt`
+* `amt`
+* `rate`
+* `evid`
+* `ii`
+* `addl`
+* `ss`
 
 `idata_set`s are not checked for missing values in these columns.
 
 ## Data set validation {#sec-valid_data_set}
 
-A the time of simulation, mrgsolve will validate the input data set, removing
+At the time of simulation, mrgsolve will validate the input data set, removing
 non-numeric columns, checking for missing values in parameter columns, checking
-compartment numbers, etc.  
+compartment numbers, etc.
 
-Users can pre-validate the data set so that this does not need to happen at 
-run time. 
+Users can pre-validate the data set so that this does not need to happen at
+run time.
 
 ```{r}
 data(exTheoph)
@@ -365,19 +372,18 @@ str(valid)
 ```
 
 This can improve efficiency when performing a very large number of replicate
-simulations on the same data set, but is unlikely to provide a meaningful 
-speed-up for a single simulation or a small number of simulations. 
+simulations on the same data set, but is unlikely to provide a meaningful
+speed-up for a single simulation or a small number of simulations.
 
 ## Data sets for use with `$PRED` {#sec-pred-data}
 
 Because there are no compartments involved, there are relaxed data set
 requirements for models that utilize `$PRED`.
 
-* `time` or `TIME` is not required as input; when this is not supplied, a 
+* `time` or `TIME` is not required as input; when this is not supplied, a
   `time` column will be included in output with value 0
 * When `time` or `TIME` is supplied, it may be negative; but records must still
   be sorted by `time` or `TIME`
 * If supplied, `cmt` or `CMT` must be zero
 * An error is generated if `rate` or `RATE` is supplied
 * An error is generated if `ss` or `SS` is supplied
-

@@ -1,18 +1,18 @@
-# Model Matrices {#sec-matrix-chapter}
+# Model matrices {#sec-matrix-chapter}
 
 ```{r,include = FALSE}
 source("setup.R")
 ```
 
 Model matrices include `$OMEGA` (for subject-level variability) and `$SIGMA`
-(for residual unexplained variability). These matrices are coded into the 
-model file (see @sec-block-omega and @sec-block-sigma) and can 
-be manipulated in different ways via the model object. Because, `$OMEGA` and 
-`$SIGMA` matrices are handled using identical approach (only the names of the 
-functions change), we will focus on working with `$OMEGA` in the following 
-examples with references to the equivalent functions that can be used to 
-work on `$SIGMA`. Also note that, for simplicity, we will not compile the 
-examples presented in this chapter. 
+(for residual unexplained variability). These matrices are coded into the
+model file (see @sec-block-omega and @sec-block-sigma) and can
+be manipulated in different ways via the model object. Because, `$OMEGA` and
+`$SIGMA` matrices are handled using identical approach (only the names of the
+functions change), we will focus on working with `$OMEGA` in the following
+examples with references to the equivalent functions that can be used to
+work on `$SIGMA`. Also note that, for simplicity, we will not compile the
+examples presented in this chapter.
 
 ## Basics
 
@@ -22,6 +22,7 @@ We can look at the `popex` model in the internal library for a starting example
 to show how model matrices can be seen from the model object.
 
 Once the model is loaded
+
 ```{r}
 mod <- modlib("popex", compile = FALSE)
 ```
@@ -39,8 +40,8 @@ We can view both matrices by calling `revar()` on the model object
 revar(mod)
 ```
 
-This shows the 3x3 `$OMEGA` matrix with all off-diagonals set to zero and the 
-1x1 `$SIGMA` which is currently fixed to 0. 
+This shows the 3x3 `$OMEGA` matrix with all off-diagonals set to zero and the
+1x1 `$SIGMA` which is currently fixed to 0.
 
 The `$OMEGA` matrix can be extracted with the `omat()` function
 
@@ -48,15 +49,15 @@ The `$OMEGA` matrix can be extracted with the `omat()` function
 omat(mod)
 ```
 
-Use the `smat()` function to extract the `$SIGMA` matrix. The result of these 
-calls are `matlist` objects; for `$OMEGA` the class is `omegalist` (which 
+Use the `smat()` function to extract the `$SIGMA` matrix. The result of these
+calls are `matlist` objects; for `$OMEGA` the class is `omegalist` (which
 inherits from `matlist`)
 
 ```{r}
 omat(mod) %>% class()
 ```
 
-and for `$SIGMA` it is `sigmalist`. These are lists of matrices. In this 
+and for `$SIGMA` it is `sigmalist`. These are lists of matrices. In this
 example, there is just one `$OMEGA` block in the code
 
 ```{r}
@@ -71,11 +72,13 @@ length(om)
 ```
 
 Functions are provided to check the names
+
 ```{r}
 names(om)
 ```
 
 and the labels
+
 ```{r}
 labels(om)
 ```
@@ -86,11 +89,9 @@ as well as getting the dimensions or number of rows
 dim(om)
 ```
 
-
 ```{r}
 nrow(om)
 ```
-
 
 The `omegalist` (`sigmalist`) object can be converted to a standard R list
 
@@ -124,7 +125,7 @@ mod <- mread("inline/multiple-matrices.cpp", quiet = TRUE)
 ```
 
 Each `$OMEGA` block codes a diagonal matrix; the interesting feature is that
-there are 3 different `$OMEGA` blocks. 
+there are 3 different `$OMEGA` blocks.
 
 Now, when we look at the model
 
@@ -132,14 +133,14 @@ Now, when we look at the model
 mod
 ```
 
-We see that `$OMEGA` is one 3x3 matrix, one 2x2 matrix and on 4x4 matrix, in 
-that order. Calling `revar()` on this model object 
+We see that `$OMEGA` is one 3x3 matrix, one 2x2 matrix and on 4x4 matrix, in
+that order. Calling `revar()` on this model object
 
 ```{r}
 revar(mod)
 ```
 
-we only see the `$OMEGA` matrices as the model was coded. Now the length 
+we only see the `$OMEGA` matrices as the model was coded. Now the length
 of the `omegalist` object is 3
 
 ```{r}
@@ -159,9 +160,9 @@ We can also check `dim()`
 dim(omat(mod))
 ```
 
-
 The omega matrix can be converted from this segmented list into a single block
 matrix
+
 ```{r}
 as.matrix(omat(mod))
 ```
@@ -184,21 +185,20 @@ matter when updating each matrix (see below). We saw how to create one big
 matrix out of all the smaller matrices using the `as.matrix()`. This section
 describes how to combine matrices within the confines of the `matlist` object.
 
-
 mrgsolve provides functions to collapse (or combine) matrices in a `matlist`
 object. We can call `collapse_omega()`, passing in the model object
 
 ```{r}
 collapse_omega(mod) %>% revar()
 ```
-and now we have an `omegalist` object inside a model object and the matrix 
-is a single 9x9 `$OMEGA` matrix. The row names have been retained, but there 
+
+and now we have an `omegalist` object inside a model object and the matrix
+is a single 9x9 `$OMEGA` matrix. The row names have been retained, but there
 is now no name for the matrix; this can be provided when collapsing
 
 ```{r}
 collapse_omega(mod, name = "only") %>% omat()
 ```
-
 
 Suppose that we only want to combine the first two matrices, leaving the third
 matrix alone. In that case, call `collapse_omega()` with the range argument
@@ -207,16 +207,16 @@ matrix alone. In that case, call `collapse_omega()` with the range argument
 collapse_omega(mod, range = c(1,2), name = "first_second") %>% omat()
 ```
 
-Now the matlist topology has changed; there are still 9 (total) rows and columns, 
-but the matlist object is length 2 with 5x5 in the first position (newly 
-named `first_second`) an the old 4x4 matrix in the second position. Collapsing 
-matrices is an irreversible process; at this time there is no mechanism to 
-cut matrices back into smaller chunks. But collapsing matrices can be very helpful
-when they need to be updated. 
+Now the matlist topology has changed; there are still 9 (total) rows and
+columns, but the matlist object is length 2 with 5x5 in the first position
+(newly named `first_second`) an the old 4x4 matrix in the second position.
+Collapsing matrices is an irreversible process; at this time there is no
+mechanism to cut matrices back into smaller chunks. But collapsing matrices can
+be very helpful when they need to be updated.
 
-Use `collapse_sigma()` to collapse `$SIGMA` matrices if needed. 
+Use `collapse_sigma()` to collapse `$SIGMA` matrices if needed.
 
-Also, the function `collapse_matrix()` can be called on a `omegalist` or 
+Also, the function `collapse_matrix()` can be called on a `omegalist` or
 `sigmalist` object to collapse
 
 ```{r}
@@ -225,10 +225,10 @@ omat(mod) %>% collapse_matrix(range = c(2,NA))
 
 ### Collapse on load
 
-You can also collapse `$OMEGA` or `$SIGMA` from within the model specification 
-file so that the matrices are collapsed on load. 
+You can also collapse `$OMEGA` or `$SIGMA` from within the model specification
+file so that the matrices are collapsed on load.
 
-In the `$SET` set block (@sec-block-set), pass either `collapse_omega` or 
+In the `$SET` set block (@sec-block-set), pass either `collapse_omega` or
 `collapse_sigma` set to `TRUE`
 
 ```{r}
@@ -236,63 +236,64 @@ In the `$SET` set block (@sec-block-set), pass either `collapse_omega` or
 $SET collapse_omega = TRUE
 ```
 
-or 
+or
 
 ```{r}
 #| eval: false
 $SET collapse_sigma = TRUE
 ```
 
-This will produce a model object with collapsed matrices when the model is 
+This will produce a model object with collapsed matrices when the model is
 loaded via `mread()`.
-
 
 ## Updating `$OMEGA` and `$SIGMA` \  {#sec-matrix-update}
 
-Like the values of parameters in the parameter list, we may want to update the 
-values in `$OMEGA` and `$SIGMA` matrices.  We can do so without re-compiling the 
+Like the values of parameters in the parameter list, we may want to update the
+values in `$OMEGA` and `$SIGMA` matrices. We can do so without re-compiling the
 model.
 
 ### Matrix helper functions
 
 `mrgsolve` keeps `$OMEGA` and `$SIGMA` in block matrices (regardless of whether
-the off-diagonal elements are zeros or not).  Recall that in the model
+the off-diagonal elements are zeros or not). Recall that in the model
 specification file we can enter data for `$OMEGA` and `$SIGMA` as the lower
-triangle of the matrix (see @sec-block-omega).  In `R`, we need to
-provide a matrix (as an `R` object).  `mrgsolve` provides some convenience
+triangle of the matrix (see @sec-block-omega). In `R`, we need to
+provide a matrix (as an `R` object). `mrgsolve` provides some convenience
 functions to help ... allowing the user to enter lower diagonals instead of the
 full matrix.
 
-
 `dmat()` for diagonal matrix
+
 ```{r}
 dmat(1,2,3)
 ```
 
 `bmat()` for block matrix
+
 ```{r}
 bmat(1,2,3)
 ```
 
 `cmat()` for a block matrix where the diagonal elements are variances and the
 off-diagonals are taken to be correlations, not covariances
+
 ```{r}
 cmat(0.1, 0.87,0.3)
 ```
 
-`mrgsolve` will convert the correlations to covariances. 
-
+`mrgsolve` will convert the correlations to covariances.
 
 `mrgsolve` also provides `as_bmat()` and `as_dmat()` for converting other `R`
 objects to matrices or lists of matrices.
 
 Consider this list with named elements holding the data for a matrix:
+
 ```{r}
 m <- list(OMEGA1.1 = 0.9, OMEGA2.1 = 0.3, OMEGA2.2 = 0.4)
 ```
 
-These data could form either a 3x3 diagonal matrix or a 2x2 block matrix.  But
-the names suggest a 2x2 form.  `as_bmat()` can make the matrix like this
+These data could form either a 3x3 diagonal matrix or a 2x2 block matrix. But
+the names suggest a 2x2 form. `as_bmat()` can make the matrix like this
 
 ```{r}
 as_bmat(m, "OMEGA")
@@ -302,12 +303,14 @@ The second argument is a regular expression that `mrgsolve` uses to find
 elements in the list to use for building the matrix.
 
 Frequently, we have estimates in a data frame like this
+
 ```{r}
 data(exBoot)
 head(exBoot)
 ```
 
 We can use `as_bmat()` with this data frame to extract the `$OMEGA` matrices
+
 ```{r}
 omegas <- as_bmat(exBoot, "OMEGA")
 length(omegas)
@@ -318,17 +321,18 @@ omegas[[6]]
 omegas[[16]]
 ```
 
-The result of calling `as_bmat` or `as_dmat` is a list of matrices, one for 
+The result of calling `as_bmat` or `as_dmat` is a list of matrices, one for
 each row in the data frame.
 
 Note in this example, we could have called
+
 ```{r,eval=FALSE}
 sigmas <- as_bmat(exBoot,"SIGMA") 
 ```
+
 to grab the `$SIGMA` matrices.
 
-
-For help on these helper functions, see `?dmat`, `?bmat`, `?cmat`, `?as_bmat`, 
+For help on these helper functions, see `?dmat`, `?bmat`, `?cmat`, `?as_bmat`,
 `?as_dmat` in the `R` help system after loading `mrgsolve`.
 
 ### Fill a matrix with zeros
@@ -339,7 +343,7 @@ For example, we want to simulate some typical PK profiles from a population PK
 model that includes IIV on some parameters and / or RUV on the simulated
 outputs.
 
-To do this, pass the model through the `zero_re()` function.  By default, this
+To do this, pass the model through the `zero_re()` function. By default, this
 will convert all `$OMEGA` and `$SIGMA` matrix elements to zeros. See the R help
 file (`?zero_re`) to see some options for selectively zeroing out only one or
 the other.
@@ -358,7 +362,7 @@ We can turn that matrix to all zeros with
 mod %>% zero_re() %>% omat()
 ```
 
-And when we simulate right after that, all `ETA(n)` will be zero as well 
+And when we simulate right after that, all `ETA(n)` will be zero as well
 and you'll get your fixed-effects simulation (the following is for example
 only and is not evaluated)
 
@@ -370,10 +374,10 @@ mod %>%
   plot()
 ```
 
-
 ### Example: unnamed matrix
 
 Here is a model with only a 3x3 `$OMEGA` matrix
+
 ```{mread, stem = "matrix", annot = TRUE}
 $OMEGA
 1 2 3
@@ -384,17 +388,18 @@ mod <- mread("inline/matrix.cpp", compile = FALSE, quiet = TRUE)
 ```
 
 Let's check the values in the matrix using `omat()`
-```{r}
-mod %>% omat
-```
-
-We also use `omat()` to update the values in the matrix 
 
 ```{r}
-mod %>% omat(dmat(4,5,6)) %>% omat
+mod %>% omat()
 ```
 
-To update `$OMEGA`, we must provide a matrix of the same dimension, in this 
+We also use `omat()` to update the values in the matrix
+
+```{r}
+mod %>% omat(dmat(4,5,6)) %>% omat()
+```
+
+To update `$OMEGA`, we must provide a matrix of the same dimension, in this
 case 3x3. An error is generated if we provide a matrix with the wrong dimension.
 
 ```{r}
@@ -405,9 +410,9 @@ ans
 
 ### Example: named matrices
 
-When there are multiple `$OMEGA` matrices, it can be helpful to assign them 
-names.  Here, there are two matrices: one for interindividual variability 
-(`IIV`) and one for interoccasion variability (`IOV`). 
+When there are multiple `$OMEGA` matrices, it can be helpful to assign them
+names. Here, there are two matrices: one for interindividual variability
+(`IIV`) and one for interoccasion variability (`IOV`).
 
 ```{mread, stem = "iov", annot = TRUE}
 $OMEGA @name IIV
@@ -430,7 +435,7 @@ mod %>%
   omat()
 ```
 
-Again, an error is generated if we try to assign a 3x3 matrix to the `IOV` 
+Again, an error is generated if we try to assign a 3x3 matrix to the `IOV`
 position
 
 ```{r}
@@ -438,10 +443,10 @@ ans <- try(mod %>% omat(IIV = dmat(1, 2)))
 ans
 ```
 
-
-
 ### Example: unnamed matrices
+
 If we do write the model with unnamed matrices, we can still update them
+
 ```{mread, stem = "multi", annot = TRUE}
 $OMEGA
 1 2 3
@@ -454,10 +459,9 @@ $OMEGA
 mod <- mread("inline/multi.cpp", compile = FALSE, quiet = TRUE)
 ```
 
-In this case, the only way to update is to pass in a __list__ of matrices, where 
+In this case, the only way to update is to pass in a __list__ of matrices, where
 (in this example) the first matrix is 3x3 and the second is 2x2
 
 ```{r}
 mod %>% omat(list(dmat(5, 6, 7), dmat(8, 9))) %>% omat()
 ```
-

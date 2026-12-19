@@ -40,14 +40,14 @@ $PK
 CL = TVCL * pow(WT/70, 0.75);
 ```
 
-mrgsolve will find `CL = ...` and understand that this is a user initiated 
-variable and will declare it as `double` for you. Don't worry about `WT = 70` 
-in `$PARAM`; mrgsolve should already know about that won't try to declare it. 
+mrgsolve will find `CL = ...` and understand that this is a user initiated
+variable and will declare it as `double` for you. Don't worry about `WT = 70`
+in `$PARAM`; mrgsolve should already know about that won't try to declare it.
 
-When you are using the `autodec` plugin, you can still declare variables as 
-`double` or `int` or `bool`. mrgsolve already finds those variables and will 
-understand to leave those declarations alone. Note that it may still very 
-convenient to declare using the `capture` type those variables that you 
+When you are using the `autodec` plugin, you can still declare variables as
+`double` or `int` or `bool`. mrgsolve already finds those variables and will
+understand to leave those declarations alone. Note that it may still very
+convenient to declare using the `capture` type those variables that you
 want captured into the output
 
 ```{c, eval = FALSE}
@@ -57,19 +57,18 @@ $ERROR
 capture Y = IPRED * exp(EPS(1));
 ```
 
-The `capture` typedef makes `Y` a `double`; we didn't need to declare it with 
+The `capture` typedef makes `Y` a `double`; we didn't need to declare it with
 `autodec` in play, but decided to declare with `capture` so that it is copied
 into the simulated output.
 
-
-The `autodec` plugin is intended for more straightforward models where most / 
+The `autodec` plugin is intended for more straightforward models where most /
 all variables are real valued. Because mrgsolve can handle any valid C++ code
-in these blocks, there is a possibility that the code could get much more 
+in these blocks, there is a possibility that the code could get much more
 complicated, including custom classes and methods. In this case, we recommend
-to bypass this feature and take control of declaring variables as you would 
-in the default mode. 
+to bypass this feature and take control of declaring variables as you would
+in the default mode.
 
-In case mrgsolve does try to declare (as `double`) a variable that shouldn't 
+In case mrgsolve does try to declare (as `double`) a variable that shouldn't
 be handled that way, you can note this name in an environment variable inside
 your model called `MRGSOLVE_AUTODEC_SKIP`
 
@@ -77,16 +76,15 @@ your model called `MRGSOLVE_AUTODEC_SKIP`
 $ENV MRGSOLVE_AUTODEC_SKIP = c("my_variable_1")
 ```
 
-This can be a vector of variable names to NOT declare when `autodec` is invoked. 
+This can be a vector of variable names to NOT declare when `autodec` is invoked.
 
 ## nm-vars {#sec-plugin-nm-vars}
 
 Available as of mrgsolve version 1.0.0.
 
-The `nm-vars` plugin provides a more NONMEM-like set of macros to use when 
+The `nm-vars` plugin provides a more NONMEM-like set of macros to use when
 coding your compartmental model. Only a small subset of the NONMEM model syntax
-is replicated here. 
-
+is replicated here.
 
 __F, R, D, ALAG__
 
@@ -106,16 +104,15 @@ R2 = 2.25;    // equivalent to R_CENT = 2.25;
 ALAG3 = 0.25; // equivalent to ALAG_GUT2 = 0.25; 
 ```
 
-
-
 ::: {.callout-important}
+
 ## Reserved words
+
 When `nm-vars` is invoked, `Fn`, `Dn`, `Rn`, and `ALAGn` become reserved symbols
-in the model, where `n` is any integer (like `1` or `12` or `9876`). 
-Specifically, this means you cannot use `D1` or `F12` as a parameter and you 
+in the model, where `n` is any integer (like `1` or `12` or `9876`).
+Specifically, this means you cannot use `D1` or `F12` as a parameter and you
 cannot declare them as C++ variables.
 :::
-
 
 __A, A_0, DADT__
 
@@ -145,18 +142,18 @@ Starting with version 1.0.1, macros are provided for several math functions
 - `SQRT(a)` gets mapped to `sqrt(a)`
 
 These are purely for convenience, so that upper-case versions from NMTRAN don't
-require conversion to lower-case; this happens automatically via the C++ 
-preprocessor. 
+require conversion to lower-case; this happens automatically via the C++
+preprocessor.
 
 __Other syntax__
 
-- Using `THETA(n)` in model code will resolve to `THETAn`; this feature is 
+- Using `THETA(n)` in model code will resolve to `THETAn`; this feature is
   always available, even when `nm-vars` hasn't been invoked; we mention it here
-  since it is a fundamental piece of the NONMEM syntax that mrgsolve has 
-  internalized 
+  since it is a fundamental piece of the NONMEM syntax that mrgsolve has
+  internalized
 - Use `T` in `$DES` to refer to the current time in the odesolver rather
   than `SOLVERTIME`
-  
+
 __Reserved words with nm-vars is invoked__
 
 There are some additional reserved words when the `nm-vars` plugin is invoked
@@ -166,7 +163,7 @@ There are some additional reserved words when the `nm-vars` plugin is invoked
 - `DADT`
 - `T`
 
-It is an error to use one of these symbols as the name of a parameter or 
+It is an error to use one of these symbols as the name of a parameter or
 compartment or to try to declare them as variables. Note that `Fn`, `Rn`, `Dn`
 and `ALAGn` also become reserved when using `nm-vars`.
 
@@ -175,15 +172,16 @@ __mrgsolve syntax that is still required__
 There are a lot of differences remaining between mrgsolve and NONMEM syntax. We
 mention a few here to make the point
 
-- mrgsolve continues to require `pow(base, exponent)` rather than `base**exponent`
+- mrgsolve continues to require `pow(base, exponent)` rather than
+  `base**exponent`
 - mrgsolve continues to require a semi-colon at the end of each statement (this
   is a C++ requirement)
-- mrgsolve continues to require that user-defined variables are declared with 
+- mrgsolve continues to require that user-defined variables are declared with
   a type, except when the `autodec` plugin (@sec-plugin-autodec) is invoked
-  
+
 __An example__
 
-There is an example of this syntax (along with `autodec` features) in the 
+There is an example of this syntax (along with `autodec` features) in the
 internal model library
 
 ```{r, eval = FALSE}
@@ -195,14 +193,13 @@ see(mod)
 see(modlib("nm-like", compile = FALSE))
 ```
 
-
 ## tad {#sec-plugin-tad}
 
 __Purpose__
 Advanced calculation time after dose within your model. We call this "advanced"
-because it lets you track doses in multiple compartments. See the note below 
+because it lets you track doses in multiple compartments. See the note below
 about a simpler way to calculate time after dose that should work fine if doses
-are only in a single compartment. This functionality is provided by mrgsolve. 
+are only in a single compartment. This functionality is provided by mrgsolve.
 
 __Usage__
 
@@ -223,19 +220,19 @@ mrg::tadose tad_cmt_1(1);
 mrg::tadose tad_cmt_2(2);
 ```
 
-Notice that we pass the compartment number that we want to track in each 
-case and also that we refer to the `mrg::` namespace for the `tadose` class. 
+Notice that we pass the compartment number that we want to track in each
+case and also that we refer to the `mrg::` namespace for the `tadose` class.
 
 The `tadose` objects contain the following (public) members
 
 - `cmt` the compartment to track
 - `told` the time of last dose; defaults to `-1e9`
-- `had_dose` indicates if a dose has already been given for the current 
+- `had_dose` indicates if a dose has already been given for the current
   individual
 - `tad(self)` the function to call to calculate time after dose
   - the `self` object (@sec-self-object) must be passed as the only
     argument
-  - when the member function is called prior to the first administered dose, a 
+  - when the member function is called prior to the first administered dose, a
     value of `-1.0` is returned
 - `reset()` resets the state of the object; be sure to reset prior to simulating
   a new individual
@@ -246,8 +243,7 @@ As an example, you can call the `reset()` method on one of the `tadose` objects
 tad_cmt_1.reset();
 ```
 
-
-You can find the source code for this object 
+You can find the source code for this object
 [here](https://github.com/metrumresearchgroup/mrgsolve/blob/master/inst/base/mrgsolve-tad.h).
 
 A working example model that tracks doses in compartments `1` and `2` is
@@ -272,11 +268,11 @@ capture tad2 = tad_cmt_2.tad(self);
 __Static approach__
 
 Another approach would be to make these static in `[ main ]` but this approach
-would only work if you only use these in `[ main ]`; the `[ global ]` approach 
-is preferable since then you can access the object in any block (function). 
-
+would only work if you only use these in `[ main ]`; the `[ global ]` approach
+is preferable since then you can access the object in any block (function).
 
 ### Note
+
 Note there is a simpler way to calculate time after dose when only dosing into
 a single compartment
 
@@ -285,9 +281,8 @@ a single compartment
 double tad = self.tad();
 ```
 
-The `self` object (@sec-self.tad) contains a `tad()` member which 
-will track time after dose. Note that this needs to be called every record. 
-
+The `self` object (@sec-self.tad) contains a `tad()` member which
+will track time after dose. Note that this needs to be called every record.
 
 ## evtools {#sec-plugin-evtools}
 
@@ -303,8 +298,9 @@ the drug as well as a dynamic model for platelets where a decline in platelets
 is driven by the drug concentration. In this case you might monitor platelets at
 different clinical visits and reduce the or hold dose or increase the dosing
 interval in response to Grade 3 or Grade 4 thrombocytopenia. For a real-world
-example, see [this paper](https://ascpt.onlinelibrary.wiley.com/doi/10.1002/psp4.13201)
-that we published in 2024. 
+example, see
+[this paper](https://ascpt.onlinelibrary.wiley.com/doi/10.1002/psp4.13201) that
+we published in 2024.
 
 __Usage__
 
@@ -341,15 +337,15 @@ a `regimen` object there, we recommend any dose execution happens in `$EVENT`
 
 ### Namespace
 
-All the functionality made available by the `evtools` plugin is located in a 
+All the functionality made available by the `evtools` plugin is located in a
 namespace called `evt`. So you will need to prefix all functions and classes
-with `evt::`. For example, you can read about a function called `bolus` below; 
-when you call that function, you need to refer to `evt::bolus`, locating that 
-function in the `evt` namespace. 
+with `evt::`. For example, you can read about a function called `bolus` below;
+when you call that function, you need to refer to `evt::bolus`, locating that
+function in the `evt` namespace.
 
 ### Event object type
 
-@sec-mtime introduces a C++ event object called `mrg::evdata`. The `evt` 
+@sec-mtime introduces a C++ event object called `mrg::evdata`. The `evt`
 namespace provides an easier-to-remember `typedef` for that object called
 `evt::ev`. So if a function returns an event object, you can use `evt::ev`
 for that type. For example, to create an event object for a bolus dose
@@ -359,7 +355,7 @@ for that type. For example, to create an event object for a bolus dose
 evt::ev dose = evt::bolus(100, 1);
 ```
 
-which is equivalent to 
+which is equivalent to
 
 ```{c}
 /*| eval: false */
@@ -371,13 +367,13 @@ mrg::evdata dose evt::bolus(100, 1);
 The `evt` namespace allows you to easily administer single bolus or infusion
 doses. The functions are
 
-- `void evt::bolus(self, <amt>, <cmt>)` where 
-  - `self` is the the self object, described in @sec-self-object
+- `void evt::bolus(self, <amt>, <cmt>)` where
+  - `self` is the self object, described in @sec-self-object
   - `<amt>` is the dose amount (type `double`)
   - `<cmt>` is the dosing compartment (type `int`)
 
-- `void evt::infuse(self, <amt>, <cmt>, <rate>)` where 
-  - `self` is the the self object, described in @sec-self-object
+- `void evt::infuse(self, <amt>, <cmt>, <rate>)` where
+  - `self` is the self object, described in @sec-self-object
   - `<amt>` is the dose amount (type `double`)
   - `<cmt>` is the dosing compartment (type `int`)
   - `<rate>` is the infusion rate (type `double`)
@@ -387,16 +383,16 @@ there is no return value, and there is no `time` specified for the dose. All
 doses invoked this way are given `now`, as-is; so you should only call these
 functions when the model code has decided it is time to administer a dose.
 
-_Important_: Because doses are given `now`, these functions should always be 
+_Important_: Because doses are given `now`, these functions should always be
 called in `$TABLE` (i.e., `$ERROR`) or `$EVENT`.
 
 ### Replace amount in a compartment now
 
-With mrgsolve version 1.5.1, there is also a function to replace the amount 
-in a given compartment 
+With mrgsolve version 1.5.1, there is also a function to replace the amount
+in a given compartment
 
 - `void evt::replace(self, <amt>, <cmt>)` where
-  - `self` is the the self object, described in @sec-self-object
+  - `self` is the self object, described in @sec-self-object
   - `<amt>` is the replacement amount (type `double`)
   - `<cmt>` is the replacement compartment (type `int`)
 
@@ -405,25 +401,25 @@ the compartment is reset prior to adding `<amt>`.
 
 ### Reset the system now
 
-System reset is accomplished with `EVID 3`. Starting with mrgsolve 1.5.2, a 
+System reset is accomplished with `EVID 3`. Starting with mrgsolve 1.5.2, a
 function is provided to do this
 
 - `void evt::reset(self)` where
   - `self` is the self object, described in @sec-self-object
-  
+
 You can also reset and dose, which is accomplished with `EVID 4` as a bolus
 
 - `void evt::reset(self, <amt>, <cmt>)` where
   - `self` is the self object, described in @sec-self-object
   - `<amt>` is the bolus dose amount
-  - `<cmt>` is the dosing compartment 
-  
+  - `<cmt>` is the dosing compartment
+
 or an infusion
 
 - `void evt::reset(self, <amt>, <cmt>, <rate>)` where
   - `self` is the self object, described in @sec-self-object
   - `<amt>` is the infusion dose amount
-  - `<cmt>` is the dosing compartment 
+  - `<cmt>` is the dosing compartment
   - `<rate>` is the infusion rate
 
 ### Customized dosing, replacement, or reset potentially given later
@@ -433,25 +429,25 @@ event object to you so you can modify some of the attributes (e.g., schedule the
 dose in the future) prior to sending the object back to mrgsolve for processing.
 These functions are
 
-- `evt::ev evt::bolus(<amt>, <cmt>)` where 
+- `evt::ev evt::bolus(<amt>, <cmt>)` where
   - `<amt>` is the dose amount (type `double`)
   - `<cmt>` is the dosing compartment (type `double`)
 
-- `evt::ev evt::infuse(<amt>, <cmt>, <rate>)` where 
+- `evt::ev evt::infuse(<amt>, <cmt>, <rate>)` where
   - `<amt>` is the dose amount (type `double`)
   - `<cmt>` is the dosing compartment (type `double`)
   - `<rate>` is the infusion rate (type `double`)
-  
-- `evt::ev evt::replace(<amt>, <cmt>)` where 
+
+- `evt::ev evt::replace(<amt>, <cmt>)` where
   - `<amt>` is the new amount (type `double`)
   - `<cmt>` is the replacement compartment (type `double`)
-  
+
 - `evt::ev evt::reset()`
 
-- `evt::ev evt::reset(<amt>, <cmt>)` where 
+- `evt::ev evt::reset(<amt>, <cmt>)` where
   - `<amt>` is a dose amount (type `double`)
   - `<cmt>` is the dosing compartment (type `double`)
-  
+
 For example, if I want to give a dose of 100 mg infused over 2 hours, getting
 the object back prior to sending to mrgsolve
 
@@ -460,32 +456,32 @@ the object back prior to sending to mrgsolve
 evt::ev dose = evt::infuse(100, 100.0/2.0, 2); 
 ```
 
-Note that we _don't_ pass in the `self` object here; just the dose amount, 
-compartment, and rate for infusions. These functions also return and event 
+Note that we _don't_ pass in the `self` object here; just the dose amount,
+compartment, and rate for infusions. These functions also return and event
 object (type `evt::ev`) that you can work with. See @sec-modeled-doses
-for documentation of those attributes. 
+for documentation of those attributes.
 
-To send the event back to mrgsolve, you'll have to push it with 
+To send the event back to mrgsolve, you'll have to push it with
 
 ```{c}
 /*| eval: false */
 self.push(dose);
 ```
 
-or 
+or
 
 ```{c}
 /*| eval: false */
 evt::push(self, dose);
 ```
 
-More about `push()` below. 
+More about `push()` below.
 
 ### Insert non-dosing event or observation records
 
-These records will never appear in the simulated output, but will 
+These records will never appear in the simulated output, but will
 ensure the model "stops" at these times so, for example, monitoring
-can take place and decisions made about future behavior or 
+can take place and decisions made about future behavior or
 events in the simulation. The function is:
 
 - `ev::evt evt::tgrid(<start>, <end>, <delta>)` where
@@ -510,7 +506,6 @@ using `evt::evid()`. The 33 `EVID` doesn't mean anything specific to mrgsolve,
 but it could function as a signal to the modeler that one of these special time
 stops has been encountered in the simulation
 
-
 ```{c}
 /*| eval: false */
 $EVENT
@@ -523,21 +518,21 @@ if(EVID==33) {
 
 Note that, starting with mrgsolve version 1.6.1, `EVID` values less than 100
 (but not EVID 0) will always trigger the ODE solver to restart, creating a
-discontinuity in the simulation. There's always a small performance hit when 
-the ODE solver resets, so just use these wisely. If you need to monitor 
+discontinuity in the simulation. There's always a small performance hit when
+the ODE solver resets, so just use these wisely. If you need to monitor
 something with an internal time grid  but you _don't_ need a hard discontinuity
-in the simulation, use `EVID` OF 100 or more; these _function_ just like 
-observation records (`EVID` 0) with no ODE solver reset, but also do 
+in the simulation, use `EVID` OF 100 or more; these _function_ just like
+observation records (`EVID` 0) with no ODE solver reset, but also do
 not have special handling in mrgsolve.
 
-Whether you choose to introduce a discontinuity or not, you should consider 
+Whether you choose to introduce a discontinuity or not, you should consider
 specifying a "custom" `EVID` for these new records in the simulation to be
-able to distinguish these records from other records in the simulation. 
+able to distinguish these records from other records in the simulation.
 
 ### API for customizing doses
 
-@sec-modeled-doses shows you some low-level ways to customize the event 
-object the `evt` namespace provides some API for making these changes. 
+@sec-modeled-doses shows you some low-level ways to customize the event
+object the `evt` namespace provides some API for making these changes.
 
 #### Set dose interval
 
@@ -550,13 +545,12 @@ evt::ii(dose, 12);
 self.push(dose);
 ```
 
-**Arguments**: 
+**Arguments**:
 
 - an event object (`evt::ev`)
 - a dosing interval (`<double>`)
 
 **Return**: `void` (or nothing)
-
 
 #### Set the event id
 
@@ -569,13 +563,12 @@ evt::evid(dose, 33);
 self.push(dose);
 ```
 
-**Arguments**: 
+**Arguments**:
 
 - an event object (`evt::ev`)
 - an event id (`<integer>`)
 
 **Return**: `void` (or nothing)
-
 
 #### Dose to steady state
 
@@ -589,13 +582,12 @@ evt::ss(dose, 1);
 self.push(dose);
 ```
 
-**Arguments**: 
+**Arguments**:
 
 - an event object (`evt::ev`)
 - steady state flag (`<int>`)
 
 **Return**: `void` (or nothing)
-
 
 #### Give additional doses
 
@@ -610,14 +602,12 @@ evt::addl(dose, 9);
 self.push(dose);
 ```
 
-
-**Arguments**: 
+**Arguments**:
 
 - an event object (`evt::ev`)
 - number of additional doses (`<int>`)
 
 **Return**: `void` (or nothing)
-
 
 #### Set attributes for the dose
 
@@ -632,20 +622,18 @@ evt::rate(dose, 100);
 self.push(dose);
 ```
 
-**Arguments**: 
+**Arguments**:
 
 - an event object (`evt::ev`)
-- compartment number (`<int>`) or 
-- dose amount (`<double>`) or 
+- compartment number (`<int>`) or
+- dose amount (`<double>`) or
 - infusion rate (`<double>`)
 
 **Return**: `void` (or nothing)
 
-
-
 #### Retime a dose
 
-The `evt::retime()` function can be used to set the time attribute. 
+The `evt::retime()` function can be used to set the time attribute.
 
 ```{c}
 /*| eval: false */
@@ -654,7 +642,7 @@ evt::retime(dose, 24);
 self.push(dose);
 ```
 
-**Arguments**: 
+**Arguments**:
 
 - an event object (`evt::ev`)
 - the new dose time (`<double>`)
@@ -674,15 +662,15 @@ evt::now(dose);
 self.push(dose);
 ```
 
-**Argument**: 
+**Argument**:
 
 - an event object (`evt::ev`)
 
 **Return**: `void` (nothing)
 
-#### Push an event back for execution 
+#### Push an event back for execution
 
-The `evt` namespace includes a `push` function to send an event object back 
+The `evt` namespace includes a `push` function to send an event object back
 to mrgsolve. For example
 
 ```{c}
@@ -692,12 +680,12 @@ evt::retime(dose, 24);
 evt::push(self, dose);
 ```
 
-This function will continue to be available in the `evt` namespace. But note 
+This function will continue to be available in the `evt` namespace. But note
 that `self` has a `push()` method as of mrgsolve 1.4.1 to do the same thing.
 
 #### Compare floating point numbers
 
-Use `evt::near()` to test for equality between floating put numbers. For 
+Use `evt::near()` to test for equality between floating put numbers. For
 example, to test if `TIME` is (about) equal to `24.5`, you can call
 
 ```{c}
@@ -709,24 +697,24 @@ if(evt::near(TIME, 24.5)) {
 
 This function is similar to the `dplyr::near()` function.
 
-**Arguments**: 
+**Arguments**:
 
 - a number to test (`double`)
 - another number to test (`double`)
 - optional argument `<eps>`, which is the tolerance for establishing equality
-  between the two test numbers; `<eps>` defaults to `1e-8` 
+  between the two test numbers; `<eps>` defaults to `1e-8`
 
 **Return**: `bool`
 
 ### Class to implement a dosing regimen
 
-The `evtools` namespace also includes a class for implementing "automatic" 
-dosing in a regimen. The documentation presented here will be limited to 
-a brief discussion of the constructor and member functions for this class. 
-More is written in @sec-mtime about how you can use this class effectively. 
+The `evtools` namespace also includes a class for implementing "automatic"
+dosing in a regimen. The documentation presented here will be limited to
+a brief discussion of the constructor and member functions for this class.
+More is written in @sec-mtime about how you can use this class effectively.
 
-- The constructor `evt::regimen::regimen()` does not take any arguments, but 
-  it does call the `reset()` method. 
+- The constructor `evt::regimen::regimen()` does not take any arguments, but
+  it does call the `reset()` method.
 - `void init(self)` initializes the object; the argument is the `self` object
   (see @sec-self-object).
 - `void reset()` resets the object to sensible defaults
@@ -739,9 +727,9 @@ More is written in @sec-mtime about how you can use this class effectively.
   - dosing duration is set to 1e9
   - other internal configuration
 
-A series of setter functions let you set different attributes for the dosing 
-regimen. All of the following functions return `void`. In the examples below, 
-`object` refers to an object with class `evt::regimen`. 
+A series of setter functions let you set different attributes for the dosing
+regimen. All of the following functions return `void`. In the examples below,
+`object` refers to an object with class `evt::regimen`.
 
 - `object.time_next(<double>)` sets the time of the next dose
 - `object.amt(<double>)` sets the dose amount
@@ -759,18 +747,17 @@ Similarly, there are a set of getter functions to return these data members
 - `double object.ii()` returns the dosing interval
 - `double object.until()` return the time of the last dose
 
-To start the dose regimen, call 
+To start the dose regimen, call
 
 ```{c}
 /*| eval: false */
 object.execute()
 ```
 
-This should almost always be called in `$TABLE` (i.e., `$ERROR`) or 
+This should almost always be called in `$TABLE` (i.e., `$ERROR`) or
 `$EVENT` (new with mrgsolve 1.5 2).
 
-
-To force the simulation to stop at the time of the next dose with `EVID` set 
+To force the simulation to stop at the time of the next dose with `EVID` set
 to 3333, use the `flagnext()` member function
 
 ```{c}
@@ -778,9 +765,8 @@ to 3333, use the `flagnext()` member function
 object.flagnext();
 ```
 
-This is usually set once at the start of the problem, either in `$PREAMBLE` or 
+This is usually set once at the start of the problem, either in `$PREAMBLE` or
 in `$MAIN` when `NEWIND <= 1`.
-
 
 ## CXX11  {#sec-plugin-cxx11}
 
@@ -788,7 +774,7 @@ __Purpose__
 
 Compile your model file with `C++11` standard.
 
-__Usage__ 
+__Usage__
 
 ```{c, eval = FALSE}
 $PLUGIN CXX11
@@ -800,13 +786,13 @@ __Purpose__
 
 Link to `Rcpp` headers into your model.
 
-__Usage__ 
+__Usage__
 
 ```{c, eval = FALSE}
 $PLUGIN Rcpp
 ```
 
-Note that once your model is linked to `Rcpp`, you can start using that 
+Note that once your model is linked to `Rcpp`, you can start using that
 functionality immediately (without including `Rcpp.h`).
 
 A very useful feature provided by `Rcpp` is that it exposes all of the `dpqr`
@@ -820,7 +806,7 @@ $TABLE
 double uni = R::runif(0,1);
 ```
 
-Note that the arguments are the same as the R version (`?runif`) **except** 
+Note that the arguments are the same as the R version (`?runif`) **except**
 there is no `n` argument; you always only get one draw.
 
 Information about `Rcpp` can be found here: https://github.com/RcppCore/Rcpp
@@ -829,14 +815,14 @@ Information about `Rcpp` can be found here: https://github.com/RcppCore/Rcpp
 
 __Purpose__
 
-Compile in extra C++ / Rcpp functions that can be helpful to you 
+Compile in extra C++ / Rcpp functions that can be helpful to you
 for more advanced model coding. The `mrgx` plugin is dependent on the
-`Rcpp` plugin. 
+`Rcpp` plugin.
 
-The functions provided by `mrgx` are in a namespace of the same name, 
-so to invoke these functions, you always prepend `mrgx::`. 
+The functions provided by `mrgx` are in a namespace of the same name,
+so to invoke these functions, you always prepend `mrgx::`.
 
-__Usage__ 
+__Usage__
 
 ```{c, eval = FALSE}
 $PLUGIN mrgx
@@ -844,7 +830,7 @@ $PLUGIN mrgx
 
 ### Get the model environment
 
-Note that your model object (`mod`) contains an R environment. For 
+Note that your model object (`mod`) contains an R environment. For
 example
 
 ```{r}
@@ -854,14 +840,13 @@ mrgsolve::house()@envir
 The objects in this environment are created by a block called `$ENV`
 in your model code (see @sec-block-env);
 
-
 To access this environment in your model, call
 
 ```{c, eval = FALSE}
 Rcpp::Environment env = mrgx::get_envir(self);
 ```
 
-## Extract an object from the model environment
+### Extract an object from the model environment
 
 When you have an object created in `$ENV`
 
@@ -907,38 +892,64 @@ Rcpp::Function draw = mrgx::get<Rcpp::Function>("hello", self);
 if(NEWIND<=1) hello();
 ```
 
+### Assign an object to the model object environment
+
+`mrgx` provides an `assign()` function to recover an object from your C++
+code, stashing it in the model environment.
+
+In this simple example, we wait until the last row of the simulation,
+generate a vector of random draws, and `mrgx::assign()` the value
+in the model environment.
+
+```{c, eval = FALSE}
+[[ plugin ] mrgx
+
+[ error ] 
+if(FINAL_ROW) {
+  std::vector<double> numbers(10);
+  for(int i=0; i < numbers.size(); ++i) {
+    numbers[i] = R::rnorm(0,1);
+  }
+  mrgx::assign("draw", numbers, self);
+}
+```
+
+`mrgx::assign()` has the same arguments as `?base::assign`:
+
+1. A variable name (`"draw"` in the example)
+2. The value to assign to name (`numbers` in the example) 3.
 
 ## RcppArmadillo
 
 __Purpose__
 
-Link to `RcppArmadillo` headers into your model. 
+Link to `RcppArmadillo` headers into your model.
 
-__Usage__ 
+__Usage__
 
 ```{c, eval = FALSE}
 $PLUGIN RcppArmadillo
 ```
 
 Information about `armadillo` can be found here: http://arma.sourceforge.net/
-Information about `RcppArmadillo` can be found here: 
+Information about `RcppArmadillo` can be found here:
 https://github.com/RcppCore/RcppArmadillo
 
 ## BH
 
 __Purpose__
 
-Link to `boost` headers into your model. 
+Link to `boost` headers into your model.
 
-__Usage__ 
+__Usage__
 
 ```{c, eval = FALSE}
 $PLUGIN BH
 ```
 
-Note that once your model is linked to `BH` (`boost`), you will be able to 
+Note that once your model is linked to `BH` (`boost`), you will be able to
 include the `boost` header file that you need. You have to include the header
 file that contains the `boost` function you want to use.
 
-Information about `boost` can be found here: https://boost.org. Information 
+Information about `boost` can be found here: https://boost.org. Information
 about `BH` can be found here: https://github.com/eddelbuettel/bh

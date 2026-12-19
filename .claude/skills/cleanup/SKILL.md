@@ -64,14 +64,45 @@ final report; don't change it.
   typos. Don't edit `WORDLIST`; list proposed additions in the report.
 - Only fix typos in prose and comments. Don't change identifiers, function
   names, or code (including in code comments unless it's plainly a typo in
-  the comment text).
+  the comment text). The only code change allowed is in section 4.
+
+### 4. Pipeline calls need parentheses
+
+This is the one exception to "don't change code". In R code chunks (and inline
+R code in prose), a function called with no arguments in a pipeline must have
+`()`. For example, `mod %>% obsonly %>% mrgsim` becomes
+`mod %>% obsonly() %>% mrgsim()`.
+
+- Applies to `%>%` and `|>` pipelines, including the last step.
+- Only add `()` to bare function names that are being called as pipeline
+  steps. Don't touch names used as arguments or values (e.g.
+  `lapply(x, mean)`), or anything that already has parentheses.
+- Change nothing else in the chunk: no spacing, reordering, or other edits.
+- Skip `mread` and `c`/`cpp` chunks; they hold model code, not R.
+- List each change in the report (`file:line: old -> new`).
+
+### 5. Sentence case headings
+
+Section titles (headings at every level) use sentence case: capitalize only the
+first word and proper nouns or names that are always capitalized (e.g.
+mrgsolve is lower case; `NONMEM`, `R`, `C++`, `Monday` keep their case).
+
+- Change only the capitalization of the heading text. Don't reword, and leave
+  the `{#sec-...}` ID untouched.
+- Leave text in backticks (code spans) as written.
+- Leave acronyms and initialisms (e.g. `ODE`, `PK`, `PKPD`) in capitals.
+- This overrides the "don't reword" rule only for capitalization; if a heading
+  is ambiguous (a name you're unsure of), leave it and mention it in the
+  report.
+- List each change in the report (`old -> new`).
 
 ## Process
 
 1. Read the file(s) fully before editing.
 2. Make edits with Edit (or Write for a full re-wrap of a file). Re-check
-   afterward that code chunks are byte-for-byte unchanged:
-   `git diff -U0 <file>` should show changes only in prose and whitespace.
+   afterward that code chunks are byte-for-byte unchanged, apart from the
+   pipeline `()` fixes in section 4: `git diff -U0 <file>` should show changes
+   only in prose, whitespace, and those fixes.
 3. Don't render or commit unless asked. (Rendering rewrites `docs/`.)
 
 ## Report

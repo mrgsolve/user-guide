@@ -2,13 +2,16 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.8.25">
+<meta name="generator" content="quarto-1.9.37">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
 <title>2&nbsp; Model specification – mrgsolve user guide</title>
 <style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -70,15 +73,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="./images/MRG-Solve-Hex.png" rel="icon" type="image/png">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
-<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-823a25b329f80a4be03b523340d7f2bd.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fcea66d32851c3decd982b1877fc33de.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -108,7 +110,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
 
 <script type="text/javascript">
 const typesetMath = (el) => {
@@ -161,9 +163,7 @@ window.Quarto = {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
-    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
-      <a href="./index.html" class="sidebar-logo-link">
-      </a>
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="./">mrgsolve user guide</a> 
     </div>
@@ -220,7 +220,7 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./matrix.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Model Matrices</span></span></a>
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Model matrices</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -262,7 +262,7 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./q-and-a.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Questions and Answers</span></span></a>
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Questions and answers</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -318,7 +318,7 @@ window.Quarto = {
   <li><a href="#sec-block-include" id="toc-sec-block-include" class="nav-link" data-scroll-target="#sec-block-include"><span class="header-section-number">2.2.27</span> <code>$INCLUDE</code> &nbsp;</a></li>
   <li><a href="#sec-block-env" id="toc-sec-block-env" class="nav-link" data-scroll-target="#sec-block-env"><span class="header-section-number">2.2.28</span> <code>$ENV</code> &nbsp;</a></li>
   </ul></li>
-  <li><a href="#sec-variables-macros" id="toc-sec-variables-macros" class="nav-link" data-scroll-target="#sec-variables-macros"><span class="header-section-number">2.3</span> Variables and Macros</a>
+  <li><a href="#sec-variables-macros" id="toc-sec-variables-macros" class="nav-link" data-scroll-target="#sec-variables-macros"><span class="header-section-number">2.3</span> Variables and macros</a>
   <ul class="collapse">
   <li><a href="#id" id="toc-id" class="nav-link" data-scroll-target="#id"><span class="header-section-number">2.3.1</span> <code>ID</code></a></li>
   <li><a href="#time" id="toc-time" class="nav-link" data-scroll-target="#time"><span class="header-section-number">2.3.2</span> <code>TIME</code></a></li>
@@ -349,18 +349,19 @@ window.Quarto = {
   <li><a href="#thetan" id="toc-thetan" class="nav-link" data-scroll-target="#thetan"><span class="header-section-number">2.3.27</span> <code>THETA(n)</code></a></li>
   <li><a href="#etan" id="toc-etan" class="nav-link" data-scroll-target="#etan"><span class="header-section-number">2.3.28</span> <code>ETA(n)</code></a></li>
   <li><a href="#epsn" id="toc-epsn" class="nav-link" data-scroll-target="#epsn"><span class="header-section-number">2.3.29</span> <code>EPS(n)</code></a></li>
-  <li><a href="#sigman" id="toc-sigman" class="nav-link" data-scroll-target="#sigman"><span class="header-section-number">2.3.30</span> <code>SIGMA(n)</code></a></li>
-  <li><a href="#tablename" id="toc-tablename" class="nav-link" data-scroll-target="#tablename"><span class="header-section-number">2.3.31</span> <code>table(&lt;name&gt;)</code></a></li>
-  <li><a href="#sec-spec-end-of-infusion" id="toc-sec-spec-end-of-infusion" class="nav-link" data-scroll-target="#sec-spec-end-of-infusion"><span class="header-section-number">2.3.32</span> <code>END_OF_INFUSION</code> &nbsp;</a></li>
-  <li><a href="#sec-spec-f" id="toc-sec-spec-f" class="nav-link" data-scroll-target="#sec-spec-f"><span class="header-section-number">2.3.33</span> <code>F_CMT</code> &nbsp;</a></li>
-  <li><a href="#fn" id="toc-fn" class="nav-link" data-scroll-target="#fn"><span class="header-section-number">2.3.34</span> <code>Fn</code></a></li>
-  <li><a href="#sec-spec-r" id="toc-sec-spec-r" class="nav-link" data-scroll-target="#sec-spec-r"><span class="header-section-number">2.3.35</span> <code>R_CMT</code> &nbsp;</a></li>
-  <li><a href="#rn" id="toc-rn" class="nav-link" data-scroll-target="#rn"><span class="header-section-number">2.3.36</span> <code>Rn</code></a></li>
-  <li><a href="#sec-spec-d" id="toc-sec-spec-d" class="nav-link" data-scroll-target="#sec-spec-d"><span class="header-section-number">2.3.37</span> <code>D_CMT</code> &nbsp;</a></li>
-  <li><a href="#dn" id="toc-dn" class="nav-link" data-scroll-target="#dn"><span class="header-section-number">2.3.38</span> <code>Dn</code></a></li>
-  <li><a href="#sec-spec-alag" id="toc-sec-spec-alag" class="nav-link" data-scroll-target="#sec-spec-alag"><span class="header-section-number">2.3.39</span> <code>ALAG_CMT</code> &nbsp;</a></li>
-  <li><a href="#alagn" id="toc-alagn" class="nav-link" data-scroll-target="#alagn"><span class="header-section-number">2.3.40</span> <code>ALAGn</code></a></li>
-  <li><a href="#nonmem-like-syntax" id="toc-nonmem-like-syntax" class="nav-link" data-scroll-target="#nonmem-like-syntax"><span class="header-section-number">2.3.41</span> NONMEM-like syntax</a></li>
+  <li><a href="#errn" id="toc-errn" class="nav-link" data-scroll-target="#errn"><span class="header-section-number">2.3.30</span> <code>ERR(n)</code></a></li>
+  <li><a href="#sigman" id="toc-sigman" class="nav-link" data-scroll-target="#sigman"><span class="header-section-number">2.3.31</span> <code>SIGMA(n)</code></a></li>
+  <li><a href="#tablename" id="toc-tablename" class="nav-link" data-scroll-target="#tablename"><span class="header-section-number">2.3.32</span> <code>table(&lt;name&gt;)</code></a></li>
+  <li><a href="#sec-spec-end-of-infusion" id="toc-sec-spec-end-of-infusion" class="nav-link" data-scroll-target="#sec-spec-end-of-infusion"><span class="header-section-number">2.3.33</span> <code>END_OF_INFUSION</code> &nbsp;</a></li>
+  <li><a href="#sec-spec-f" id="toc-sec-spec-f" class="nav-link" data-scroll-target="#sec-spec-f"><span class="header-section-number">2.3.34</span> <code>F_CMT</code> &nbsp;</a></li>
+  <li><a href="#fn" id="toc-fn" class="nav-link" data-scroll-target="#fn"><span class="header-section-number">2.3.35</span> <code>Fn</code></a></li>
+  <li><a href="#sec-spec-r" id="toc-sec-spec-r" class="nav-link" data-scroll-target="#sec-spec-r"><span class="header-section-number">2.3.36</span> <code>R_CMT</code> &nbsp;</a></li>
+  <li><a href="#rn" id="toc-rn" class="nav-link" data-scroll-target="#rn"><span class="header-section-number">2.3.37</span> <code>Rn</code></a></li>
+  <li><a href="#sec-spec-d" id="toc-sec-spec-d" class="nav-link" data-scroll-target="#sec-spec-d"><span class="header-section-number">2.3.38</span> <code>D_CMT</code> &nbsp;</a></li>
+  <li><a href="#dn" id="toc-dn" class="nav-link" data-scroll-target="#dn"><span class="header-section-number">2.3.39</span> <code>Dn</code></a></li>
+  <li><a href="#sec-spec-alag" id="toc-sec-spec-alag" class="nav-link" data-scroll-target="#sec-spec-alag"><span class="header-section-number">2.3.40</span> <code>ALAG_CMT</code> &nbsp;</a></li>
+  <li><a href="#alagn" id="toc-alagn" class="nav-link" data-scroll-target="#alagn"><span class="header-section-number">2.3.41</span> <code>ALAGn</code></a></li>
+  <li><a href="#nonmem-like-syntax" id="toc-nonmem-like-syntax" class="nav-link" data-scroll-target="#nonmem-like-syntax"><span class="header-section-number">2.3.42</span> NONMEM-like syntax</a></li>
   </ul></li>
   <li><a href="#reserved-words" id="toc-reserved-words" class="nav-link" data-scroll-target="#reserved-words"><span class="header-section-number">2.4</span> Reserved words</a></li>
   <li><a href="#sec-new-variables" id="toc-sec-new-variables" class="nav-link" data-scroll-target="#sec-new-variables"><span class="header-section-number">2.5</span> Derive new variables</a>
@@ -1243,7 +1244,7 @@ This makes sure the ratio between the two is taken first, before any other opera
 <p>This latter syntax may be needed when using PsN and output files are organized in a way different from the previous example.</p>
 <p><strong>Details</strong></p>
 <p>From the NONMEM run, <code>THETA</code> will be imported into your parameter list (see <a href="#sec-block-param" class="quarto-xref"><span>Section 2.2.4</span></a> and <a href="components.html#sec-component-param" class="quarto-xref"><span>Section 1.1</span></a>), <code>OMEGA</code> will be captured as an <code>$OMEGA</code> block (<a href="#sec-block-omega" class="quarto-xref"><span>Section 2.2.18</span></a>) and <code>SIGMA</code> will be captured as a <code>$SIGMA</code> block (<a href="#sec-block-sigma" class="quarto-xref"><span>Section 2.2.19</span></a>). Users may optionally omit any one of these from being imported.</p>
-<p><code>$NMXML</code> contains a <code>project</code> argument and a <code>run</code> argument. By default, the estimates are read from from the file <code>project/run/run.xml</code>. That is, it is assumed that there is a directory named <code>run</code> that is inside the <code>project</code> directory where <code>$NMXML</code> will find <code>run.xml</code>. Your NONMEM run directories may not be organized in a way that is compatible with this default. In that case, you will need to provide the <code>path</code> argument, which should be the path to the <code>run.xml</code> file, either as a full path or as a path relative to the current working directory.</p>
+<p><code>$NMXML</code> contains a <code>project</code> argument and a <code>run</code> argument. By default, the estimates are read from the file <code>project/run/run.xml</code>. That is, it is assumed that there is a directory named <code>run</code> that is inside the <code>project</code> directory where <code>$NMXML</code> will find <code>run.xml</code>. Your NONMEM run directories may not be organized in a way that is compatible with this default. In that case, you will need to provide the <code>path</code> argument, which should be the path to the <code>run.xml</code> file, either as a full path or as a path relative to the current working directory.</p>
 <p>Once the model object is obtained, the path to the <code>xml</code> file that formed the source for imported parameters can be retrieved by coercing the model object to list and looking for <code>nm_import</code>:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">modlib</span>(<span class="st">"1005"</span>, <span class="at">compile =</span> <span class="cn">FALSE</span>)</span>
@@ -1305,7 +1306,7 @@ This makes sure the ratio between the two is taken first, before any other opera
 . ---------------  source: nmxml-1.cpp  ---------------
 . 
 .   project: /Users/kyleb/git...-guide/inline
-.   shared object: nmxml-1.cpp-so-98219c9a579 &lt;not loaded&gt;
+.   shared object: nmxml-1.cpp-so-bf5445b145d2 &lt;not loaded&gt;
 . 
 .   time:          start: 0 end: 96 delta: 4
 .                  add: &lt;none&gt;
@@ -1347,7 +1348,7 @@ This makes sure the ratio between the two is taken first, before any other opera
 </div>
 </div>
 <p><strong>root argument</strong>: please use the <code>root = "cppfile"</code> argument going forward.</p>
-<p>As of mrgsolve <code>0.11.0</code>, we added an argument called <code>root</code> to <code>$NMXML</code> that tells mrgsolve the location where it should read the <code>xml</code> file from. The default behavior is the <code>"working"</code> directory. When this is the case, mrgsolve assumes that the the <code>xml</code> file can be found relative to the “working” directory. The only other value that <code>root</code> can take is <code>"cppfile"</code>. When <code>root = "cppfile"</code>, then mrgsolve will look for the <code>xml</code> file in a directory that is relative to <strong>where the model source code file is located</strong>. Please take a look at <a href="#sec-block-nmext" class="quarto-xref"><span>Section 2.2.26</span></a> for more discussion and examples.</p>
+<p>As of mrgsolve <code>0.11.0</code>, we added an argument called <code>root</code> to <code>$NMXML</code> that tells mrgsolve the location where it should read the <code>xml</code> file from. The default behavior is the <code>"working"</code> directory. When this is the case, mrgsolve assumes that the <code>xml</code> file can be found relative to the “working” directory. The only other value that <code>root</code> can take is <code>"cppfile"</code>. When <code>root = "cppfile"</code>, then mrgsolve will look for the <code>xml</code> file in a directory that is relative to <strong>where the model source code file is located</strong>. Please take a look at <a href="#sec-block-nmext" class="quarto-xref"><span>Section 2.2.26</span></a> for more discussion and examples.</p>
 <p>Starting with version 1.0.8, when the NONMEM run is found using the <code>run</code> + <code>project</code> arguments, you can pass <code>run = "@cppstem"</code> and mrgsolve will look for the NONMEM run number that matches the stem of the current mrgsolve file. For example, if you are coding a model to match NONMEM run <code>101.ctl</code>, then call your mrgsolve model file <code>101.cpp</code> or <code>101.mod</code>; just match the file stem. Then write</p>
 <div class="cell">
 <div class="code-with-filename">
@@ -1400,7 +1401,7 @@ This makes sure the ratio between the two is taken first, before any other opera
 <p>See the <code>$NMXML</code> topic in <a href="#sec-block-nmxml" class="quarto-xref"><span>Section 2.2.25</span></a> for an example of equivalent functionality.</p>
 <p><strong>IMPORTANT</strong>: while <code>$NMEXT</code> works very similarly to <code>$NMXML</code>, there is one key difference between the two: when using <code>$NMEXT</code>, you will always get one <code>$OMEGA</code> matrix and one <code>$SIGMA</code> matrix, regardless of the block structure used in the NONMEM control stream. When using <code>$NMXML</code>, you get the same block structure in the mrgsolve model as the NONMEM model. For example: in the NONMEM control stream, <code>$OMEGA</code> is one 2x2 matrix and one 3x3 matrix. Importing those estimates with <code>$NMEXT</code> will give you one 5x5 matrix, while importing the estimates with <code>$NMXML</code> will give you a list of one 2x2 and one 3x3 matrix.</p>
 <p><strong>root argument</strong>: please use the <code>root = "cppfile"</code> argument going forward.</p>
-<p>As of mrgsolve <code>0.11.0</code>, we added an argument called <code>root</code> to <code>$NMEXT</code> that tells mrgsolve the location where it should read the <code>ext</code> file from. The default behavior is the <code>"working"</code> directory. When this is the case, mrgsolve assumes that the the <code>ext</code> file can be found relative to the “working” directory. The only other value that <code>root</code> can take is <code>"cppfile"</code>. When <code>root = "cppfile"</code>, then mrgsolve will look for the <code>ext</code> file in a directory that is relative to <strong>where the model source code file is located</strong>.</p>
+<p>As of mrgsolve <code>0.11.0</code>, we added an argument called <code>root</code> to <code>$NMEXT</code> that tells mrgsolve the location where it should read the <code>ext</code> file from. The default behavior is the <code>"working"</code> directory. When this is the case, mrgsolve assumes that the <code>ext</code> file can be found relative to the “working” directory. The only other value that <code>root</code> can take is <code>"cppfile"</code>. When <code>root = "cppfile"</code>, then mrgsolve will look for the <code>ext</code> file in a directory that is relative to <strong>where the model source code file is located</strong>.</p>
 <p>We recommend that users start using the <code>root</code> argument and set it to “cppfile”. This will eventually become the default. For example:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb85"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb85-1"><a href="#cb85-1" aria-hidden="true" tabindex="-1"></a>$NMEXT</span>
@@ -1512,7 +1513,7 @@ This makes sure the ratio between the two is taken first, before any other opera
 </section>
 </section>
 <section id="sec-variables-macros" class="level2" data-number="2.3">
-<h2 data-number="2.3" class="anchored" data-anchor-id="sec-variables-macros"><span class="header-section-number">2.3</span> Variables and Macros</h2>
+<h2 data-number="2.3" class="anchored" data-anchor-id="sec-variables-macros"><span class="header-section-number">2.3</span> Variables and macros</h2>
 <p>This section describes some macros and internal variables that can be used in model specification files. In the following section, we adopt the convention that <code>CMT</code> stands for a compartment in the model.</p>
 <p><strong>IMPORTANT NOTE</strong>:</p>
 <p>It should be clear from the usage examples which variables can be set by the user and which are to be read or checked. <strong>All internal variables are pre-defined and pre-initialized by mrgsolve. <em>The user should never try to declare an internal variable; this will always result in an compile-time error</em></strong>.</p>
@@ -1725,7 +1726,7 @@ This makes sure the ratio between the two is taken first, before any other opera
 <section id="sec-self.mtime" class="level3" data-number="2.3.22">
 <h3 data-number="2.3.22" class="anchored" data-anchor-id="sec-self.mtime"><span class="header-section-number">2.3.22</span> <code>self.mtime(&lt;time&gt;)</code> &nbsp;</h3>
 <p>This is a function that creates a modeled even time. The only argument is a numeric time in the future for the current individual that indicates when a discontinuity should be included in the simulation.</p>
-<p>When when <code>self.mtime()</code> is called, a new record is added to the current individual’s record set with <code>EVID</code> set to 2. This means that when the system advances to this record (this time), the differential equation solver will reset and restart, creating the discontinuity. The function returns the time of this event so the user can work with it in subsequent code.</p>
+<p>When <code>self.mtime()</code> is called, a new record is added to the current individual’s record set with <code>EVID</code> set to 2. This means that when the system advances to this record (this time), the differential equation solver will reset and restart, creating the discontinuity. The function returns the time of this event so the user can work with it in subsequent code.</p>
 <p>For example,</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb106"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb106-1"><a href="#cb106-1" aria-hidden="true" tabindex="-1"></a>$PARAM change_point <span class="op">=</span> <span class="fl">5.13</span><span class="op">;</span></span>
@@ -1801,8 +1802,12 @@ This makes sure the ratio between the two is taken first, before any other opera
 <span id="cb109-9"><a href="#cb109-9" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> DV <span class="op">=</span> <span class="op">(</span>CENT<span class="op">/</span>VC<span class="op">)*(</span><span class="dv">1</span><span class="op">+</span>EPS<span class="op">(</span><span class="dv">2</span><span class="op">))</span> <span class="op">+</span> EPS<span class="op">(</span><span class="dv">1</span><span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
-<section id="sigman" class="level3" data-number="2.3.30">
-<h3 data-number="2.3.30" class="anchored" data-anchor-id="sigman"><span class="header-section-number">2.3.30</span> <code>SIGMA(n)</code></h3>
+<section id="errn" class="level3" data-number="2.3.30">
+<h3 data-number="2.3.30" class="anchored" data-anchor-id="errn"><span class="header-section-number">2.3.30</span> <code>ERR(n)</code></h3>
+<p>Starting with version 2.0.1, <code>EPS(n)</code> can be used as a synonym for <code>ERR(n)</code> when the <code>nm-vars</code> plugin is invoked (<a href="plugins.html#sec-plugin-nm-vars" class="quarto-xref"><span>Section 11.2</span></a>).</p>
+</section>
+<section id="sigman" class="level3" data-number="2.3.31">
+<h3 data-number="2.3.31" class="anchored" data-anchor-id="sigman"><span class="header-section-number">2.3.31</span> <code>SIGMA(n)</code></h3>
 <p>Starting with version 1.0.8, users have read-only access to on-diagonal elements of <span class="math inline">\(\Sigma\)</span> through the <code>SIGMA()</code> macro. For example</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb110"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb110-1"><a href="#cb110-1" aria-hidden="true" tabindex="-1"></a>$SIGMA <span class="fl">0.1</span> <span class="dv">12</span></span>
@@ -1811,8 +1816,8 @@ This makes sure the ratio between the two is taken first, before any other opera
 <span id="cb110-4"><a href="#cb110-4" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> STD <span class="op">=</span> sqrt<span class="op">(</span>SIGMA<span class="op">(</span><span class="dv">1</span><span class="op">)</span> <span class="op">+</span> pow<span class="op">(</span>F<span class="op">,</span><span class="dv">2</span><span class="op">)*</span>SIGMA<span class="op">(</span><span class="dv">2</span><span class="op">));</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
-<section id="tablename" class="level3" data-number="2.3.31">
-<h3 data-number="2.3.31" class="anchored" data-anchor-id="tablename"><span class="header-section-number">2.3.31</span> <code>table(&lt;name&gt;)</code></h3>
+<section id="tablename" class="level3" data-number="2.3.32">
+<h3 data-number="2.3.32" class="anchored" data-anchor-id="tablename"><span class="header-section-number">2.3.32</span> <code>table(&lt;name&gt;)</code></h3>
 <p>This macro has been deprecated. Users should <strong>not</strong> use code like this:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb111"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb111-1"><a href="#cb111-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span> TABLE <span class="op">]</span></span>
@@ -1827,8 +1832,8 @@ This makes sure the ratio between the two is taken first, before any other opera
 </div>
 <p>See: <a href="#sec-block-table" class="quarto-xref"><span>Section 2.2.12</span></a> and also <a href="#sec-block-capture" class="quarto-xref"><span>Section 2.2.17</span></a>.</p>
 </section>
-<section id="sec-spec-end-of-infusion" class="level3" data-number="2.3.32">
-<h3 data-number="2.3.32" class="anchored" data-anchor-id="sec-spec-end-of-infusion"><span class="header-section-number">2.3.32</span> <code>END_OF_INFUSION</code> &nbsp;</h3>
+<section id="sec-spec-end-of-infusion" class="level3" data-number="2.3.33">
+<h3 data-number="2.3.33" class="anchored" data-anchor-id="sec-spec-end-of-infusion"><span class="header-section-number">2.3.33</span> <code>END_OF_INFUSION</code> &nbsp;</h3>
 <p>This is a boolean variable indicating if the current record terminates an infusion.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb113"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb113-1"><a href="#cb113-1" aria-hidden="true" tabindex="-1"></a>$ERROR</span>
@@ -1838,8 +1843,8 @@ This makes sure the ratio between the two is taken first, before any other opera
 <span id="cb113-5"><a href="#cb113-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
-<section id="sec-spec-f" class="level3" data-number="2.3.33">
-<h3 data-number="2.3.33" class="anchored" data-anchor-id="sec-spec-f"><span class="header-section-number">2.3.33</span> <code>F_CMT</code> &nbsp;</h3>
+<section id="sec-spec-f" class="level3" data-number="2.3.34">
+<h3 data-number="2.3.34" class="anchored" data-anchor-id="sec-spec-f"><span class="header-section-number">2.3.34</span> <code>F_CMT</code> &nbsp;</h3>
 <p>For the <code>CMT</code> compartment, sets the bioavailability fraction for that compartment.</p>
 <p>Example:</p>
 <div class="cell">
@@ -1847,12 +1852,12 @@ This makes sure the ratio between the two is taken first, before any other opera
 <span id="cb114-2"><a href="#cb114-2" aria-hidden="true" tabindex="-1"></a>F_CENT <span class="op">=</span> <span class="fl">0.7</span><span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
-<section id="fn" class="level3" data-number="2.3.34">
-<h3 data-number="2.3.34" class="anchored" data-anchor-id="fn"><span class="header-section-number">2.3.34</span> <code>Fn</code></h3>
+<section id="fn" class="level3" data-number="2.3.35">
+<h3 data-number="2.3.35" class="anchored" data-anchor-id="fn"><span class="header-section-number">2.3.35</span> <code>Fn</code></h3>
 <p>Only available when the <code>nm-vars</code> plugin (<a href="plugins.html#sec-plugin-nm-vars" class="quarto-xref"><span>Section 11.2</span></a>) is invoked; see <code>F_CMT</code>.</p>
 </section>
-<section id="sec-spec-r" class="level3" data-number="2.3.35">
-<h3 data-number="2.3.35" class="anchored" data-anchor-id="sec-spec-r"><span class="header-section-number">2.3.35</span> <code>R_CMT</code> &nbsp;</h3>
+<section id="sec-spec-r" class="level3" data-number="2.3.36">
+<h3 data-number="2.3.36" class="anchored" data-anchor-id="sec-spec-r"><span class="header-section-number">2.3.36</span> <code>R_CMT</code> &nbsp;</h3>
 <p>For the <code>CMT</code> compartment, sets the infusion rate for that compartment. The infusion rate is only set via <code>R_CMT</code> when <code>rate</code> in the data set or event object is set to <code>-1</code>.</p>
 <p>Example:</p>
 <div class="cell">
@@ -1860,12 +1865,12 @@ This makes sure the ratio between the two is taken first, before any other opera
 <span id="cb115-2"><a href="#cb115-2" aria-hidden="true" tabindex="-1"></a>R_CENT <span class="op">=</span> <span class="dv">100</span><span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
-<section id="rn" class="level3" data-number="2.3.36">
-<h3 data-number="2.3.36" class="anchored" data-anchor-id="rn"><span class="header-section-number">2.3.36</span> <code>Rn</code></h3>
+<section id="rn" class="level3" data-number="2.3.37">
+<h3 data-number="2.3.37" class="anchored" data-anchor-id="rn"><span class="header-section-number">2.3.37</span> <code>Rn</code></h3>
 <p>Only available when the <code>nm-vars</code> plugin (<a href="plugins.html#sec-plugin-nm-vars" class="quarto-xref"><span>Section 11.2</span></a>) is invoked; see <code>R_CMT</code>.</p>
 </section>
-<section id="sec-spec-d" class="level3" data-number="2.3.37">
-<h3 data-number="2.3.37" class="anchored" data-anchor-id="sec-spec-d"><span class="header-section-number">2.3.37</span> <code>D_CMT</code> &nbsp;</h3>
+<section id="sec-spec-d" class="level3" data-number="2.3.38">
+<h3 data-number="2.3.38" class="anchored" data-anchor-id="sec-spec-d"><span class="header-section-number">2.3.38</span> <code>D_CMT</code> &nbsp;</h3>
 <p>For the <code>CMT</code> compartment, sets the infusion duration for that compartment.<br>
 The infusion duration is only set via <code>D_CMT</code> when <code>rate</code> in the data set or event object is set to <code>-2</code>.</p>
 <p>Example:</p>
@@ -1875,12 +1880,12 @@ The infusion duration is only set via <code>D_CMT</code> when <code>rate</code> 
 </div>
 <p>Starting with mrgsolve version 1.6.1, <code>D_CMT</code> is available in <code>$MAIN</code> (<code>$PK)</code>, <code>$TABLE</code> (<code>$ERROR</code>), <code>$EVENT</code> and <code>$PRED</code> blocks.</p>
 </section>
-<section id="dn" class="level3" data-number="2.3.38">
-<h3 data-number="2.3.38" class="anchored" data-anchor-id="dn"><span class="header-section-number">2.3.38</span> <code>Dn</code></h3>
+<section id="dn" class="level3" data-number="2.3.39">
+<h3 data-number="2.3.39" class="anchored" data-anchor-id="dn"><span class="header-section-number">2.3.39</span> <code>Dn</code></h3>
 <p>Only available when the <code>nm-vars</code> plugin (<a href="plugins.html#sec-plugin-nm-vars" class="quarto-xref"><span>Section 11.2</span></a>) is invoked; see <code>D_CMT</code>.</p>
 </section>
-<section id="sec-spec-alag" class="level3" data-number="2.3.39">
-<h3 data-number="2.3.39" class="anchored" data-anchor-id="sec-spec-alag"><span class="header-section-number">2.3.39</span> <code>ALAG_CMT</code> &nbsp;</h3>
+<section id="sec-spec-alag" class="level3" data-number="2.3.40">
+<h3 data-number="2.3.40" class="anchored" data-anchor-id="sec-spec-alag"><span class="header-section-number">2.3.40</span> <code>ALAG_CMT</code> &nbsp;</h3>
 <p>For the <code>CMT</code> compartment, sets the lag time for doses into that compartment.</p>
 <p>Example:</p>
 <div class="cell">
@@ -1889,12 +1894,12 @@ The infusion duration is only set via <code>D_CMT</code> when <code>rate</code> 
 </div>
 <p>Starting with mrgsolve version 1.6.1, <code>ALAG_CMT</code> is available in <code>$MAIN</code> (<code>$PK)</code>, <code>$TABLE</code> (<code>$ERROR</code>), <code>$EVENT</code> and <code>$PRED</code> blocks.</p>
 </section>
-<section id="alagn" class="level3" data-number="2.3.40">
-<h3 data-number="2.3.40" class="anchored" data-anchor-id="alagn"><span class="header-section-number">2.3.40</span> <code>ALAGn</code></h3>
+<section id="alagn" class="level3" data-number="2.3.41">
+<h3 data-number="2.3.41" class="anchored" data-anchor-id="alagn"><span class="header-section-number">2.3.41</span> <code>ALAGn</code></h3>
 <p>Only available when the <code>nm-vars</code> plugin (<a href="plugins.html#sec-plugin-nm-vars" class="quarto-xref"><span>Section 11.2</span></a>) is invoked; see <code>ALAG_CMT</code>.</p>
 </section>
-<section id="nonmem-like-syntax" class="level3" data-number="2.3.41">
-<h3 data-number="2.3.41" class="anchored" data-anchor-id="nonmem-like-syntax"><span class="header-section-number">2.3.41</span> NONMEM-like syntax</h3>
+<section id="nonmem-like-syntax" class="level3" data-number="2.3.42">
+<h3 data-number="2.3.42" class="anchored" data-anchor-id="nonmem-like-syntax"><span class="header-section-number">2.3.42</span> NONMEM-like syntax</h3>
 <p>There is a NONMEM-like syntax that lets you write <code>F1</code> rather than <code>F_GUT</code>, <code>D2</code> rather than <code>D_CENT</code> as well as other variables that are commonly used in a NONMEM control stream. To make this syntax available, the <code>nm-vars</code> plugin must be invoked.</p>
 <p>See <a href="plugins.html#sec-plugin-nm-vars" class="quarto-xref"><span>Section 11.2</span></a> on the <code>nm-vars</code> plugin for details.</p>
 </section>
@@ -1940,29 +1945,31 @@ The infusion duration is only set via <code>D_CMT</code> when <code>rate</code> 
 <span id="cb118-35"><a href="#cb118-35" aria-hidden="true" tabindex="-1"></a>SS_ADVANCE</span>
 <span id="cb118-36"><a href="#cb118-36" aria-hidden="true" tabindex="-1"></a>END_OF_INFUSION</span>
 <span id="cb118-37"><a href="#cb118-37" aria-hidden="true" tabindex="-1"></a>CHECK_MODELED_INFUSIONS</span>
-<span id="cb118-38"><a href="#cb118-38" aria-hidden="true" tabindex="-1"></a>AMT</span>
-<span id="cb118-39"><a href="#cb118-39" aria-hidden="true" tabindex="-1"></a>CMT</span>
-<span id="cb118-40"><a href="#cb118-40" aria-hidden="true" tabindex="-1"></a>II</span>
-<span id="cb118-41"><a href="#cb118-41" aria-hidden="true" tabindex="-1"></a>SS</span>
-<span id="cb118-42"><a href="#cb118-42" aria-hidden="true" tabindex="-1"></a>ADDL</span>
-<span id="cb118-43"><a href="#cb118-43" aria-hidden="true" tabindex="-1"></a>RATE</span>
-<span id="cb118-44"><a href="#cb118-44" aria-hidden="true" tabindex="-1"></a>THETA</span>
-<span id="cb118-45"><a href="#cb118-45" aria-hidden="true" tabindex="-1"></a>pred_CL</span>
-<span id="cb118-46"><a href="#cb118-46" aria-hidden="true" tabindex="-1"></a>pred_VC</span>
-<span id="cb118-47"><a href="#cb118-47" aria-hidden="true" tabindex="-1"></a>pred_V</span>
-<span id="cb118-48"><a href="#cb118-48" aria-hidden="true" tabindex="-1"></a>pred_V2</span>
-<span id="cb118-49"><a href="#cb118-49" aria-hidden="true" tabindex="-1"></a>pred_KA</span>
-<span id="cb118-50"><a href="#cb118-50" aria-hidden="true" tabindex="-1"></a>pred_Q</span>
-<span id="cb118-51"><a href="#cb118-51" aria-hidden="true" tabindex="-1"></a>pred_VP</span>
-<span id="cb118-52"><a href="#cb118-52" aria-hidden="true" tabindex="-1"></a>pred_V3</span>
-<span id="cb118-53"><a href="#cb118-53" aria-hidden="true" tabindex="-1"></a>double</span>
-<span id="cb118-54"><a href="#cb118-54" aria-hidden="true" tabindex="-1"></a>int</span>
-<span id="cb118-55"><a href="#cb118-55" aria-hidden="true" tabindex="-1"></a>bool</span>
-<span id="cb118-56"><a href="#cb118-56" aria-hidden="true" tabindex="-1"></a>capture</span>
-<span id="cb118-57"><a href="#cb118-57" aria-hidden="true" tabindex="-1"></a>until</span>
-<span id="cb118-58"><a href="#cb118-58" aria-hidden="true" tabindex="-1"></a>now</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb118-38"><a href="#cb118-38" aria-hidden="true" tabindex="-1"></a>FINAL_ROW</span>
+<span id="cb118-39"><a href="#cb118-39" aria-hidden="true" tabindex="-1"></a>FINAL_IROW</span>
+<span id="cb118-40"><a href="#cb118-40" aria-hidden="true" tabindex="-1"></a>AMT</span>
+<span id="cb118-41"><a href="#cb118-41" aria-hidden="true" tabindex="-1"></a>CMT</span>
+<span id="cb118-42"><a href="#cb118-42" aria-hidden="true" tabindex="-1"></a>II</span>
+<span id="cb118-43"><a href="#cb118-43" aria-hidden="true" tabindex="-1"></a>SS</span>
+<span id="cb118-44"><a href="#cb118-44" aria-hidden="true" tabindex="-1"></a>ADDL</span>
+<span id="cb118-45"><a href="#cb118-45" aria-hidden="true" tabindex="-1"></a>RATE</span>
+<span id="cb118-46"><a href="#cb118-46" aria-hidden="true" tabindex="-1"></a>THETA</span>
+<span id="cb118-47"><a href="#cb118-47" aria-hidden="true" tabindex="-1"></a>pred_CL</span>
+<span id="cb118-48"><a href="#cb118-48" aria-hidden="true" tabindex="-1"></a>pred_VC</span>
+<span id="cb118-49"><a href="#cb118-49" aria-hidden="true" tabindex="-1"></a>pred_V</span>
+<span id="cb118-50"><a href="#cb118-50" aria-hidden="true" tabindex="-1"></a>pred_V2</span>
+<span id="cb118-51"><a href="#cb118-51" aria-hidden="true" tabindex="-1"></a>pred_KA</span>
+<span id="cb118-52"><a href="#cb118-52" aria-hidden="true" tabindex="-1"></a>pred_Q</span>
+<span id="cb118-53"><a href="#cb118-53" aria-hidden="true" tabindex="-1"></a>pred_VP</span>
+<span id="cb118-54"><a href="#cb118-54" aria-hidden="true" tabindex="-1"></a>pred_V3</span>
+<span id="cb118-55"><a href="#cb118-55" aria-hidden="true" tabindex="-1"></a>double</span>
+<span id="cb118-56"><a href="#cb118-56" aria-hidden="true" tabindex="-1"></a>int</span>
+<span id="cb118-57"><a href="#cb118-57" aria-hidden="true" tabindex="-1"></a>bool</span>
+<span id="cb118-58"><a href="#cb118-58" aria-hidden="true" tabindex="-1"></a>capture</span>
+<span id="cb118-59"><a href="#cb118-59" aria-hidden="true" tabindex="-1"></a>until</span>
+<span id="cb118-60"><a href="#cb118-60" aria-hidden="true" tabindex="-1"></a>now</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Other reserved words depend on the compartment names in your model. For example, if you have a compartment called <code>CENT</code> in the model, then the the following will be reserved</p>
+<p>Other reserved words depend on the compartment names in your model. For example, if you have a compartment called <code>CENT</code> in the model, then the following will be reserved</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb119"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb119-1"><a href="#cb119-1" aria-hidden="true" tabindex="-1"></a>F_CENT</span>
 <span id="cb119-2"><a href="#cb119-2" aria-hidden="true" tabindex="-1"></a>R_CENT</span>
@@ -2028,7 +2035,7 @@ The infusion duration is only set via <code>D_CMT</code> when <code>rate</code> 
 <span id="cb126-3"><a href="#cb126-3" aria-hidden="true" tabindex="-1"></a>  <span class="co">// do something with i</span></span>
 <span id="cb126-4"><a href="#cb126-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Here, we we want <code>i</code> declared locally for use in that for-loop and we use <code>local_int</code> to make that happen.</p>
+<p>Here, we want <code>i</code> declared locally for use in that for-loop and we use <code>local_int</code> to make that happen.</p>
 </section>
 <section id="initializing-and-resetting" class="level3" data-number="2.5.2">
 <h3 data-number="2.5.2" class="anchored" data-anchor-id="initializing-and-resetting"><span class="header-section-number">2.5.2</span> Initializing and resetting</h3>

@@ -6,86 +6,85 @@ freeze: false
 source("setup.R")
 ```
 
-
 # Introduction {.unnumbered}
 
 <img src="images/MRG-Solve-Hex.png" align="right" width="200px"></img> Welcome to
 the mrgsolve user guide. The user guide is the main documentation source for how
 mrgsolve works and how to best use mrgsolve in your modeling and simulation
-project.  As with most of the mrgsolve documentation, this is a work in
-progress.  I am currently working to transition this to more of a reference
-resource, rather than demonstration.  So key content in the user guide includes
-@sec-model-specification on model specification, 
+project. As with most of the mrgsolve documentation, this is a work in
+progress. I am currently working to transition this to more of a reference
+resource, rather than demonstration. So key content in the user guide includes
+@sec-model-specification on model specification,
 @sec-model-components on model components and  @sec-section-sequence
 on the simulation sequence. Installation is a big topic but we defer to the wiki
 page for installation help since requirements tend to change frequently with new
-R releases.  The other content is hopefully helpful as well.  I'm leaving it all
+R releases. The other content is hopefully helpful as well. I'm leaving it all
 in place for now, but will gradually transition the "how-to" and demo type
 content over to the vignettes repository or the gallery repository (see
 [below](#other-resources)).
 
-Please feel free to ask questions about anything mrgsolve-related on the 
-issue tracker on the main github repo: <https://github.com/metrumresearchgroup/mrgsolve/issues>.
-
+Please feel free to ask questions about anything mrgsolve-related on the issue
+tracker on the main github repo:
+<https://github.com/metrumresearchgroup/mrgsolve/issues>.
 
 ## Overview {.unnumbered}
 
-If you are accessing the user guide via html, you should be able to see a 
-table of contents on the left. That has a lot of detail in there so I'm going 
-to give you high-level overview of what is here (the high-level should be 
-pretty clear in the pdfbook). 
+If you are accessing the user guide via html, you should be able to see a
+table of contents on the left. That has a lot of detail in there so I'm going
+to give you high-level overview of what is here (the high-level should be
+pretty clear in the pdfbook).
 
 - @sec-model-components tells you about what is in the mrgsolve model
   object (like parameters, compartments, C++ functions and the like)
-- @sec-model-specification tells you about model specification. There 
-  are two main sections to this chapter: @sec-code-blocks) lists 
+- @sec-model-specification tells you about model specification. There
+  are two main sections to this chapter: @sec-code-blocks) lists
   the different model code blocks and @sec-variables-macros) lists
   the different variables that you can get (or set) in the different code blocks
-- @sec-read-write shows some brief examples for how to read in model files as 
-  well as new functionality with mrgsolve 1.5.1 that lets you _write_ a model 
+- @sec-read-write shows some brief examples for how to read in model files as
+  well as new functionality with mrgsolve 1.5.1 that lets you _write_ a model
   back to file
 - @sec-data-set-chapter shows you how to format input data sets
-- @sec-event-chapter shows you how to create and work with simple 
+- @sec-event-chapter shows you how to create and work with simple
   data set objects called `event` objects
 - @sec-matrix-chapter shows how to work with model matrices
 - @sec-simulated-output tells you about the simulated output object
   and how you can work with it
-- @sec-section-sequence dives into the simulation sequence, showing 
+- @sec-section-sequence dives into the simulation sequence, showing
   you the steps that mrgsolve takes to work through a problem
-- @sec-steady-state gives the details on how mrgsolve advances the 
+- @sec-steady-state gives the details on how mrgsolve advances the
   system to a pharmacokinetic steady state
-- @sec-plugins talks about different plugins you can use for more 
+- @sec-plugins talks about different plugins you can use for more
   advanced modeling; to highlight a few here:
-  - Subsection @sec-plugin-evtools shows you syntax for doing dynamic dosing 
+  - Subsection @sec-plugin-evtools shows you syntax for doing dynamic dosing
     and other events via the `evtools` plugin
-  - Subsection @sec-plugin-nm-vars shows you an alternate model specification 
+  - Subsection @sec-plugin-nm-vars shows you an alternate model specification
     syntax that lets your model code look more like NONMEM (`nm-vars` plugin)
-  - Subsection @sec-plugin-autodec shows how you can have mrgsolve declare 
+  - Subsection @sec-plugin-autodec shows how you can have mrgsolve declare
     variables for you (`autodec` plugin)
-  - Subsection @sec-plugin-rcpp shows how you can use functions from `Rcpp` 
+  - Subsection @sec-plugin-rcpp shows how you can use functions from `Rcpp`
     to generate random numbers (`Rcpp` plugin)
-- @sec-mtime talks about modeled events (discontinuities in the 
-  simulation that are triggered from within the model rather than from the 
+- @sec-mtime talks about modeled events (discontinuities in the
+  simulation that are triggered from within the model rather than from the
   data set)
 - @sec-topics is a collection of applied examples on different topics
 - @sec-q-and-a are brief questions and answers providing some bits
   of information that don't obviously fit into another chapter
-- @sec-install provides links to some Wiki pages that can help with 
+- @sec-install provides links to some Wiki pages that can help with
   installation
 
-## PDF Version {.unnumbered}
+## PDF version {.unnumbered}
+
 This book is also available in pdf format [here](mrgsolve-user-guide.pdf).
 
-## Other Resources {.unnumbered}
-
+## Other resources {.unnumbered}
 
 - Main resource page: [mrgsolve.github.io](https://mrgsolve.github.io)
-- Vignettes: [mrgsolve.github.io/vignettes](https://mrgsolve.github.io/vignettes)
+- Vignettes:
+  [mrgsolve.github.io/vignettes](https://mrgsolve.github.io/vignettes)
 - R documentation: [mrgsolve.github.io/docs](https://mrgsolve.github.io/docs)
-- Gallery: [github.com/mrgsolve/gallery](https://github.com/mrgsolve/gallery) 
-
+- Gallery: [github.com/mrgsolve/gallery](https://github.com/mrgsolve/gallery)
 
 <hr>
 
-This book was assembled on `r date()` with mrgsolve version `r packageVersion("mrgsolve")`. 
-
+This book was assembled on `r date()` with mrgsolve version
+`r packageVersion("mrgsolve")`.
