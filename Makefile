@@ -14,6 +14,10 @@ book:
 spelling:
 	Rscript _spelling.R
 
+.PHONY: clean
+clean:
+	rm -rf _freeze/*
+
 html: 
 	quarto render --to html
 	make spelling

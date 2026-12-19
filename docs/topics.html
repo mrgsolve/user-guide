@@ -1333,13 +1333,13 @@ However, it is required to become familiar with some of the basics and certainly
 <span id="cb119-26"><a href="#cb119-26" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb119-27"><a href="#cb119-27" aria-hidden="true" tabindex="-1"></a>sum</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>.        ID              time        EWT                  WT       
-.  Min.   :  1.00   Min.   :0   Min.   :-0.150341   Min.   :60.23  
-.  1st Qu.: 25.75   1st Qu.:0   1st Qu.:-0.082261   1st Qu.:64.47  
-.  Median : 50.50   Median :0   Median :-0.007192   Median :69.50  
-.  Mean   : 50.50   Mean   :0   Mean   :-0.012621   Mean   :69.36  
-.  3rd Qu.: 75.25   3rd Qu.:0   3rd Qu.: 0.054982   3rd Qu.:73.96  
-.  Max.   :100.00   Max.   :0   Max.   : 0.131484   Max.   :79.84</code></pre>
+<pre><code>.        ID              time        EWT                 WT       
+.  Min.   :  1.00   Min.   :0   Min.   :-0.14791   Min.   :60.38  
+.  1st Qu.: 25.75   1st Qu.:0   1st Qu.:-0.08083   1st Qu.:64.56  
+.  Median : 50.50   Median :0   Median :-0.01442   Median :69.00  
+.  Mean   : 50.50   Mean   :0   Mean   :-0.01151   Mean   :69.43  
+.  3rd Qu.: 75.25   3rd Qu.:0   3rd Qu.: 0.05660   3rd Qu.:74.08  
+.  Max.   :100.00   Max.   :0   Max.   : 0.12944   Max.   :79.67</code></pre>
 </div>
 </div>
 <p><strong>Call <code>simeps()</code> to resimulate <code>EPS</code></strong></p>
@@ -1378,13 +1378,13 @@ However, it is required to become familiar with some of the basics and certainly
 <span id="cb121-27"><a href="#cb121-27" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb121-28"><a href="#cb121-28" aria-hidden="true" tabindex="-1"></a>sum</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>.        ID         time            CENT              CP         
-.  Min.   :1   Min.   : 0.00   Min.   :  0.00   Min.   : 0.2954  
-.  1st Qu.:1   1st Qu.:11.25   1st Qu.: 15.93   1st Qu.: 3.1254  
-.  Median :1   Median :23.50   Median : 29.38   Median : 5.8690  
-.  Mean   :1   Mean   :23.52   Mean   : 37.47   Mean   : 6.5385  
-.  3rd Qu.:1   3rd Qu.:35.75   3rd Qu.: 54.21   3rd Qu.: 9.0595  
-.  Max.   :1   Max.   :48.00   Max.   :100.00   Max.   :21.8877</code></pre>
+<pre><code>.        ID         time            CENT              CP          
+.  Min.   :1   Min.   : 0.00   Min.   :  0.00   Min.   : 0.01271  
+.  1st Qu.:1   1st Qu.:11.25   1st Qu.: 15.93   1st Qu.: 4.33122  
+.  Median :1   Median :23.50   Median : 29.38   Median : 6.06788  
+.  Mean   :1   Mean   :23.52   Mean   : 37.47   Mean   : 7.10102  
+.  3rd Qu.:1   3rd Qu.:35.75   3rd Qu.: 54.21   3rd Qu.: 9.73319  
+.  Max.   :1   Max.   :48.00   Max.   :100.00   Max.   :17.02727</code></pre>
 </div>
 </div>
 <p><strong>A safety check is recommended</strong> Note that in both examples, we implement a safety check: an integer counter is incremented every time we resimulated. The resimulation process stops if we don’t reach the desired condition within 100 replicates. You might also consider issuing a message or a flag in the simulated data if you are not able to reach the desired condition.</p>
