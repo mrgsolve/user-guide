@@ -154,6 +154,56 @@ __Other syntax__
 - Use `T` in `$DES` to refer to the current time in the odesolver rather
   than `SOLVERTIME`
 
+__Fortran-style `IF` statements__
+
+Starting with version 2.0.0, when the `nm-vars` plugin is invoked, mrgsolve
+recognizes NONMEM / Fortran `IF / THEN / ELSE / END IF` statements. You can
+leave this code in your model and mrgsolve will convert it to the appropriate
+`C++` `if / else` code under the hood.
+
+```{c, eval = FALSE}
+$PLUGIN nm-vars autodec
+
+$PK
+IF(WT.GT.60) THEN
+  TVCL = CL * (WT / 70) ** 0.75;
+ELSE IF(WT.GT.40) THEN
+  TVCL = CL * 0.8;
+ELSE
+  TVCL = CL * 0.5;
+END IF
+```
+
+The Fortran relational and logical operators can be used in the `IF`
+conditions; mrgsolve converts them to the corresponding `C++` operators:
+
+* `.EQ.` is converted to `==` (equal to)
+* `.NE.` is converted to `!=` (not equal to)
+* `.GT.` is converted to `>` (greater than)
+* `.GE.` is converted to `>=` (greater than or equal to)
+* `.LT.` is converted to `<` (less than)
+* `.LE.` is converted to `<=` (less than or equal to)
+* `.AND.` is converted to `&&` (logical and)
+* `.OR.` is converted to `||` (logical or)
+
+For example
+
+```{c, eval = FALSE}
+IF(WT.GT.60.AND.WT.LT.80) THEN
+  TVCL = CL * 1.2;
+END IF
+```
+
+Note that the exponentiation operator `**` (@sec-exponentiation) is always
+available, so it can also be used without `nm-vars`. Also, we encourage
+combining `nm-vars` with the `autodec` plugin (@sec-plugin-autodec) so that
+assignments like `TVCL = ...` above don't require a type declaration.
+
+__Residual error__
+
+Starting with version 2.0.0, `ERR(n)` is recognized as a synonym for `EPS(n)`
+when the `nm-vars` plugin is invoked.
+
 __Reserved words with nm-vars is invoked__
 
 There are some additional reserved words when the `nm-vars` plugin is invoked
@@ -172,8 +222,6 @@ __mrgsolve syntax that is still required__
 There are a lot of differences remaining between mrgsolve and NONMEM syntax. We
 mention a few here to make the point
 
-- mrgsolve continues to require `pow(base, exponent)` rather than
-  `base**exponent`
 - mrgsolve continues to require a semi-colon at the end of each statement (this
   is a C++ requirement)
 - mrgsolve continues to require that user-defined variables are declared with
@@ -192,6 +240,126 @@ see(mod)
 ```{r, echo = FALSE}
 see(modlib("nm-like", compile = FALSE))
 ```
+
+## semicolons {#sec-plugin-semicolons}
+
+__Purpose__
+
+Allow NONMEM-like code, where statements don't end in semicolons, to be used
+in your model. The `semicolons` plugin only works when the `nm-vars` plugin
+(@sec-plugin-nm-vars) is also invoked. The `nm-like` plugin invokes `nm-vars`,
+`autodec` (@sec-plugin-autodec) and `semicolons` together.
+
+__Usage__
+
+```{c, eval = FALSE}
+$PLUGIN nm-vars semicolons autodec
+
+$PK
+IF(WT.GE.90) THEN
+  TVCL = THETA(1) * 0.8
+ELSE
+  TVCL = THETA(1)
+ENDIF
+```
+
+mrgsolve inserts a semicolon at the end of statement lines that are missing
+one. Lines that end with an operator (for example `+`, `/` or `=`) are treated
+as continued on the next line and aren't terminated.
+
+## Converting NONMEM code
+
+Starting with version 2.0.0, mrgsolve includes functions that convert
+NONMEM / Fortran syntax to mrgsolve / `C++` syntax. These functions work on a
+character vector of lines of code and return the converted code. Most of the
+time, you won't call them yourself: mrgsolve calls them for you when it parses
+the model (see below). They are also useful for converting NONMEM code that you
+copy into a model file (see @sec-convert-addins).
+
+__`convert_pow()`__
+
+Converts the Fortran exponentiation operator `**` to `pow()`
+
+```{r, eval = FALSE}
+convert_pow("(WT/70) ** THETA(3)")
+```
+
+```
+[1] "pow(WT/70, THETA(3))"
+```
+
+__`convert_fort_if()`__
+
+Converts Fortran `IF / THEN / ELSE / ENDIF` constructs and the relational
+operators (`.GE.`, `.LE.`, etc.) to `C++`
+
+```{r, eval = FALSE}
+code <- c("IF(WT.GE.90) THEN", "  CL = CL * 0.8", "ENDIF")
+
+cat(convert_fort_if(code), sep = "\n")
+```
+
+```
+if(WT >= 90) {
+  CL = CL * 0.8
+}
+```
+
+__`convert_semicolons()`__
+
+Adds semicolons to statement lines that are missing them. Lines that end with
+an operator are continued on the next line, so the semicolon is added to the
+last line of the statement
+
+```{r, eval = FALSE}
+code <- c("CL =", "THETA1 *", "(WT/70) *", "exp(ETA(1))")
+
+cat(convert_semicolons(code), sep = "\n")
+```
+
+```
+CL =
+THETA1 *
+(WT/70) *
+exp(ETA(1));
+```
+
+__`warn_int_div()`__
+
+Warns about integer division in your code, for example `3/4`, which is `0` in
+`C++`; write `3.0/4.0` instead. This function is called for its warning.
+
+__When the conversions run__
+
+When mrgsolve reads your model file, it applies these functions automatically
+
+- `convert_pow()` is applied to all model code, so `**` is always available
+  (@sec-exponentiation)
+- `convert_fort_if()` is applied when the `nm-vars` plugin is invoked
+  (@sec-plugin-nm-vars)
+- `convert_semicolons()` is applied when the `semicolons` (or `nm-like`)
+  plugin is invoked (@sec-plugin-semicolons)
+- `warn_int_div()` is applied to all model code
+
+You can turn off `convert_pow()`, `convert_fort_if()` or `warn_int_div()` by
+setting the environment variable `MRGSOLVE_CONVERT_POW`,
+`MRGSOLVE_CONVERT_FORT_IF` or `MRGSOLVE_WARN_INT_DIV`, respectively, to
+`FALSE`.
+
+### RStudio addins {#sec-convert-addins}
+
+mrgsolve provides RStudio addins that run the conversion functions on code in
+the editor window. Select the code that you want to convert, then choose one of
+the following from the RStudio __Addins__ menu. A selection is required.
+
+- __Convert NM__ converts Fortran `IF` constructs, inserts missing semicolons,
+  and adds spaces around the assignment operator
+- __Add semicolons__ inserts missing semicolons
+- __Convert pow__ converts `**` to `pow()`
+
+These addins make it easy to take code from a NONMEM control stream, paste it
+into a mrgsolve model file, and convert it to mrgsolve syntax without editing
+every line by hand.
 
 ## tad {#sec-plugin-tad}
 
@@ -902,7 +1070,7 @@ generate a vector of random draws, and `mrgx::assign()` the value
 in the model environment.
 
 ```{c, eval = FALSE}
-[[ plugin ] mrgx
+[ plugin ] mrgx
 
 [ error ] 
 if(FINAL_ROW) {
@@ -914,10 +1082,26 @@ if(FINAL_ROW) {
 }
 ```
 
-`mrgx::assign()` has the same arguments as `?base::assign`:
+`mrgx::assign()` takes three arguments:
 
 1. A variable name (`"draw"` in the example)
-2. The value to assign to name (`numbers` in the example) 3.
+2. The value to assign to name (`numbers` in the example)
+3. The `self` object (`self` in the example), which tells mrgsolve which model
+   environment to assign into
+
+After the simulation finishes, get the object back in `R` with `env_get()`
+(@sec-block-env), passing either the model object or the simulated
+output, and the name of the object
+
+```{r, eval = FALSE}
+out <- mrgsim(mod)
+
+env_get(out, "draw")
+
+env_get(mod, "draw")
+```
+
+The object is also listed by `env_ls()`.
 
 ## RcppArmadillo
 

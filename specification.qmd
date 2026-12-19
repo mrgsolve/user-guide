@@ -81,8 +81,8 @@ model might look something like this:
 
 ```{r}
 code <- '
-$PARAM CL = 1, VC = 20
-$PKMODEL ncmt=1
+$PARAM CL = 1, V = 20
+$PKMODEL advan = 1, trans = 2
 '
 ```
 
@@ -1054,19 +1054,19 @@ initialized the last two (`TVVQ` and `TVV3`) to illustrate how to do this. It's
 good practice to do that but not necessary as long as everything gets
 initialized to **something** before they are used.
 
-### `$PKMODEL`
+### `$PKMODEL` \ {#sec-block-pkmodel}
 
 __Syntax__: R  
 __Multiple allowed__: no
 
-This code block implements a one- or two-compartment PK model where the system
-is calculated by algebraic equations, not ODEs. mrgsolve handles the
+This code block implements a one-, two-, or three-compartment PK model where
+the system is calculated by algebraic equations, not ODEs. mrgsolve handles the
 calculations and an error is generated if both `$PKMODEL` and `$ODE` blocks are
 included in the same model specification file.
 
 This is an options-only block. The user must specify the number of compartments
-(1 or 2) to use in the model as well as whether or not to include a depot dosing
-compartment. See `?PKMODEL` for more details about this block, including
+(1, 2, or 3) to use in the model as well as whether or not to include a depot
+dosing compartment. See `?PKMODEL` for more details about this block, including
 specific requirements for symbols that must be defined in the model
 specification file.
 
@@ -1090,6 +1090,99 @@ $PKMODEL cmt="GUT CENT PERIPH", depot = TRUE
 
 Specifying three compartments with `depot=TRUE` implies `ncmt=2`. Notice that a
 separate `$CMT` block is not appropriate when `cmt` is specified in `$PKMODEL`.
+
+#### Three-compartment models
+
+Starting with version `2.0.0`, `$PKMODEL` also supports three-compartment
+models with analytical solutions, with or without a depot compartment. Set
+`ncmt=3` (and `depot=TRUE` to include a depot compartment). For example
+
+```{c, eval = FALSE}
+$PARAM CL = 1, V2 = 20, Q3 = 2, V3 = 10, Q4 = 0.5, V4 = 50, KA = 1
+
+$CMT GUT CENT PERIPH1 PERIPH2
+
+$PKMODEL ncmt = 3, depot = TRUE
+```
+
+The parameter names that must be defined in the model depend on the values of
+`ncmt`, `depot` and `trans`; see `?PKMODEL` for the complete list. For example,
+a three-compartment model with a depot compartment requires `CL`, `V2`, `Q3`,
+`V3`, `KA`, `Q4` and `V4`; without a depot compartment, it requires `CL`, `V1`,
+`Q2`, `V2`, `Q3` and `V3`.
+
+#### Selecting a model with `advan`
+
+Starting with version `2.0.0`, you can use the `advan` argument to select a
+closed-form PK model using the NONMEM `ADVAN` subroutine number. The following
+values are allowed:
+
+| `advan` | Compartments | Depot compartment |
+|--------:|:-------------|:------------------|
+|       1 | 1            | no                |
+|       2 | 1            | yes               |
+|       3 | 2            | no                |
+|       4 | 2            | yes               |
+|      11 | 3            | no                |
+|      12 | 3            | yes               |
+
+When `advan` is given, `ncmt` and `depot` are derived from the `ADVAN` number.
+For example, the following model is a three-compartment model with a depot
+compartment
+
+```{c, eval = FALSE}
+$PARAM CL = 1, V2 = 20, Q3 = 2, V3 = 10, Q4 = 0.5, V4 = 50, KA = 1
+
+$PKMODEL advan = 12
+```
+
+Notice that we didn't write a `$CMT` or `$INIT` block. When `advan` is
+specified, and no compartments have been registered when `$PKMODEL` is
+processed (there is no `$CMT` or `$INIT` block in the model), mrgsolve will
+create the compartments for you, using the names `A1`, `A2`, etc. up to the
+number of compartments implied by `advan`. If you want to use your own
+compartment names, include a `$CMT` block (or use the `cmt` argument) as you
+would otherwise.
+
+The model library includes ready-to-use three-compartment models: `pk3`
+(three-compartment with a depot compartment) and `pk3iv` (three-compartment
+with no depot compartment)
+
+```{r, eval = FALSE}
+mod <- modlib("pk3")
+```
+
+#### Parameterization with `trans`
+
+Use the `trans` argument to select the parameterization of the model; the
+choice determines which symbols you need to define in your model. The allowed
+values are 1, 2, 4 and 11.
+
+- `trans = 2` is for one-compartment models (`advan` 1 and 2): define `CL` and
+  `V` (and `KA` when there is a depot compartment). This is the default for
+  one-compartment models.
+- `trans = 4` is the default for two- and three-compartment models: define the
+  clearance and volume parameters listed above. For two-compartment models,
+  these are `CL`, `V1`, `Q` and `V2` (`CL`, `V2`, `Q`, `V3` and `KA` with a
+  depot compartment).
+- `trans = 11` uses the same names as the default for the model, but with an
+  `i` added to the end (for example `CLi`, `Vi`, `KAi` or `Q2i`).
+- `trans = 1` has you define the symbols `pred_CL`, `pred_V` (or `pred_V2`),
+  `pred_Q`, `pred_V3`, `pred_KA`, `pred_Q2` and `pred_VP2` (or `pred_V4`), as
+  they are needed by the model.
+
+For example, a one-compartment model with a depot compartment can be specified
+as
+
+```{c, eval = FALSE}
+$PARAM CL = 1, V = 20, KA = 1
+
+$PKMODEL advan = 2, trans = 2
+```
+
+Models with `advan` 1 and 2 only allow `trans` 1, 2 or 11. See `?PKMODEL` for
+the list of required symbols for each combination of `ncmt`, `depot` and
+`trans`.
 
 ### `$PLUGIN` \ {#sec-block-plugin}
 
@@ -1392,16 +1485,18 @@ revar(mod)
 
 ```
 
-__root argument__: please use the `root = "cppfile"` argument going forward.
+__root argument__: as of mrgsolve `2.0.0`, the default is
+`root = "cppfile"`; we highly encourage you to use this default.
 
 As of mrgsolve `0.11.0`, we added an argument called `root` to `$NMXML` that
-tells mrgsolve the location where it should read the `xml` file from. The
-default behavior is the `"working"` directory. When this is the case, mrgsolve
-assumes that the `xml` file can be found relative to the "working"
-directory. The only other value that `root` can take is `"cppfile"`. When
-`root = "cppfile"`, then mrgsolve will look for the `xml` file in a directory
-that is relative to **where the model source code file is located**. Please
-take a look at @sec-block-nmext for more discussion and examples.
+tells mrgsolve the location where it should read the `xml` file from. Starting
+with version `2.0.0`, the default behavior is `"cppfile"`: mrgsolve will look
+for the `xml` file in a directory that is relative to **where the model source
+code file is located**. The only other value that `root` can take is
+`"working"`. When `root = "working"`, mrgsolve assumes that the `xml` file can
+be found relative to the "working" directory; this was the default behavior
+prior to version `2.0.0`. Please take a look at @sec-block-nmext for more
+discussion and examples.
 
 Starting with version 1.0.8, when the NONMEM run is found using the `run` +
 `project` arguments, you can pass `run = "@cppstem"` and mrgsolve will look for
@@ -1492,15 +1587,16 @@ the estimates with `$NMXML` will give you a list of one 2x2 and one 3x3 matrix.
 __root argument__: please use the `root = "cppfile"` argument going forward.
 
 As of mrgsolve `0.11.0`, we added an argument called `root` to `$NMEXT` that
-tells mrgsolve the location where it should read the `ext` file from. The
-default behavior is the `"working"` directory. When this is the case, mrgsolve
-assumes that the `ext` file can be found relative to the "working"
-directory. The only other value that `root` can take is `"cppfile"`. When
-`root = "cppfile"`, then mrgsolve will look for the `ext` file in a directory
-that is relative to **where the model source code file is located**.
+tells mrgsolve the location where it should read the `ext` file from. Starting
+with version `2.0.0`, the default behavior is `"cppfile"`: mrgsolve will look
+for the `ext` file in a directory that is relative to **where the model source
+code file is located**. The only other value that `root` can take is
+`"working"`. When `root = "working"`, mrgsolve assumes that the `ext` file can
+be found relative to the "working" directory; this was the default behavior
+prior to version `2.0.0`.
 
-We recommend that users start using the `root` argument and set it to "cppfile".
-This will eventually become the default. For example:
+We highly encourage users to use the default, `root = "cppfile"`. It can still
+be written out explicitly. For example:
 
 ```{c, eval = FALSE}
 $NMEXT
@@ -1660,16 +1756,37 @@ run = 101
 project = here::here("model/nonmem")
 ```
 
-You can access the model environment using the `env_get()` function:
+You can access the model environment itself using the `env_get_env()` function:
 
 ```{c, eval = FALSE}
-env_get(mod)
+env_get_env(mod)
 ```
 
 or directly in the `envir` slot
 
 ```{c, eval = FALSE}
 mod@envir
+```
+
+To retrieve a single object from the model environment, use `env_get()` and
+pass the name of the object
+
+```{c, eval = FALSE}
+env_get(mod, "hello")
+```
+
+Starting with version `2.0.0`, `env_get()` works like `base::get()`: it returns
+the object that is found with the name you provide. `env_get_obj()` is an
+alias to `env_get()`, which makes it analogous to `env_get_env()`. Both
+`env_get()` and `env_get_env()` also work on simulated output (an `mrgsims`
+object), which shares the model environment
+
+```{c, eval = FALSE}
+out <- mrgsim(mod)
+
+env_get(out, "hello")
+
+env_get_obj(out, "hello")
 ```
 
 See also `env_ls()` to list the names of variables in the model environment,
@@ -2090,7 +2207,7 @@ double DV = (CENT/VC)*(1+EPS(2)) + EPS(1);
 
 ### `ERR(n)`
 
-Starting with version 2.0.1, `EPS(n)` can be used as a synonym for `ERR(n)` when
+Starting with version 2.0.0, `ERR(n)` can be used as a synonym for `EPS(n)` when
 the `nm-vars` plugin is invoked (@sec-plugin-nm-vars).
 
 ### `SIGMA(n)`
@@ -2387,6 +2504,25 @@ myvec.assign(3,1);
 There is a plugin you can invoke which will instruct mrgsolve to scan your
 code and discover variables to be declared with type `double`. See the
 autodec plugin in @sec-plugin-autodec for details.
+
+## Exponentiation {#sec-exponentiation}
+
+Starting with version `2.0.0`, you can write `a ** b` in your model code to
+raise `a` to the power `b`. This is converted to `pow(a, b)` when the model is
+compiled. The syntax is always available; you don't need to invoke a plugin to
+use it.
+
+```{c, eval = FALSE}
+$MAIN
+double CL = TVCL * (WT / 70) ** 0.75;
+```
+
+This is the same as writing
+
+```{c, eval = FALSE}
+$MAIN
+double CL = TVCL * pow(WT / 70, 0.75);
+```
 
 ## Random number generation
 

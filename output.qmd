@@ -50,7 +50,7 @@ data.frame output.
 
 ### Graphical methods
 
-There is a `plot()` methods for simulated output that is aware of independent
+There is a `plot()` method for simulated output that is aware of independent
 and dependent variables from the simulation. If `out` is the simulated output
 (an `mrgsims` object)
 
@@ -71,6 +71,65 @@ comma-separated character data containing output columns to plot
 ```{r, eval = FALSE}
 plot(out, "CP, RESPONSE, WT, DOSE")
 ```
+
+Use `.` on the right-hand side of the formula to plot against the default
+independent variable (`time`)
+
+```{r, eval = FALSE}
+plot(out, CP + RESPONSE ~ .)
+```
+
+By default, `plot()` makes at most 16 panels. Use the `limit` argument to change
+that
+
+```{r, eval = FALSE}
+plot(out, limit = 4)
+```
+
+Select the rows of the output to plot with `subset`
+
+```{r, eval = FALSE}
+plot(out, subset = time <= 24)
+```
+
+__Y-axis scales__
+
+By default, every panel has its own y-axis scale. Use `fixy = TRUE` to fix the
+y-axis limits so that they are the same in all of the panels
+
+```{r, eval = FALSE}
+plot(out, CP + RESPONSE ~ time, fixy = TRUE)
+```
+
+To plot the y variables on the log scale, use `logy = TRUE`
+
+```{r, eval = FALSE}
+plot(out, CP + RESPONSE ~ time, logy = TRUE)
+```
+
+Use `logbr` to control where the axis breaks are drawn on the log scale: `1`
+gives breaks every log unit, `3` gives breaks every half log unit and the
+default, `0`, lets lattice choose the breaks. You can also control the scales
+directly with the `scales` argument (see `?lattice::xyplot`); `fixy`, `logy` and
+`logbr` are ignored if `scales` is not a list. For example, to give every panel
+the same y-axis scale
+
+```{r, eval = FALSE}
+plot(out, CP + RESPONSE ~ time, scales = list(y = list(relation = "same")))
+```
+
+__Other arguments__
+
+The `plot()` method uses `lattice::xyplot()` to make the plot. Arguments that
+`plot()` doesn't use are passed on to `xyplot()`; for example, `type`, `lwd`,
+`lty`, `col`, `ylab` and `groups`
+
+```{r, eval = FALSE}
+plot(out, CP ~ time, type = "b", lty = 2, col = "black")
+```
+
+See `?plot` in the `R` help system after loading mrgsolve for the complete list
+of arguments.
 
 ### Methods for `dplyr` verbs
 

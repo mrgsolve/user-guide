@@ -242,6 +242,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Installation</span></span></a>
   </div>
 </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./news.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">News</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
     </ul>
     </div>
 </nav>
@@ -300,7 +317,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Work with event objects in C++, including setting a new time for when the event should happen</li>
 <li>Execute a regular event regiment</li>
 </ul>
-<p>See <a href="plugins.html#sec-plugin-evtools" class="quarto-xref"><span>Section 11.4</span></a> for details on the <code>evtools</code> functionality.</p>
+<p>See <a href="plugins.html#sec-plugin-evtools" class="quarto-xref"><span>Section 11.6</span></a> for details on the <code>evtools</code> functionality.</p>
 </section>
 <section id="note-about-when-events-are-processed" class="level2" data-number="12.2">
 <h2 data-number="12.2" class="anchored" data-anchor-id="note-about-when-events-are-processed"><span class="header-section-number">12.2</span> Note about when events are processed</h2>
@@ -349,7 +366,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="sec-modeled-doses" class="level2" data-number="12.5">
 <h2 data-number="12.5" class="anchored" data-anchor-id="sec-modeled-doses"><span class="header-section-number">12.5</span> Modeled doses</h2>
-<p><strong>Note</strong>: This user guide section provides some low-level information on working with event objects to issue doses from inside your model code. The <code>evtools</code> plugin described in <a href="plugins.html#sec-plugin-evtools" class="quarto-xref"><span>Section 11.4</span></a> provides a higher-level interface to these objects and should be used whenever possible.</p>
+<p><strong>Note</strong>: This user guide section provides some low-level information on working with event objects to issue doses from inside your model code. The <code>evtools</code> plugin described in <a href="plugins.html#sec-plugin-evtools" class="quarto-xref"><span>Section 11.6</span></a> provides a higher-level interface to these objects and should be used whenever possible.</p>
 <p>The previous examples showed you how to get the simulation to stop so you can do something in <code>$MAIN</code>. In this section, we show you how to schedule doses in a similar way. This will take some extra coding and will also serve to uncover how <code>self.mtime()</code> and <code>self.mevent()</code> work.</p>
 <p>You can set up the following code in either <code>$EVENT</code> or <code>$ERROR</code>.</p>
 <section id="create-an-evdata-object" class="level3" data-number="12.5.1">
@@ -392,7 +409,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">/</span><span class="er">/</span> Do something   </span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The <code>evtools</code> plugin described in <a href="plugins.html#sec-plugin-evtools" class="quarto-xref"><span>Section 11.4</span></a> provides a higher-level interface to these objects. We recommend using the <code>evtools</code> interface whenever possible.</p>
+<p>The <code>evtools</code> plugin described in <a href="plugins.html#sec-plugin-evtools" class="quarto-xref"><span>Section 11.6</span></a> provides a higher-level interface to these objects. We recommend using the <code>evtools</code> interface whenever possible.</p>
 </section>
 <section id="push-the-evdata-object-back-to-mrgsolve" class="level3" data-number="12.5.3">
 <h3 data-number="12.5.3" class="anchored" data-anchor-id="push-the-evdata-object-back-to-mrgsolve"><span class="header-section-number">12.5.3</span> Push the evdata object back to mrgsolve</h3>
@@ -408,7 +425,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="evtools-plugin-1" class="level3" data-number="12.5.4">
 <h3 data-number="12.5.4" class="anchored" data-anchor-id="evtools-plugin-1"><span class="header-section-number">12.5.4</span> <code>evtools</code> plugin</h3>
-<p><code>evtools</code> is a plugin for executing modeled doses, running on top of the machinery here. The goal of the plugin is to create simplified workflows for executing doses or other discontinuities from inside your model. See <a href="plugins.html#sec-plugin-evtools" class="quarto-xref"><span>Section 11.4</span></a> for details on how to use this plugin.</p>
+<p><code>evtools</code> is a plugin for executing modeled doses, running on top of the machinery here. The goal of the plugin is to create simplified workflows for executing doses or other discontinuities from inside your model. See <a href="plugins.html#sec-plugin-evtools" class="quarto-xref"><span>Section 11.6</span></a> for details on how to use this plugin.</p>
 </section>
 </section>
 <section id="sec-event-log" class="level2" data-number="12.6">

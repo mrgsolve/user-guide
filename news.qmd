@@ -1,0 +1,49 @@
+# News {#sec-news}
+
+```{r, include = FALSE}
+source("setup.R")
+```
+
+This appendix collects the release notes for mrgsolve version 1.0.0 and later.
+The notes are read from the `NEWS.md` file that is installed with the mrgsolve
+package, so they reflect the version of mrgsolve that was used to build this
+guide (version `r as.character(packageVersion("mrgsolve"))`). Issue numbers
+link to the mrgsolve repository on GitHub.
+
+```{r, echo = FALSE, results = "asis"}
+news <- readLines(system.file("NEWS.md", package = "mrgsolve"))
+
+is_version <- grepl("^# mrgsolve [0-9]", news)
+version <- sub("^# mrgsolve ", "", news[is_version])
+
+# Keep versions 1.0.0 and greater
+stop_at <- which(numeric_version(version) < "1.0.0")[1]
+if(!is.na(stop_at)) {
+  news <- news[seq_len(which(is_version)[stop_at] - 1)]
+}
+
+repo <- "https://github.com/metrumresearchgroup/mrgsolve"
+this_version <- NULL
+for(line in news) {
+  if(grepl("^#", line)) {
+    # Demote headings one level and give each a unique id
+    if(grepl("^# mrgsolve ", line)) {
+      this_version <- sub("^# mrgsolve ", "", line)
+    }
+    text <- sub("^#+ +", "", line)
+    level <- nchar(sub("^(#+).*", "\\1", line))
+    slug <- tolower(gsub("[^A-Za-z0-9]+", "-", text))
+    if(level == 1) {
+      id <- paste0("news-", gsub("\\.", "-", this_version))
+    } else {
+      id <- paste0("news-", gsub("\\.", "-", this_version), "-", slug)
+    }
+    line <- paste0("#", substr(line, 1, level), " ", text, " {#", id, "}")
+  } else {
+    line <- gsub(
+      "#([0-9]+)", paste0("[#\\1](", repo, "/issues/\\1)"), line
+    )
+  }
+  cat(line, "\n", sep = "")
+}
+```

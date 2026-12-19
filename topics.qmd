@@ -951,20 +951,18 @@ concentrations are greater than zero:
 code <- '
 $PARAM CL = 1, V = 20,
 
-$CMT CENT
-
 $SIGMA 50
 
-$PKMODEL ncmt=1
+$PKMODEL advan = 1, trans = 2
 
 $TABLE
-capture CP = CENT/V + EPS(1);
+capture CP = A1/V + EPS(1);
 
 int i = 0;
 
 while(CP < 0 && i < 100) {
   simeps();
-  CP = CENT/V + EPS(1);
+  CP = A1/V + EPS(1);
   ++i;
 }
 

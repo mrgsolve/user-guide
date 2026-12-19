@@ -82,28 +82,30 @@ it must be set in the model itself.
 
 To do this, enter the infusion rate or duration in the `$PK` block. We'll
 expand the example to model the duration of an infusion over 20 hours. We
-write the model with `D_DEPOT = 20;` to indicate that any infusion in to the
-`DEPOT` compartment should have a duration of 20 hours.
+write the model with `D_A1 = 20;` to indicate that any infusion in to the
+`A1` (depot) compartment should have a duration of 20 hours. Here, we
+use `advan = 2` to get a one-compartment model with a depot compartment; the
+compartments are named `A1` (depot) and `A2` (central) by default.
 
 ```{r}
 #| message: false
 
 code <- '
 $PARAM CL = 1, V = 20, KA = 1
-$PKMODEL cmt = "DEPOT,CENT", depot = TRUE
+$PKMODEL advan = 2, trans = 2
 
 $PK
-D_DEPOT = 20;
+D_A1 = 20;
 '
 
 mod <- mcode_cache("dose-events-1", code, end = 72, delta = 0.1)
 ```
 
-To model the infusion rate, use `R_DEPOT = 5;` to get a duration of 20 hours
+To model the infusion rate, use `R_A1 = 5;` to get a duration of 20 hours
 for 100 mg dose.
 
 ::: {.callout-note}
-`R_DEPOT` and `D_DEPOT` are the original variables to set for modeling infusion
+`R_A1` and `D_A1` are the original variables to set for modeling infusion
 rate and duration, respectively. NONMEM uses `Rn` and `Dn` instead, where
 `n` is the compartment number (i.e. `R1` and `D1`). To use this syntax instead,
 you need to invoke the `nm-vars` plugin (@sec-plugin-nm-vars).
@@ -150,10 +152,10 @@ To illustrate, we code a model with `F = 0.5` through a parameter named `BA`.
 
 code <- '
 $PARAM CL = 1, V = 20, KA = 1, BA = 0.5
-$PKMODEL cmt = "DEPOT,CENT", depot = TRUE
+$PKMODEL advan = 2, trans = 2
 
 $PK
-F_DEPOT = BA;
+F_A1 = BA;
 '
 
 mod <- mcode_cache("dose-events-2", code, end = 72, delta = 0.1)
@@ -193,10 +195,10 @@ infusion duration change when rate is fixed.
 
 code <- '
 $PARAM CL = 1, V = 20, KA = 1, BA = 0.5
-$PKMODEL cmt = "DEPOT,CENT", depot = TRUE
+$PKMODEL advan = 2, trans = 2
 
 $PK
-F_DEPOT = BA;
+F_A1 = BA;
 '
 
 mod <- mcode_cache("dose-events-2", code, end = 72, delta = 0.1)
@@ -211,7 +213,7 @@ idata <- expand.idata(BA = c(1.5, 1, 0.5))
 
 out <- mrgsim_ei(mod, dose, idata, end = 40, recover = "BA")
 
-plot(out, DEPOT ~ time |factor(BA), scales = list(y = list(relation = "same")))
+plot(out, A1 ~ time |factor(BA), scales = list(y = list(relation = "same")))
 ```
 
 When you model the infusion duration, the infusion will run for that duration
@@ -222,11 +224,11 @@ regardless of the bioavailability.
 
 code <- '
 $PARAM CL = 1, V = 20, KA = 1, BA = 0.5
-$PKMODEL cmt = "DEPOT,CENT", depot = TRUE
+$PKMODEL advan = 2, trans = 2
 
 $PK
-D_DEPOT = 20;
-F_DEPOT = BA;
+D_A1 = 20;
+F_A1 = BA;
 '
 
 mod <- mcode_cache("dose-events-3", code, end = 40, delta = 0.1)
@@ -240,7 +242,7 @@ dose <- ev(amt = 100, time = 10, rate = -2)
 
 out <- mrgsim_ei(mod, dose, idata, end = 40, recover = "BA")
 
-plot(out, DEPOT ~ time | factor(BA), scales = list(y = list(relation = "same")))
+plot(out, A1 ~ time | factor(BA), scales = list(y = list(relation = "same")))
 ```
 
 With the duration fixed, reducing the bioavailability reduces the maximum
@@ -256,10 +258,10 @@ administration into the future. This example sets the lag time of 5 hours.
 
 code <- '
 $PARAM CL = 1, V = 20, KA = 1, LT = 5
-$PKMODEL cmt = "DEPOT,CENT", depot = TRUE
+$PKMODEL advan = 2, trans = 2
 
 $PK
-ALAG_DEPOT = LT;
+ALAG_A1 = LT;
 '
 
 mod <- mcode_cache("dose-events-4", code, end = 40, delta = 0.1)
@@ -273,7 +275,7 @@ To get the NONMEM-like syntax `ALAG1` or `ALAG3` for lag times, invoke the
 ```{r}
 dose <- ev(amt = 100, time = 10)
 
-mrgsim(mod, dose) %>% plot("DEPOT")
+mrgsim(mod, dose) %>% plot("A1")
 ```
 
 Lag times work the same for bolus doses and intermittent infusions.

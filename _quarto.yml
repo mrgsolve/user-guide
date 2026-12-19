@@ -26,6 +26,8 @@ book:
     - topics.qmd
     - q-and-a.qmd
     - install.qmd
+  appendices:
+    - news.qmd
 
 bibliography: references.bib
 

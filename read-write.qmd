@@ -56,6 +56,13 @@ read in a two-compartment model from the library
 mod <- modlib("pk2")
 ```
 
+The library has closed-form models (coded with `$PKMODEL`; see
+@sec-block-pkmodel) for one, two and three compartments: `pk1`, `pk2`,
+`pk2iv`, `pk3` and `pk3iv`. The `pk3` and `pk3iv` models are three-compartment
+models, with and without a depot compartment, respectively. The `pk1cmt`,
+`pk2cmt` and `pk3cmt` models are the one-, two- and three-compartment
+models coded with differential equations.
+
 To build the model in a specific **location** , use the `soloc` argument
 
 ```{r}

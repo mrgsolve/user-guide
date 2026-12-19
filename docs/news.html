@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Appendix A — News – mrgsolve user guide</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./install.html" rel="prev">
+<link href="./images/MRG-Solve-Hex.png" rel="icon" type="image/png">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-fcea66d32851c3decd982b1877fc33de.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./news.html">Appendices</a></li><li class="breadcrumb-item"><a href="./news.html"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">News</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">mrgsolve user guide</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Introduction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./components.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Model components</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./specification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Model specification</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./read-write.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Read and write models</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Input data sets</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./event.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Event objects</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./dose-events.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Dose events</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./matrix.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Model matrices</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./output.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Simulated output</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./sequence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Simulation sequence</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./steady-state.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Steady state</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./plugins.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Plugins</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./mtime.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Modeled events</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./topics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Topics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./q-and-a.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Questions and answers</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./install.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Installation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./news.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">News</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#news-2-0-1" id="toc-news-2-0-1" class="nav-link active" data-scroll-target="#news-2-0-1"><span class="header-section-number">A.1</span> mrgsolve 2.0.1</a>
+  <ul class="collapse">
+  <li><a href="#news-2-0-1-bugs-fixed" id="toc-news-2-0-1-bugs-fixed" class="nav-link" data-scroll-target="#news-2-0-1-bugs-fixed"><span class="header-section-number">A.1.1</span> Bugs Fixed</a></li>
+  <li><a href="#news-2-0-1-internal" id="toc-news-2-0-1-internal" class="nav-link" data-scroll-target="#news-2-0-1-internal"><span class="header-section-number">A.1.2</span> Internal</a></li>
+  </ul></li>
+  <li><a href="#news-2-0-0" id="toc-news-2-0-0" class="nav-link" data-scroll-target="#news-2-0-0"><span class="header-section-number">A.2</span> mrgsolve 2.0.0</a>
+  <ul class="collapse">
+  <li><a href="#news-2-0-0-breaking-changes" id="toc-news-2-0-0-breaking-changes" class="nav-link" data-scroll-target="#news-2-0-0-breaking-changes"><span class="header-section-number">A.2.1</span> Breaking Changes</a></li>
+  <li><a href="#news-2-0-0-new-features" id="toc-news-2-0-0-new-features" class="nav-link" data-scroll-target="#news-2-0-0-new-features"><span class="header-section-number">A.2.2</span> New Features</a></li>
+  <li><a href="#news-2-0-0-bugs-fixed" id="toc-news-2-0-0-bugs-fixed" class="nav-link" data-scroll-target="#news-2-0-0-bugs-fixed"><span class="header-section-number">A.2.3</span> Bugs Fixed</a></li>
+  </ul></li>
+  <li><a href="#news-1-8-0" id="toc-news-1-8-0" class="nav-link" data-scroll-target="#news-1-8-0"><span class="header-section-number">A.3</span> mrgsolve 1.8.0</a>
+  <ul class="collapse">
+  <li><a href="#news-1-8-0-bugs-fixed" id="toc-news-1-8-0-bugs-fixed" class="nav-link" data-scroll-target="#news-1-8-0-bugs-fixed"><span class="header-section-number">A.3.1</span> Bugs Fixed</a></li>
+  <li><a href="#news-1-8-0-internal" id="toc-news-1-8-0-internal" class="nav-link" data-scroll-target="#news-1-8-0-internal"><span class="header-section-number">A.3.2</span> Internal</a></li>
+  </ul></li>
+  <li><a href="#news-1-7-2" id="toc-news-1-7-2" class="nav-link" data-scroll-target="#news-1-7-2"><span class="header-section-number">A.4</span> mrgsolve 1.7.2</a>
+  <ul class="collapse">
+  <li><a href="#news-1-7-2-bugs-fixed" id="toc-news-1-7-2-bugs-fixed" class="nav-link" data-scroll-target="#news-1-7-2-bugs-fixed"><span class="header-section-number">A.4.1</span> Bugs Fixed</a></li>
+  </ul></li>
+  <li><a href="#news-1-7-1" id="toc-news-1-7-1" class="nav-link" data-scroll-target="#news-1-7-1"><span class="header-section-number">A.5</span> mrgsolve 1.7.1</a></li>
+  <li><a href="#news-1-7-0" id="toc-news-1-7-0" class="nav-link" data-scroll-target="#news-1-7-0"><span class="header-section-number">A.6</span> mrgsolve 1.7.0</a></li>
+  <li><a href="#news-1-6-1" id="toc-news-1-6-1" class="nav-link" data-scroll-target="#news-1-6-1"><span class="header-section-number">A.7</span> mrgsolve 1.6.1</a></li>
+  <li><a href="#news-1-6-0" id="toc-news-1-6-0" class="nav-link" data-scroll-target="#news-1-6-0"><span class="header-section-number">A.8</span> mrgsolve 1.6.0</a>
+  <ul class="collapse">
+  <li><a href="#news-1-6-0-bugs-fixed" id="toc-news-1-6-0-bugs-fixed" class="nav-link" data-scroll-target="#news-1-6-0-bugs-fixed"><span class="header-section-number">A.8.1</span> Bugs Fixed</a></li>
+  </ul></li>
+  <li><a href="#news-1-5-3" id="toc-news-1-5-3" class="nav-link" data-scroll-target="#news-1-5-3"><span class="header-section-number">A.9</span> mrgsolve 1.5.3</a>
+  <ul class="collapse">
+  <li><a href="#news-1-5-3-bugs-fixed" id="toc-news-1-5-3-bugs-fixed" class="nav-link" data-scroll-target="#news-1-5-3-bugs-fixed"><span class="header-section-number">A.9.1</span> Bugs Fixed</a></li>
+  </ul></li>
+  <li><a href="#news-1-5-2" id="toc-news-1-5-2" class="nav-link" data-scroll-target="#news-1-5-2"><span class="header-section-number">A.10</span> mrgsolve 1.5.2</a></li>
+  <li><a href="#news-1-5-1" id="toc-news-1-5-1" class="nav-link" data-scroll-target="#news-1-5-1"><span class="header-section-number">A.11</span> mrgsolve 1.5.1</a></li>
+  <li><a href="#news-1-5-0" id="toc-news-1-5-0" class="nav-link" data-scroll-target="#news-1-5-0"><span class="header-section-number">A.12</span> mrgsolve 1.5.0</a>
+  <ul class="collapse">
+  <li><a href="#news-1-5-0-bugs-fixed" id="toc-news-1-5-0-bugs-fixed" class="nav-link" data-scroll-target="#news-1-5-0-bugs-fixed"><span class="header-section-number">A.12.1</span> Bugs Fixed</a></li>
+  </ul></li>
+  <li><a href="#news-1-4-2" id="toc-news-1-4-2" class="nav-link" data-scroll-target="#news-1-4-2"><span class="header-section-number">A.13</span> mrgsolve 1.4.2</a></li>
+  <li><a href="#news-1-4-1" id="toc-news-1-4-1" class="nav-link" data-scroll-target="#news-1-4-1"><span class="header-section-number">A.14</span> mrgsolve 1.4.1</a></li>
+  <li><a href="#news-1-4-0" id="toc-news-1-4-0" class="nav-link" data-scroll-target="#news-1-4-0"><span class="header-section-number">A.15</span> mrgsolve 1.4.0</a>
+  <ul class="collapse">
+  <li><a href="#news-1-4-0-bugs-fixed" id="toc-news-1-4-0-bugs-fixed" class="nav-link" data-scroll-target="#news-1-4-0-bugs-fixed"><span class="header-section-number">A.15.1</span> Bugs Fixed</a></li>
+  </ul></li>
+  <li><a href="#news-1-3-0" id="toc-news-1-3-0" class="nav-link" data-scroll-target="#news-1-3-0"><span class="header-section-number">A.16</span> mrgsolve 1.3.0</a>
+  <ul class="collapse">
+  <li><a href="#news-1-3-0-bugs-fixed" id="toc-news-1-3-0-bugs-fixed" class="nav-link" data-scroll-target="#news-1-3-0-bugs-fixed"><span class="header-section-number">A.16.1</span> Bugs Fixed</a></li>
+  </ul></li>
+  <li><a href="#news-1-2-0" id="toc-news-1-2-0" class="nav-link" data-scroll-target="#news-1-2-0"><span class="header-section-number">A.17</span> mrgsolve 1.2.0</a></li>
+  <li><a href="#news-1-1-1" id="toc-news-1-1-1" class="nav-link" data-scroll-target="#news-1-1-1"><span class="header-section-number">A.18</span> mrgsolve 1.1.1</a></li>
+  <li><a href="#news-1-1-0" id="toc-news-1-1-0" class="nav-link" data-scroll-target="#news-1-1-0"><span class="header-section-number">A.19</span> mrgsolve 1.1.0</a>
+  <ul class="collapse">
+  <li><a href="#news-1-1-0-bugs-fixed" id="toc-news-1-1-0-bugs-fixed" class="nav-link" data-scroll-target="#news-1-1-0-bugs-fixed"><span class="header-section-number">A.19.1</span> Bugs Fixed</a></li>
+  </ul></li>
+  <li><a href="#news-1-0-9" id="toc-news-1-0-9" class="nav-link" data-scroll-target="#news-1-0-9"><span class="header-section-number">A.20</span> mrgsolve 1.0.9</a></li>
+  <li><a href="#news-1-0-8" id="toc-news-1-0-8" class="nav-link" data-scroll-target="#news-1-0-8"><span class="header-section-number">A.21</span> mrgsolve 1.0.8</a>
+  <ul class="collapse">
+  <li><a href="#news-1-0-8-bugs-fixed" id="toc-news-1-0-8-bugs-fixed" class="nav-link" data-scroll-target="#news-1-0-8-bugs-fixed"><span class="header-section-number">A.21.1</span> Bugs Fixed</a></li>
+  </ul></li>
+  <li><a href="#news-1-0-7" id="toc-news-1-0-7" class="nav-link" data-scroll-target="#news-1-0-7"><span class="header-section-number">A.22</span> mrgsolve 1.0.7</a>
+  <ul class="collapse">
+  <li><a href="#news-1-0-7-bugs-fixed" id="toc-news-1-0-7-bugs-fixed" class="nav-link" data-scroll-target="#news-1-0-7-bugs-fixed"><span class="header-section-number">A.22.1</span> Bugs Fixed</a></li>
+  </ul></li>
+  <li><a href="#news-1-0-6" id="toc-news-1-0-6" class="nav-link" data-scroll-target="#news-1-0-6"><span class="header-section-number">A.23</span> mrgsolve 1.0.6</a>
+  <ul class="collapse">
+  <li><a href="#news-1-0-6-bugs-fixed" id="toc-news-1-0-6-bugs-fixed" class="nav-link" data-scroll-target="#news-1-0-6-bugs-fixed"><span class="header-section-number">A.23.1</span> Bugs Fixed</a></li>
+  </ul></li>
+  <li><a href="#news-1-0-5" id="toc-news-1-0-5" class="nav-link" data-scroll-target="#news-1-0-5"><span class="header-section-number">A.24</span> mrgsolve 1.0.5</a>
+  <ul class="collapse">
+  <li><a href="#news-1-0-5-bugs-fixed" id="toc-news-1-0-5-bugs-fixed" class="nav-link" data-scroll-target="#news-1-0-5-bugs-fixed"><span class="header-section-number">A.24.1</span> Bugs Fixed</a></li>
+  </ul></li>
+  <li><a href="#news-1-0-4" id="toc-news-1-0-4" class="nav-link" data-scroll-target="#news-1-0-4"><span class="header-section-number">A.25</span> mrgsolve 1.0.4</a></li>
+  <li><a href="#news-1-0-3" id="toc-news-1-0-3" class="nav-link" data-scroll-target="#news-1-0-3"><span class="header-section-number">A.26</span> mrgsolve 1.0.3</a></li>
+  <li><a href="#news-1-0-2" id="toc-news-1-0-2" class="nav-link" data-scroll-target="#news-1-0-2"><span class="header-section-number">A.27</span> mrgsolve 1.0.2</a></li>
+  <li><a href="#news-1-0-1" id="toc-news-1-0-1" class="nav-link" data-scroll-target="#news-1-0-1"><span class="header-section-number">A.28</span> mrgsolve 1.0.1</a></li>
+  <li><a href="#news-1-0-0" id="toc-news-1-0-0" class="nav-link" data-scroll-target="#news-1-0-0"><span class="header-section-number">A.29</span> mrgsolve 1.0.0</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./news.html">Appendices</a></li><li class="breadcrumb-item"><a href="./news.html"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">News</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-news" class="quarto-section-identifier">Appendix A — News</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>This appendix collects the release notes for mrgsolve version 1.0.0 and later. The notes are read from the <code>NEWS.md</code> file that is installed with the mrgsolve package, so they reflect the version of mrgsolve that was used to build this guide (version 2.0.1). Issue numbers link to the mrgsolve repository on GitHub.</p>
+<section id="news-2-0-1" class="level2" data-number="A.1">
+<h2 data-number="A.1" class="anchored" data-anchor-id="news-2-0-1"><span class="header-section-number">A.1</span> mrgsolve 2.0.1</h2>
+<section id="news-2-0-1-bugs-fixed" class="level3" data-number="A.1.1">
+<h3 data-number="A.1.1" class="anchored" data-anchor-id="news-2-0-1-bugs-fixed"><span class="header-section-number">A.1.1</span> Bugs Fixed</h3>
+<ul>
+<li><p>Fixed a bug causing an error when calling <code>pow_convert()</code> on empty model code blocks. (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1381">#1381</a>)</p></li>
+<li><p>Fixed a compilation error under C++20, the default standard in R 4.6.0. A <code>boost::static_visitor</code> initialization in <code>dsl-preprocess.cpp</code> used list initialization (<code>Emitter{}</code>) that is disallowed in C++20; changed to value initialization (<code>Emitter()</code>). (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1385">#1385</a>, fixes <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1384">#1384</a>)</p></li>
+</ul>
+</section>
+<section id="news-2-0-1-internal" class="level3" data-number="A.1.2">
+<h3 data-number="A.1.2" class="anchored" data-anchor-id="news-2-0-1-internal"><span class="header-section-number">A.1.2</span> Internal</h3>
+<ul>
+<li><p>Column names are now assigned to the simulation output matrix in place, avoiding an extra copy of the simulated data. (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1383">#1383</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1387">#1387</a>)</p></li>
+<li><p>Updated the simulation loop to clear an individual’s records before moving to the next individual; this should improve memory utilization, especially for very large simulation output. (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1388">#1388</a>)</p></li>
+</ul>
+</section>
+</section>
+<section id="news-2-0-0" class="level2" data-number="A.2">
+<h2 data-number="A.2" class="anchored" data-anchor-id="news-2-0-0"><span class="header-section-number">A.2</span> mrgsolve 2.0.0</h2>
+<section id="news-2-0-0-breaking-changes" class="level3" data-number="A.2.1">
+<h3 data-number="A.2.1" class="anchored" data-anchor-id="news-2-0-0-breaking-changes"><span class="header-section-number">A.2.1</span> Breaking Changes</h3>
+<ul>
+<li><p><code>data_set()</code> and <code>idata_set()</code> no longer accept <code>.subset</code>, <code>.select</code>, <code>object</code>, or <code>need</code> arguments. These arguments allowed filtering and column selection inside the call; that processing should now be done on the data frame before passing it to <code>data_set()</code> or <code>idata_set()</code>. (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1374">#1374</a>)</p></li>
+<li><p>The <code>n</code> argument to <code>simeta()</code> and <code>simeps()</code> has been discouraged for a while and is now removed. Calling <code>simeta(n)</code> or <code>simeps(n)</code> to resimulate a single ETA or EPS value is no longer supported. Use <code>simeta()</code> or <code>simeps()</code> (no argument) to resimulate all values. (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1373">#1373</a>)</p></li>
+<li><p><code>knobs()</code>, <code>wf_sweep()</code>, and <code>render()</code> have been removed. These functions were previously deprecated. (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1369">#1369</a>)</p></li>
+<li><p>The default value of <code>root</code> in <code>$NMXML</code> and <code>$NMEXT</code> has changed from <code>"working"</code> to <code>"cppfile"</code>. The root directory for locating NONMEM output files now defaults to the directory containing the model <code>.cpp</code> file rather than the R working directory. Pass <code>root = "working"</code> to restore the previous behavior; but users are <em>highly</em> encouraged to use the new default. (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1368">#1368</a>)</p></li>
+<li><p><code>summarise.each()</code> is removed; it has not been practically reachable by the user for several years (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1352">#1352</a>).</p></li>
+<li><p>Several <code>modlib</code> model library models have had parameter and compartment names standardized (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1361">#1361</a>):</p>
+<ul>
+<li>The first extravascular compartment is now named <code>EV</code> (was <code>EV1</code>) in <code>pk1cmt</code>, <code>pk2cmt</code>, <code>irm1</code>-<code>irm4</code>, and <code>emax</code>.</li>
+<li>The first absorption rate constant is now named <code>KA</code> (was <code>KA1</code>) in models that previously used numbered names.</li>
+<li>Code that references these compartments or parameters by name (e.g., <code>init(mod, EV1 = 0)</code> or <code>param(mod, KA1 = 1)</code>) will need to be updated.</li>
+<li>We continue to discourage users from using these models in production code.</li>
+</ul></li>
+</ul>
+</section>
+<section id="news-2-0-0-new-features" class="level3" data-number="A.2.2">
+<h3 data-number="A.2.2" class="anchored" data-anchor-id="news-2-0-0-new-features"><span class="header-section-number">A.2.2</span> New Features</h3>
+<ul>
+<li><p>Models can now use <code>a ** b</code> syntax to represent <code>pow(a, b)</code>; this syntax is always available, without need to invoke a plugin (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1360">#1360</a>).</p></li>
+<li><p>With the <code>nm-vars</code> plugin, mrgsolve now recognizes NONMEM / Fortran <code>IF / ELSE / THEN</code> statements; this code can be left in your model and mrgsolve will convert to appropriate C++ under the hood (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1360">#1360</a>).</p></li>
+<li><p><code>ERR(n)</code> is now recognized as an alias for <code>EPS(n)</code> when using the <code>nm-vars</code> plugin (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1367">#1367</a>).</p></li>
+<li><p>New DSL preprocessing functions convert NONMEM/Fortran model code to mrgsolve / C++ syntax (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1360">#1360</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1362">#1362</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1366">#1366</a>):</p>
+<ul>
+<li><code>convert_pow()</code> converts Fortran <code>**</code> exponentiation to <code>pow()</code>.</li>
+<li><code>convert_fort_if()</code> converts Fortran <code>IF/THEN/ELSE/END IF</code> blocks to C++ <code>if/else</code> syntax.</li>
+<li><code>convert_semicolons()</code> inserts missing trailing semicolons on assignment statements.</li>
+<li>RStudio addins are provided to allow conversion of certain NONMEM source code blocks to mrgsolve format in the RStudio editor window.</li>
+</ul></li>
+<li><p>Closed-form three-compartment linear models with or without depot compartments can now be implemented via <code>$PKMODEL</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1345">#1345</a>).</p></li>
+<li><p><code>$PKMODEL</code> gains an <code>advan</code> input for selecting 1, 2, or 3 compartment models with analytical solutions; for example, setting <code>advan</code> to 2, 4, or 12 will give you 1, 2, or 3 compartment model in closed form with a depot compartment. When <code>advan</code> is specified, compartments with standard names are automatically registered if neither <code>$INIT</code> nor <code>$CMT</code> are found in the model file and no compartments are registered at the time that <code>$PKMODEL</code> is processed (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1345">#1345</a>).</p></li>
+<li><p>Two new <code>modlib</code> models, <code>pk3</code> and <code>pk3iv</code>, provide the corresponding pre-coded model files (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1345">#1345</a>).</p></li>
+<li><p><code>mrgx::assign()</code> is now available in the <code>mrgx</code> plugin; this is a convenience function to help you get R objects from your model code back to R when the simulation finishes (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1353">#1353</a>).</p></li>
+<li><p>The <code>plot()</code> method for <code>mrgsims</code> objects gains a <code>fixy</code> argument to fix the y-axis limits across panels in the plot (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1349">#1349</a>).</p></li>
+<li><p>Users can now find <code>plot()</code> method documentation through <code>?plot</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1349">#1349</a>).</p></li>
+<li><p><code>env_get()</code> refactored to allow access of R objects inside the model environment similar to <code>base::get()</code>; <code>env_get_obj()</code> is an alias to <code>env_get()</code>, analogous to <code>env_get_env()</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1355">#1355</a>).</p></li>
+</ul>
+</section>
+<section id="news-2-0-0-bugs-fixed" class="level3" data-number="A.2.3">
+<h3 data-number="A.2.3" class="anchored" data-anchor-id="news-2-0-0-bugs-fixed"><span class="header-section-number">A.2.3</span> Bugs Fixed</h3>
+<ul>
+<li>Fixed a bug where the model row counter was not correct when a simulation was performed with only an idata set (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1351">#1351</a>).</li>
+</ul>
+</section>
+</section>
+<section id="news-1-8-0" class="level2" data-number="A.3">
+<h2 data-number="A.3" class="anchored" data-anchor-id="news-1-8-0"><span class="header-section-number">A.3</span> mrgsolve 1.8.0</h2>
+<ul>
+<li><p>mrgsolve now requires R &gt;= 4.1 (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1333">#1333</a>).</p></li>
+<li><p><code>FINAL_ROW</code> and <code>FINAL_IROW</code> macros are now available to indicate when the simulation is processing the final output record for the whole problem or for the current individual, respectively; both macros are reserved words (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1328">#1328</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1327">#1327</a>).</p></li>
+</ul>
+<section id="news-1-8-0-bugs-fixed" class="level3" data-number="A.3.1">
+<h3 data-number="A.3.1" class="anchored" data-anchor-id="news-1-8-0-bugs-fixed"><span class="header-section-number">A.3.1</span> Bugs Fixed</h3>
+<ul>
+<li><p>Fixed S3 registration of the <code>all.equal</code> method (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1337">#1337</a>).</p></li>
+<li><p><code>custom_rtol()</code> and <code>custom_atol()</code> now return without error when called with no tolerance inputs (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1321">#1321</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1336">#1336</a>).</p></li>
+<li><p>Row counters (<code>self.rown</code>, <code>self.nrow</code>, <code>self.irown</code>, <code>self.inrow</code>) now only update when the system advances to an output record; previously, non-output records between output records could cause the counters to misrepresent the current position in the output (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1323">#1323</a>).</p></li>
+</ul>
+</section>
+<section id="news-1-8-0-internal" class="level3" data-number="A.3.2">
+<h3 data-number="A.3.2" class="anchored" data-anchor-id="news-1-8-0-internal"><span class="header-section-number">A.3.2</span> Internal</h3>
+<ul>
+<li><p>Model parameter and compartment aliases in generated C++ code now use scoped reference variables rather than preprocessor <code>#define</code> directives (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1332">#1332</a>).</p>
+<ul>
+<li>During this refactor, it was noted that model parameters were mutable in <code>$TABLE</code> (and <code>$EVENT</code>), against the intention for the parameter vector. This vector continues to be mutable in these blocks, but plans will be made to fix this behavior in the future.</li>
+</ul></li>
+<li><p>Initialize <code>Self</code> to null pointer in <code>evt::regimen</code> objects (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1329">#1329</a>).</p></li>
+<li><p>Refactor <code>mat2df()</code> (C++) for efficiency, avoiding Rcpp sugar (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1316">#1316</a>).</p></li>
+</ul>
+</section>
+</section>
+<section id="news-1-7-2" class="level2" data-number="A.4">
+<h2 data-number="A.4" class="anchored" data-anchor-id="news-1-7-2"><span class="header-section-number">A.4</span> mrgsolve 1.7.2</h2>
+<ul>
+<li>An individual record counter has been added. Use <code>self.inrow</code> to get the number of output rows for the current individual; use <code>self.irown</code> to get the zero-indexed row number for the current individual; these are similar to <code>self.nrow</code> and <code>self.rown</code>, which count records for the entire output data set (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1313">#1313</a>).</li>
+</ul>
+<section id="news-1-7-2-bugs-fixed" class="level3" data-number="A.4.1">
+<h3 data-number="A.4.1" class="anchored" data-anchor-id="news-1-7-2-bugs-fixed"><span class="header-section-number">A.4.1</span> Bugs Fixed</h3>
+<ul>
+<li>The <code>code</code> argument to <code>mcode()</code> now accepts a character vector with length greater than 1; passing multiple lines previously caused a compile error (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1310">#1310</a>).</li>
+</ul>
+</section>
+</section>
+<section id="news-1-7-1" class="level2" data-number="A.5">
+<h2 data-number="A.5" class="anchored" data-anchor-id="news-1-7-1"><span class="header-section-number">A.5</span> mrgsolve 1.7.1</h2>
+<ul>
+<li>The 1.7.0 release added safety checks to help users avoid an unintentional mismatch between model code and data set. These checks now signal a warning instead of an error to give downstream tools that use mrgsolve more flexibility in how they adjust to the checks (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1307">#1307</a>).</li>
+</ul>
+</section>
+<section id="news-1-7-0" class="level2" data-number="A.6">
+<h2 data-number="A.6" class="anchored" data-anchor-id="news-1-7-0"><span class="header-section-number">A.6</span> mrgsolve 1.7.0</h2>
+<ul>
+<li>Safety checks added to avoid unintentional mismatch between model code and data set when infusion duration (<code>Dn</code>) or rate (<code>Rn</code>) are modeled in <code>$PK</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1304">#1304</a>).
+<ul>
+<li>If there is a positive infusion duration in the model (e.g., <code>D1</code> in <code>$PK</code>) and data set rate is not -2 on a dosing record, an error will be issued. If there is a positive infusion rate in the model (e.g., <code>R1</code> in <code>$PK</code>) and data set rate is not -1 on a dosing record, a similar error will be issued (check direction: model to data set).</li>
+<li>These checks are in addition to existing behavior that issued an error when rate was -1 or -2 in the data and <code>R1</code> or <code>D1</code> were not set to a positive value in the model (the opposite check direction: data set to model).</li>
+<li>Original behavior can be restored by turning off these checks either by a block option (<code>@!check_modeled_infusions</code>) on <code>$PK</code> or through the <code>CHECK_MODELED_INFUSIONS</code> macro available in <code>$PREAMBLE</code> only.</li>
+</ul></li>
+</ul>
+</section>
+<section id="news-1-6-1" class="level2" data-number="A.7">
+<h2 data-number="A.7" class="anchored" data-anchor-id="news-1-6-1"><span class="header-section-number">A.7</span> mrgsolve 1.6.1</h2>
+<ul>
+<li>Internal refactor of <code>self.mevent()</code> and <code>self.mtime()</code> to <em>not</em> send event objects back to mrgsolve when the requested object time is in the past; this preserves previous functionality while respecting change in <code>1.6.0</code> that generates an error for events (or event sequences) that happen or begin in the past (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1297">#1297</a>).</li>
+</ul>
+</section>
+<section id="news-1-6-0" class="level2" data-number="A.8">
+<h2 data-number="A.8" class="anchored" data-anchor-id="news-1-6-0"><span class="header-section-number">A.8</span> mrgsolve 1.6.0</h2>
+<ul>
+<li><p><code>evt::tgrid()</code> was added to the <code>evtools</code> plugin, allowing users to insert internal-only (non-output) records into the simulation for monitoring the system at a regular grid of times (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1291">#1291</a>).</p></li>
+<li><p><code>evt::evid()</code> was added to the <code>evtools</code> plugin allowing users to reset the event ID attribute of event objects created inside a model (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1291">#1291</a>).</p></li>
+<li><p><code>EVID</code> behavior was changed so that event IDs greater than or equal to 100 do not trigger a reset of the ODE solver, functioning like observation records with <code>EVID=0</code>; for <code>EVID &lt; 100</code>, a discontinuity will continue to happen through ODE solver reset (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1291">#1291</a>).</p></li>
+<li><p>Event objects created in the model (typically through the <code>evtools</code> plugin) will now trigger an error when the event or event sequence starts before the current simulation time; these events were previously ignored silently (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1291">#1291</a>).</p></li>
+<li><p>Absolute (<code>atol</code>) and relative (<code>rtol</code>) tolerances can now be customized for each compartment in an ODE-based model (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1264">#1264</a>)</p>
+<ul>
+<li>Use<code>custom_rtol()</code>, <code>custom_atol()</code>, and <code>custom_tol()</code> to set tolerances on a compartment-by-compartment basis.</li>
+<li>Use <code>reset_rtol()</code>, <code>reset_atol()</code>, or <code>reset_tol()</code> to reset custom tolerances.</li>
+<li>Use <code>use_custom_tol()</code> and <code>use_scalar_tol()</code> to toggle the model to use either the customized (vector) values or the scalar values.</li>
+<li>Use <code>get_tol()</code> or <code>get_tol_list()</code> to extract both custom and scalar tolerance values.</li>
+<li>The model print method has been updated to reflect whether the model is currently set to use the scalar or customized (vector) values.</li>
+</ul></li>
+</ul>
+<section id="news-1-6-0-bugs-fixed" class="level3" data-number="A.8.1">
+<h3 data-number="A.8.1" class="anchored" data-anchor-id="news-1-6-0-bugs-fixed"><span class="header-section-number">A.8.1</span> Bugs Fixed</h3>
+<ul>
+<li><p>Fixed a bug where incorrectly spelled block names were inadvertently aliased resulting in a misleading error message (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1294">#1294</a>).</p></li>
+<li><p>Fixed a bug where no <code>OMEGA</code> or <code>SIGMA</code> matrices were imported into the model via multiple <code>$NMEXT</code> or <code>$NMXML</code> blocks when the matrix from one block was ignored (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1276">#1276</a>).</p></li>
+</ul>
+</section>
+</section>
+<section id="news-1-5-3" class="level2" data-number="A.9">
+<h2 data-number="A.9" class="anchored" data-anchor-id="news-1-5-3"><span class="header-section-number">A.9</span> mrgsolve 1.5.3</h2>
+<ul>
+<li><p><code>D_CMT</code>, <code>ALAG_CMT</code>, and <code>simeta()</code> are now available to use in <code>$TABLE</code> (<code>$ERROR</code>), <code>$EVENT</code>, and <code>$PRED</code> code blocks (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1290">#1290</a>).</p></li>
+<li><p>Added <code>END_OF_INFUSION</code> syntax, which is <code>true</code> on the internal record that stops an infusion (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1288">#1288</a>).</p></li>
+<li><p><code>mwrite_yaml()</code> and <code>mwrite_cpp()</code> now render block names in upper case, even for blocks coded with lower case in the original model file (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1282">#1282</a>).</p></li>
+<li><p>When creating an <code>evt::regimen</code> object (via <code>evtools</code> plugin), the <em>default</em> start time is now the time when the object was created; before this change, the <em>default</em> time was always <code>0</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1266">#1266</a>).</p></li>
+<li><p>Added methods for <code>evt::regimen</code> objects (via <code>evtools</code> plugin) under the name <code>time_next()</code>; this either gets or sets the time of the next dose in the regimen (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1266">#1266</a>).</p></li>
+</ul>
+<section id="news-1-5-3-bugs-fixed" class="level3" data-number="A.9.1">
+<h3 data-number="A.9.1" class="anchored" data-anchor-id="news-1-5-3-bugs-fixed"><span class="header-section-number">A.9.1</span> Bugs Fixed</h3>
+<ul>
+<li><p>Fixed an issue where <code>time</code> values in the simulated output data frame were off by a very small amount, due to issues with floating point mathematical operations (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1287">#1287</a>).</p></li>
+<li><p>Fixed a problem writing a model to file with <code>mwrite_yaml()</code> and <code>mwrite_cpp()</code> when lower case block naming was used (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1282">#1282</a>).</p></li>
+<li><p>Fixed a bug where invalid item passed through the <code>$SET</code> block caused an error when reading / building a model (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1271">#1271</a>).</p></li>
+<li><p>Fixed a bug where mrgsolve was not matching NONMEM behavior when an <code>EVID=4</code> record was included in the data set with <code>SS=1</code>; mrgsolve will now match NONMEM behavior in this case, with the output being identical to <code>EVID=1</code> with <code>SS=1</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1262">#1262</a>).</p></li>
+</ul>
+</section>
+</section>
+<section id="news-1-5-2" class="level2" data-number="A.10">
+<h2 data-number="A.10" class="anchored" data-anchor-id="news-1-5-2"><span class="header-section-number">A.10</span> mrgsolve 1.5.2</h2>
+<ul>
+<li><p>Add <code>$EVENT</code> block for writing code related to dosing or other events that are implemented through model code rather than the data set (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1230">#1230</a>).</p></li>
+<li><p>Add <code>evt::reset()</code> and <code>evt::reset(self)</code> functions under the <code>evtools</code> plugin; these reset the compartments in a model; overloaded functions are also provided to reset and dose with bolus or infusion (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1222">#1222</a>).</p></li>
+<li><p>Completed dosing functionality in <code>evtools</code> plugin; use <code>evt::addl()</code> to schedule additional doses through an <code>evt::ev</code> object; use <code>evt::ii()</code> to set the dosing interval; use <code>evt::ss()</code> to advance the pharmacokinetic system to steady state just prior to dosing; <code>evt::cmt()</code> sets the compartment number; <code>evt::amt()</code> sets the dose amount; <code>evt::rate()</code> sets the infusion rate; see the user guide for the specific signatures that are available (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1227">#1227</a>).</p></li>
+<li><p>Add <code>evtools</code> model to <code>modlib()</code>, illustrating how to implement dosing regimens from inside the model a few different ways (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1230">#1230</a>).</p></li>
+<li><p>Added more comprehensive checking for duplicate blocks in a model file; duplicate blocks are always handled when allowed; an error message is always issued when duplicates are not allowed (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1238">#1238</a>).</p></li>
+<li><p>Code to audit <code>$ODE</code> (or <code>$DES</code>) code, looking for an equation for every model compartment was refactored to use a common approach for both traditional models and models written with the <code>nm-vars</code> plugin; regardless of approach, the user will be warned if mrgsolve does not detect code relevant to every model compartment; the audit system can be bypassed by including the <code>@!audit</code> block option to <code>$ODE</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1235">#1235</a>).</p></li>
+<li><p>The <code>autodec</code> plugin was lightly refactored to avoid false positive detection of variables declared as <code>double</code>; plans are in place to narrow the scope of what is detected for declaration in future releases (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1234">#1234</a>).</p></li>
+<li><p>R help files (<code>.Rd</code>) reviewed and revised for consistency and formatting (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1246">#1246</a>).</p></li>
+</ul>
+</section>
+<section id="news-1-5-1" class="level2" data-number="A.11">
+<h2 data-number="A.11" class="anchored" data-anchor-id="news-1-5-1"><span class="header-section-number">A.11</span> mrgsolve 1.5.1</h2>
+<ul>
+<li>Fixed <code>yaml_to_cpp()</code> example code to prevent saving the file to the working directory (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1220">#1220</a>).</li>
+</ul>
+</section>
+<section id="news-1-5-0" class="level2" data-number="A.12">
+<h2 data-number="A.12" class="anchored" data-anchor-id="news-1-5-0"><span class="header-section-number">A.12</span> mrgsolve 1.5.0</h2>
+<ul>
+<li><p>New functions <code>mwrite_yaml()</code> and <code>mwrite_cpp()</code> can write a model object back to a file, accounting for all updates since the model was read from native mrgsolve format using <code>mread()</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1190">#1190</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1213">#1213</a>).</p></li>
+<li><p>New function <code>mread_yaml()</code> for reading back models written out with <code>mwrite_yaml()</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1190">#1190</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1213">#1213</a>).</p></li>
+<li><p>New functions in <code>evtools</code> plugin: <code>evt::replace()</code> works like <code>evt::bolus()</code>, but will replace the amount in a given compartment rather than add to it (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1203">#1203</a>).</p></li>
+<li><p>The <code>nm-vars</code> plugin now exposes <code>DEXP()</code>, <code>LOG10()</code>, <code>COS()</code> and <code>SIN()</code> for use in the mrgsolve C++ code blocks (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1199">#1199</a>).</p></li>
+<li><p>An error is now generated when <code>KA</code> is equal to <code>CL/VC</code> while simulating from the one-compartment model with analytical solution invoked through <code>$PKMODEL</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1179">#1179</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1197">#1197</a>).</p></li>
+</ul>
+<section id="news-1-5-0-bugs-fixed" class="level3" data-number="A.12.1">
+<h3 data-number="A.12.1" class="anchored" data-anchor-id="news-1-5-0-bugs-fixed"><span class="header-section-number">A.12.1</span> Bugs Fixed</h3>
+<ul>
+<li>A bug was fixed when certain data frame inputs were passed to <code>as_data_set()</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1115">#1115</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1196">#1196</a>).</li>
+</ul>
+</section>
+</section>
+<section id="news-1-4-2" class="level2" data-number="A.13">
+<h2 data-number="A.13" class="anchored" data-anchor-id="news-1-4-2"><span class="header-section-number">A.13</span> mrgsolve 1.4.2</h2>
+<ul>
+<li><p>An error will now be issued at simulation time when simulation data sets (data and idata) contain non-numeric data in columns sharing names with parameters; non-numeric data in columns with certain reserved names (like <code>AMT</code>, <code>RATE</code>, <code>II</code>, <code>ADDL</code>, etc.) will also result in an error (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1193">#1193</a>).</p></li>
+<li><p>Internal refactoring to improve performance when simulating infusions or doses with lag times when those doses are coded explicitly in the data set (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1186">#1186</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1187">#1187</a>).</p></li>
+</ul>
+</section>
+<section id="news-1-4-1" class="level2" data-number="A.14">
+<h2 data-number="A.14" class="anchored" data-anchor-id="news-1-4-1"><span class="header-section-number">A.14</span> mrgsolve 1.4.1</h2>
+<ul>
+<li>Fix bug in <code>evt::regimen.ii(double)</code> where timing of next dose was not as expected (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1170">#1170</a>).</li>
+</ul>
+</section>
+<section id="news-1-4-0" class="level2" data-number="A.15">
+<h2 data-number="A.15" class="anchored" data-anchor-id="news-1-4-0"><span class="header-section-number">A.15</span> mrgsolve 1.4.0</h2>
+<ul>
+<li><p><code>evtools</code> is a new plugin providing API for dynamic dosing from within the model; functions and classes are in the <code>evt</code> namespace (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1149">#1149</a>).</p></li>
+<li><p><code>regimen</code> is a new class located in the <code>evt</code> namespace via the <code>evtools</code> plugin; <code>regimen</code> objects can execute doses in a regular regimen (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1156">#1156</a>).</p></li>
+<li><p><code>mread()</code> and <code>mcode()</code> no longer print a message before the required waiting period on model recompile (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1145">#1145</a>).</p></li>
+<li><p><code>ev_rep()</code> output rownames are cleaned up before returning (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1158">#1158</a>).</p></li>
+<li><p>C++ model code blocks (GLOBAL, PREAMBLE, MAIN/PK, ODE/DES, TABLE/ERROR) are now checked for <code>&lt;object&gt;.&lt;attribute&gt;</code> syntax; if found, symbols on both sides of the dot become reserved words when loading and compiling that model; specifically, an error will be generated if either side of the dot (<code>&lt;object&gt;</code> or <code>&lt;attribute&gt;</code>) is found in parameter names, compartment names, ETA labels, or EPS labels (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1159">#1159</a>).</p></li>
+<li><p>ETA values are always simulated from OMEGA, even when the user requests they get scraped from <code>data</code> or <code>idata</code> via <code>etasrc</code> argument to <code>mrgsim()</code>; this ensures <code>EPS</code> are reproducible for model runs where <code>etasrc = "omega"</code> (default, ETA are simulated) or, for example, where <code>etaasrc = "data.all"</code> (scrape ETA from the data set) (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1163">#1163</a>).</p></li>
+</ul>
+<section id="news-1-4-0-bugs-fixed" class="level3" data-number="A.15.1">
+<h3 data-number="A.15.1" class="anchored" data-anchor-id="news-1-4-0-bugs-fixed"><span class="header-section-number">A.15.1</span> Bugs Fixed</h3>
+<ul>
+<li><p>Fixed a bug where modeled doses scheduled to happen <code>now</code> were ignored if the <code>time</code> attribute was set to a value prior to the current simulation time (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1152">#1152</a>).</p></li>
+<li><p>Fixed a bug in how doses were computed using the <code>until</code> argument to <code>ev()</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1154">#1154</a>).</p></li>
+</ul>
+</section>
+</section>
+<section id="news-1-3-0" class="level2" data-number="A.16">
+<h2 data-number="A.16" class="anchored" data-anchor-id="news-1-3-0"><span class="header-section-number">A.16</span> mrgsolve 1.3.0</h2>
+<ul>
+<li><p>The <code>evdata</code> object for modeled events now contains a <code>check_unique</code> member; when set to <code>false</code>, the event will be processed without checking for a matching record in the modeled event log (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1119">#1119</a>).</p></li>
+<li><p>The <code>amt</code> attribute in <code>evdata</code> modeled event objects is now considered when looking for duplicate records in the modeled event log (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1119">#1119</a>).</p></li>
+</ul>
+<section id="news-1-3-0-bugs-fixed" class="level3" data-number="A.16.1">
+<h3 data-number="A.16.1" class="anchored" data-anchor-id="news-1-3-0-bugs-fixed"><span class="header-section-number">A.16.1</span> Bugs Fixed</h3>
+<ul>
+<li><p>Fixed a bug where multiple lagged doses given at the same time but with different bioavailability were all given the bioavailability of the last dosing record (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1129">#1129</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1130">#1130</a>).</p></li>
+<li><p>Fixed a bug where modeled infusions given <code>now</code> were never turned off (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1131">#1131</a>).</p></li>
+<li><p>Fixed a bug where the <code>self</code> object (type: <code>databox</code>) could not be passed into functions written into header files that were included through <code>$INCLUDE</code>; these header files are now included immediately preceding any user code written into <code>$GLOBAL</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1125">#1125</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1126">#1126</a>).</p></li>
+<li><p>Fixed a bug where modeled event log was not getting reset after simulating the first individual; this resulted in events not getting executed in subsequent individuals when matching events were executed in the first individual; this affects modeled events only, not events coming from the data set (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1117">#1117</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1118">#1118</a>).</p></li>
+<li><p>Fixed a bug in detecting which compartments are receiving doses (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1112">#1112</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1113">#1113</a>).</p></li>
+</ul>
+</section>
+</section>
+<section id="news-1-2-0" class="level2" data-number="A.17">
+<h2 data-number="A.17" class="anchored" data-anchor-id="news-1-2-0"><span class="header-section-number">A.17</span> mrgsolve 1.2.0</h2>
+<ul>
+<li>Data set records at the same time within individual will receive different <code>EPS</code> draws; this is a change from previous behavior where records with the same time received the same value for <code>EPS</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1110">#1110</a>).</li>
+</ul>
+</section>
+<section id="news-1-1-1" class="level2" data-number="A.18">
+<h2 data-number="A.18" class="anchored" data-anchor-id="news-1-1-1"><span class="header-section-number">A.18</span> mrgsolve 1.1.1</h2>
+<ul>
+<li>Remove <code>.x</code> from <code>matlist</code> documentation object per new NOTE output from rdevel (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1103">#1103</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1104">#1104</a>).</li>
+</ul>
+</section>
+<section id="news-1-1-0" class="level2" data-number="A.19">
+<h2 data-number="A.19" class="anchored" data-anchor-id="news-1-1-0"><span class="header-section-number">A.19</span> mrgsolve 1.1.0</h2>
+<ul>
+<li><p>Add new functionality for assessing consistency between names on input data set and parameter names (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1078">#1078</a>).</p>
+<ul>
+<li>New function <code>check_data_names()</code> executes the check.</li>
+<li>New model specification block <code>$INPUT</code> for marking parameters as “inputs” and expecting them to be present in the data when <code>check_data_names()</code> is called.</li>
+<li>New <code>$PARAM</code> block attributes <code>@input</code> and <code>@tag</code> for adding tags to parameters which will be checked when <code>check_data_names()</code> is called.</li>
+<li>New function <code>param_tags()</code> to list parameters and tags for a given model.</li>
+</ul></li>
+<li><p>Now checking <code>TIME</code> and <code>time</code> when assessing upper / lower case name consistency of input data sets (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1099">#1099</a>).</p></li>
+<li><p>ETAs can now be passed into the problem via <code>idata</code> by passing <code>eta_src</code> as either <code>idata</code> or <code>idata.all</code> to <code>mrgsim()</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1092">#1092</a>).</p></li>
+<li><p>Internal refactor of mechanics checking for user interrupt during simulation (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1088">#1088</a>).</p></li>
+<li><p>Minor re-factor of <code>mrgsim_nid()</code> and documentation update to be in line with original intent; no meaningful change in functionality (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1086">#1086</a>).</p></li>
+<li><p><code>parameter_list</code> objects can now be passed to <code>param()</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1076">#1076</a>).</p></li>
+<li><p><code>ev_rx()</code> syntax gains <code>&amp;</code> operator allowing specification of multiple events at a single time (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1072">#1072</a>).</p></li>
+<li><p>Kyle Meyer added as contributor (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1096">#1096</a>).</p></li>
+<li><p><code>modlib()</code> model <code>1005</code> re-coded to reflect the “traditional” model specification syntax (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1069">#1069</a>).</p></li>
+<li><p>The model object <code>update()</code> method will again issue a warning when unrecognized arguments are passed (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1068">#1068</a>).</p></li>
+</ul>
+<section id="news-1-1-0-bugs-fixed" class="level3" data-number="A.19.1">
+<h3 data-number="A.19.1" class="anchored" data-anchor-id="news-1-1-0-bugs-fixed"><span class="header-section-number">A.19.1</span> Bugs Fixed</h3>
+<ul>
+<li>Fixed bug where ETA in the first column of <code>data</code> was not recognized when using <code>eta_src = "data"</code> or <code>eta_src = "data.all"</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1095">#1095</a>).</li>
+</ul>
+</section>
+</section>
+<section id="news-1-0-9" class="level2" data-number="A.20">
+<h2 data-number="A.20" class="anchored" data-anchor-id="news-1-0-9"><span class="header-section-number">A.20</span> mrgsolve 1.0.9</h2>
+<ul>
+<li>Fix signatures for <code>compiled.mrgmod()</code> and <code>as_tibble.mrgsims()</code> based on new R-devel check findings (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1065">#1065</a>).</li>
+</ul>
+</section>
+<section id="news-1-0-8" class="level2" data-number="A.21">
+<h2 data-number="A.21" class="anchored" data-anchor-id="news-1-0-8"><span class="header-section-number">A.21</span> mrgsolve 1.0.8</h2>
+<ul>
+<li><p><code>SIGMA()</code> is a new model macro which allows users to access on-diagonal elements of <code>SIGMA</code> in the model (e.g.&nbsp;<code>SIGMA(2)</code> in <code>$ERROR</code>) (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1051">#1051</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1052">#1052</a>).</p></li>
+<li><p><code>mrgsim()</code> and <code>mrgsim_q()</code> gain an <code>etasrc</code> argument, allowing <code>ETAs</code> to be either simulated from <code>OMEGA</code> (new default and previously the only behavior) or taken from the input data set (new option), similar to the way parameters can be scraped from the data set (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1037">#1037</a>).</p></li>
+<li><p><code>@etas</code> is a new option for use with the <code>$CAPTURE</code> block to let users name <code>ETAs</code> to be captured into the simulated output; for example, use <code>@etas 1:last</code> to capture all model <code>ETAs</code> in the simulated output (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1055">#1055</a>).</p></li>
+<li><p>Drop <code>CXX_STD</code> statement from Makevars file and DESCRIPTION to be consistent with current changes in R-devel; mrgsolve continues to require compiler capable of implementing C++11 standard, but this should be selected automatically by R (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1060">#1060</a>).</p></li>
+<li><p>mrgsolve now depends on <code>R &gt;= 3.6.2</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1060">#1060</a>).</p></li>
+</ul>
+<section id="news-1-0-8-bugs-fixed" class="level3" data-number="A.21.1">
+<h3 data-number="A.21.1" class="anchored" data-anchor-id="news-1-0-8-bugs-fixed"><span class="header-section-number">A.21.1</span> Bugs Fixed</h3>
+<ul>
+<li><p>Fix bug when the <code>path</code> argument is used in the <code>$NMXML</code> or <code>$NMEXT</code> blocks; this bug was introduced through the <code>@cppstem</code> feature in version <code>1.0.7</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1046">#1046</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1048">#1048</a>).</p></li>
+<li><p>Fix bug in <code>mread_cache()</code> where the <code>project</code> directory wasn’t getting rendered properly when passing the complete path to the model specification file (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1056">#1056</a>).</p></li>
+</ul>
+</section>
+</section>
+<section id="news-1-0-7" class="level2" data-number="A.22">
+<h2 data-number="A.22" class="anchored" data-anchor-id="news-1-0-7"><span class="header-section-number">A.22</span> mrgsolve 1.0.7</h2>
+<ul>
+<li><p><code>$NMXML</code> and <code>$NMEXT</code> now accept the <code>run</code> argument set to <code>"@cppstem"</code> (i.e<br>
+<code>run = "@cppstem"</code>); in this case, the stem of the NONMEM run will be assumed to be the same as the stem of the mrgsolve model file (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1025">#1025</a>).</p></li>
+<li><p>Missing values (<code>NA</code>) in input data sets will be replaced with 0 for the following columns: <code>AMT</code>, <code>CMT</code>, <code>EVID</code>, <code>II</code>, <code>ADDL</code>, <code>RATE</code>, <code>SS</code> as well as their lower case counterparts (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1030">#1030</a>).</p></li>
+<li><p>Refactored include order when building a model; this is an internal update and not expected to be visible to the user (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1038">#1038</a>).</p></li>
+</ul>
+<section id="news-1-0-7-bugs-fixed" class="level3" data-number="A.22.1">
+<h3 data-number="A.22.1" class="anchored" data-anchor-id="news-1-0-7-bugs-fixed"><span class="header-section-number">A.22.1</span> Bugs Fixed</h3>
+<ul>
+<li>Fix bug in generating certain model definitions when using the <code>nm-vars</code> plugin; the bug would have resulted in a warning from the pre-processor and did not affect function of the model (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1039">#1039</a>).</li>
+</ul>
+</section>
+</section>
+<section id="news-1-0-6" class="level2" data-number="A.23">
+<h2 data-number="A.23" class="anchored" data-anchor-id="news-1-0-6"><span class="header-section-number">A.23</span> mrgsolve 1.0.6</h2>
+<section id="news-1-0-6-bugs-fixed" class="level3" data-number="A.23.1">
+<h3 data-number="A.23.1" class="anchored" data-anchor-id="news-1-0-6-bugs-fixed"><span class="header-section-number">A.23.1</span> Bugs Fixed</h3>
+<ul>
+<li>Fix bug in <code>TOUCH_FUNS</code> where parameter and compartment lists were not getting generated properly when <code>mrgsolve</code> was not loaded; bug was detected and fixed prior to upload to CRAN or MPN (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1013">#1013</a>).</li>
+</ul>
+</section>
+</section>
+<section id="news-1-0-5" class="level2" data-number="A.24">
+<h2 data-number="A.24" class="anchored" data-anchor-id="news-1-0-5"><span class="header-section-number">A.24</span> mrgsolve 1.0.5</h2>
+<ul>
+<li><p>Changed behavior for dosing records where EVID = 4 and SS != 0 to match what is done by NONMEM: the system will be advanced to steady-state but will not be reset; behavior prior to 1.0.5 release was to advance to steady-state and then reset (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1011">#1011</a>).</p></li>
+<li><p>Any column in an input data set that has a class attribute will now be dropped in addition to non-numeric columns; this includes columns that are <code>integer64</code> which can be present in data frames derived from <code>data.table::fread()</code> or other <code>.csv</code> readers (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/1008">#1008</a>).</p></li>
+<li><p>The <code>$MAIN</code> and <code>$TABLE</code> blocks will no longer get called for <em>actual</em> dose administration records with lag times; this could change time after dose calculations or other calculations that could be happening in those blocks when the <em>actual</em> administration is taking place (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/992">#992</a>).</p></li>
+<li><p>Code to update the parameter list was re-factored to be much more efficient (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/978">#978</a>).</p></li>
+</ul>
+<section id="news-1-0-5-bugs-fixed" class="level3" data-number="A.24.1">
+<h3 data-number="A.24.1" class="anchored" data-anchor-id="news-1-0-5-bugs-fixed"><span class="header-section-number">A.24.1</span> Bugs Fixed</h3>
+<ul>
+<li><p>Fix bug where apparent dosing events for additional doses with lag times were not getting scheduled (only records for the <em>actual</em> administration); this doesn’t change the simulated output but could change time after dose calculation (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/992">#992</a>).</p></li>
+<li><p>Fix bug where special <code>nm-vars</code> variables were not getting recognized as valid capture items during dynamic capture (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/987">#987</a>).</p></li>
+<li><p>Fix bug when updating the parameter list with a data frame that included non-numeric columns that were not parameters (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/978">#978</a>).</p></li>
+</ul>
+</section>
+</section>
+<section id="news-1-0-4" class="level2" data-number="A.25">
+<h2 data-number="A.25" class="anchored" data-anchor-id="news-1-0-4"><span class="header-section-number">A.25</span> mrgsolve 1.0.4</h2>
+<ul>
+<li><p>Fix bug where <code>as_data_frame()</code> was not properly working when leading event object was <code>evd</code> type (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/948">#948</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/955">#955</a>).</p></li>
+<li><p>Add <code>uctran()</code> to convert nmtran data names to upper case (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/955">#955</a>).</p></li>
+<li><p>Both <code>lctran()</code> and <code>uctran()</code> are generic and work on <code>data.frame</code> or event (<code>ev</code>) objects (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/949">#949</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/955">#955</a>).</p></li>
+<li><p>Fix bug where data records with <code>EVID = 3</code> were getting shifted in time by <code>ALAG</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/964">#964</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/969">#969</a>).</p></li>
+<li><p>Small negative eigenvalues from <code>OMEGA</code> or <code>SIGMA</code> are set to zero in multivariate normal simulation of <code>ETA</code> and <code>EPS</code>, following the pattern seen in <code>MASS::mvrnorm()</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/956">#956</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/957">#957</a>).</p></li>
+<li><p>Fixed bug where template parameters (<code>T</code>) were getting modified when <code>nm-vars</code> plugin was used in conjunction with <code>mrgx</code> plugin (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/965">#965</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/968">#968</a>).</p></li>
+</ul>
+</section>
+<section id="news-1-0-3" class="level2" data-number="A.26">
+<h2 data-number="A.26" class="anchored" data-anchor-id="news-1-0-3"><span class="header-section-number">A.26</span> mrgsolve 1.0.3</h2>
+<ul>
+<li>Removed <code>assert()</code> statement in LSODA code found by CRAN check (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/943">#943</a>).</li>
+</ul>
+</section>
+<section id="news-1-0-2" class="level2" data-number="A.27">
+<h2 data-number="A.27" class="anchored" data-anchor-id="news-1-0-2"><span class="header-section-number">A.27</span> mrgsolve 1.0.2</h2>
+<ul>
+<li>Test class using <code>inherits()</code> not <code>class()</code> from CRAN check (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/943">#943</a>).</li>
+</ul>
+</section>
+<section id="news-1-0-1" class="level2" data-number="A.28">
+<h2 data-number="A.28" class="anchored" data-anchor-id="news-1-0-1"><span class="header-section-number">A.28</span> mrgsolve 1.0.1</h2>
+<ul>
+<li><p>Add <code>LOG()</code>, <code>EXP()</code>, <code>SQRT()</code> macros when <code>nm-vars</code> plugin is invoked (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/931">#931</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/936">#936</a>).</p></li>
+<li><p>Use <code>evd()</code> to create an event object which renders nmtran names in upper case (e.g.&nbsp;<code>TIME</code> rather than <code>time</code>) (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/935">#935</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/919">#919</a>).</p></li>
+<li><p>Fixed bug where <code>rate</code> was not getting set for modeled events (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/934">#934</a>).</p></li>
+<li><p>Fixed bug where <code>self.stop_id()</code> and <code>self.stop_id_cf()</code> had reversed behavior as documented (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/927">#927</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/928">#928</a>).</p></li>
+<li><p>Refactored EVID=3 behavior to leave <code>NEWIND</code> as-is (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/934">#934</a>).</p></li>
+</ul>
+</section>
+<section id="news-1-0-0" class="level2" data-number="A.29">
+<h2 data-number="A.29" class="anchored" data-anchor-id="news-1-0-0"><span class="header-section-number">A.29</span> mrgsolve 1.0.0</h2>
+<ul>
+<li><p>New model syntax: <code>THETA(n)</code> is interpreted as <code>THETAn</code> in the model code; <code>THETA</code> is now a reserved word (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/837">#837</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/891">#891</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/892">#892</a>).</p></li>
+<li><p>New functions <code>collapse_omega()</code>, <code>collapse_sigma()</code> and <code>collapse_matrix()</code> added which help to reshape OMEGA and SIGMA matrix objects with multiple blocks (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/897">#897</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/900">#900</a>).</p></li>
+<li><p>New plugin <code>nm-vars</code> which implements NONMEM-like syntax for referring to compartments, differential equations, bioavailability factor, infusion duration and rate, and lag time (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/904">#904</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/891">#891</a>).</p></li>
+<li><p>New plugin <code>autodec</code> which will find user-defined variables in the model code and automatically declare them as type <code>double</code> (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/905">#905</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/893">#893</a>).</p></li>
+<li><p>Use <code>ii</code> as spacer for setting the between-dose interval when putting event objects in a sequence (c.f. <code>wait</code>) (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/906">#906</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/901">#901</a>).</p></li>
+<li><p>Start deprecating<code>simeta(n)</code> and <code>simeps(n)</code>, calls to <code>simeta()</code> or <code>simeps()</code> with an integer argument thus limiting the update to just a single <code>ETA(n)</code> or <code>EPS(n)</code>; use in model code will generate warning when loading the model that contains the <code>n</code> integer value (<a href="https://github.com/metrumresearchgroup/mrgsolve/issues/908">#908</a>, <a href="https://github.com/metrumresearchgroup/mrgsolve/issues/909">#909</a>).</p></li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./install.html" class="pagination-link" aria-label="Installation">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Installation</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
