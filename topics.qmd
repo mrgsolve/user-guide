@@ -42,8 +42,8 @@ SEXV : 0.878 : Volume female/Volume male
 
 ```{r,eval=FALSE}
 [MAIN]
-double CL = TVCL*pow(WT/70,WTCL)*exp(ECL);
-double V  = TVV *pow(SEXVC,SEX)*exp(EV);
+double CL = TVCL*(WT/70)**WTCL*exp(ECL);
+double V  = TVV *SEXVC**SEX*exp(EV);
 double KA = TVKA*exp(EKA);
 ```
 

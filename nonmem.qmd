@@ -1,0 +1,132 @@
+# Working with NONMEM code {#sec-nonmem}
+
+mrgsolve has several features that make it easier to move model code between
+NONMEM and mrgsolve. This chapter gives an overview of those features and
+describes the functions and tools that convert NONMEM / Fortran syntax to
+mrgsolve / `C++` syntax.
+
+## NONMEM-like features {#sec-nonmem-features}
+
+The features listed here are documented elsewhere in this guide.
+
+__Model syntax__
+
+- The `nm-vars` plugin (@sec-plugin-nm-vars) provides NONMEM-like variables and
+  macros, such as `A(n)`, `DADT(n)`, `Fn`, `Rn`, `Dn`, `ALAGn`, `THETA(n)` and
+  `ERR(n)`, as well as Fortran `IF / THEN / ELSE` statements and relational
+  operators like `.GT.`
+- The `autodec` plugin (@sec-plugin-autodec) declares new variables as `double`
+  for you
+- The `semicolons` plugin (@sec-plugin-semicolons) inserts missing semicolons
+  at the end of statements
+- The `nm-like` plugin (@sec-plugin-nm-like) invokes `nm-vars`, `autodec` and
+  `semicolons` together
+- The `**` operator (@sec-exponentiation) raises a number to a power; it is
+  always available
+
+__Closed-form PK models__
+
+- `$PKMODEL` (@sec-block-pkmodel) implements one-, two- and three-compartment
+  models with analytical solutions; select the model with `advan` and the
+  parameterization with `trans`, as you would in NONMEM
+
+__NONMEM estimates__
+
+- `$THETA` (@sec-block-theta) adds `THETA1`, `THETA2`, etc. to the parameter
+  list
+- `$NMXML` (@sec-block-nmxml) and `$NMEXT` (@sec-block-nmext) import `THETA`,
+  `OMEGA` and `SIGMA` from the output of a NONMEM run into your mrgsolve model
+
+## Converting NONMEM code {#sec-convert-nm}
+
+Starting with version 2.0.0, mrgsolve includes functions that convert
+NONMEM / Fortran syntax to mrgsolve / `C++` syntax. These functions work on a
+character vector of lines of code and return the converted code. Most of the
+time, you won't call them yourself: mrgsolve calls them for you when it parses
+the model (see below). They are also useful for converting NONMEM code that you
+copy into a model file (see @sec-convert-addins).
+
+__`convert_pow()`__
+
+Converts the Fortran exponentiation operator `**` to `pow()`
+
+```{r, eval = FALSE}
+convert_pow("(WT/70) ** THETA(3)")
+```
+
+```
+[1] "pow(WT/70, THETA(3))"
+```
+
+__`convert_fort_if()`__
+
+Converts Fortran `IF / THEN / ELSE / ENDIF` constructs and the relational
+operators (`.GE.`, `.LE.`, etc.) to `C++`
+
+```{r, eval = FALSE}
+code <- c("IF(WT.GE.90) THEN", "  CL = CL * 0.8", "ENDIF")
+
+cat(convert_fort_if(code), sep = "\n")
+```
+
+```
+if(WT >= 90) {
+  CL = CL * 0.8
+}
+```
+
+__`convert_semicolons()`__
+
+Adds semicolons to statement lines that are missing them. Lines that end with
+an operator are continued on the next line, so the semicolon is added to the
+last line of the statement
+
+```{r, eval = FALSE}
+code <- c("CL =", "THETA1 *", "(WT/70) *", "exp(ETA(1))")
+
+cat(convert_semicolons(code), sep = "\n")
+```
+
+```
+CL =
+THETA1 *
+(WT/70) *
+exp(ETA(1));
+```
+
+__`warn_int_div()`__
+
+Warns about integer division in your code, for example `3/4`, which is `0` in
+`C++`; write `3.0/4.0` instead. This function is called for its warning.
+
+__When the conversions run__
+
+When mrgsolve reads your model file, it applies these functions automatically
+
+- `convert_pow()` is applied to all model code, so `**` is always available
+  (@sec-exponentiation)
+- `convert_fort_if()` is applied when the `nm-vars` plugin is invoked
+  (@sec-plugin-nm-vars)
+- `convert_semicolons()` is applied when the `semicolons` (or `nm-like`)
+  plugin is invoked (@sec-plugin-semicolons)
+- `warn_int_div()` is applied to all model code
+
+You can turn off `convert_pow()`, `convert_fort_if()` or `warn_int_div()` by
+setting the environment variable `MRGSOLVE_CONVERT_POW`,
+`MRGSOLVE_CONVERT_FORT_IF` or `MRGSOLVE_WARN_INT_DIV`, respectively, to
+`FALSE`.
+
+### RStudio addins {#sec-convert-addins}
+
+mrgsolve provides RStudio addins that run the conversion functions on code in
+the editor window. Select the code that you want to convert, then choose one of
+the following from the RStudio __Addins__ menu. A selection is required.
+
+- __Convert NM__ converts Fortran `IF` constructs, inserts missing semicolons,
+  and adds spaces around the assignment operator
+- __Add semicolons__ inserts missing semicolons
+- __Convert pow__ converts `**` to `pow()`
+
+These addins make it easy to take code from a NONMEM control stream, paste it
+into a mrgsolve model file, and convert it to mrgsolve syntax without editing
+every line by hand.

@@ -31,9 +31,9 @@ ETAV1 : 0.280000 1.2769 : ETA on V1
 
 
 [MAIN]
-double CL = TVCL*pow(WT/70.0,0.75)*exp(ETACL);
+double CL = TVCL*(WT/70.0)**0.75*exp(ETACL);
 double V1 = TVV1*(WT/70)*exp(ETAV1);
-double Q2 = TVQ2*pow(WT/70.0,0.75);
+double Q2 = TVQ2*(WT/70.0)**0.75;
 double V2 = TVV2*(WT/70.0);
 
 [SIGMA] @annotated

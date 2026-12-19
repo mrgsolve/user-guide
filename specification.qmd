@@ -770,7 +770,7 @@ Users can also rename captured variables by providing a
 $PARAM WT = 70, THETA1 = 2.2
 
 $MAIN
-double CL = THETA1*pow(WT/70,0.75)*exp(ETA(1));
+double CL = THETA1*(WT/70)**0.75*exp(ETA(1));
 
 $OMEGA 1
 
@@ -1042,9 +1042,9 @@ double TVCL, TVV2, TVQ = 0, TVV3 = 0;
 
 [ main ] 
 
-TVCL = THETA1 * pow(WT / 70.0, 0.75);
+TVCL = THETA1 * (WT / 70.0) ** 0.75;
 TVV2 = THETA2 * WT / 70.0;
-TVQ  = THETA3 * pow(WT / 70.0, 0.75);
+TVQ  = THETA3 * (WT / 70.0) ** 0.75;
 TVV3 = THETA4 * WT / 70.0;
 ```
 
@@ -2219,7 +2219,7 @@ of $\Sigma$ through the `SIGMA()` macro. For example
 $SIGMA 0.1 12
 
 $TABLE
-double STD = sqrt(SIGMA(1) + pow(F,2)*SIGMA(2));
+double STD = sqrt(SIGMA(1) + F**2*SIGMA(2));
 ```
 
 ### `table(<name>) `
