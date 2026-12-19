@@ -6,7 +6,7 @@
     "section": "",
     "text": "Introduction\nWelcome to the mrgsolve user guide. The user guide is the main documentation source for how mrgsolve works and how to best use mrgsolve in your modeling and simulation project. As with most of the mrgsolve documentation, this is a work in progress. I am currently working to transition this to more of a reference resource, rather than demonstration. So key content in the user guide includes 2  Model specification on model specification, 1  Model components on model components and 10  Simulation sequence on the simulation sequence. Installation is a big topic but we defer to the wiki page for installation help since requirements tend to change frequently with new R releases. The other content is hopefully helpful as well. I’m leaving it all in place for now, but will gradually transition the “how-to” and demo type content over to the vignettes repository or the gallery repository (see below).\nPlease feel free to ask questions about anything mrgsolve-related on the issue tracker on the main github repo: https://github.com/metrumresearchgroup/mrgsolve/issues.",
     "crumbs": [
-      "Introduction"
+      "Home"
     ]
   },
   {
@@ -16,7 +16,7 @@
     "section": "Overview",
     "text": "Overview\nIf you are accessing the user guide via html, you should be able to see a table of contents on the left. That has a lot of detail in there so I’m going to give you high-level overview of what is here (the high-level should be pretty clear in the pdfbook).\n\n1  Model components tells you about what is in the mrgsolve model object (like parameters, compartments, C++ functions and the like)\n2  Model specification tells you about model specification. There are two main sections to this chapter: Code blocks) lists the different model code blocks and Variables and macros) lists the different variables that you can get (or set) in the different code blocks\n4  Read and write models shows some brief examples for how to read in model files as well as new functionality with mrgsolve 1.5.1 that lets you write a model back to file\n5  Input data sets shows you how to format input data sets\n6  Event objects shows you how to create and work with simple data set objects called event objects\n8  Model matrices shows how to work with model matrices\n9  Simulated output tells you about the simulated output object and how you can work with it\n10  Simulation sequence dives into the simulation sequence, showing you the steps that mrgsolve takes to work through a problem\n11  Steady state gives the details on how mrgsolve advances the system to a pharmacokinetic steady state\n12  Plugins talks about different plugins you can use for more advanced modeling; to highlight a few here:\n\nSubsection evtools shows you syntax for doing dynamic dosing and other events via the evtools plugin\nSubsection nm-vars shows you an alternate model specification syntax that lets your model code look more like NONMEM (nm-vars plugin)\nSubsection autodec shows how you can have mrgsolve declare variables for you (autodec plugin)\nSubsection Rcpp shows how you can use functions from Rcpp to generate random numbers (Rcpp plugin)\n\n13  Modeled events talks about modeled events (discontinuities in the simulation that are triggered from within the model rather than from the data set)\n14  Topics is a collection of applied examples on different topics\n15  Questions and answers are brief questions and answers providing some bits of information that don’t obviously fit into another chapter\n16  Installation provides links to some Wiki pages that can help with installation",
     "crumbs": [
-      "Introduction"
+      "Home"
     ]
   },
   {
@@ -26,7 +26,7 @@
     "section": "PDF version",
     "text": "PDF version\nThis book is also available in pdf format here.",
     "crumbs": [
-      "Introduction"
+      "Home"
     ]
   },
   {
@@ -34,9 +34,9 @@
     "href": "index.html#other-resources",
     "title": "mrgsolve user guide",
     "section": "Other resources",
-    "text": "Other resources\n\nMain resource page: mrgsolve.github.io\nVignettes: mrgsolve.github.io/vignettes\nR documentation: mrgsolve.github.io/docs\nGallery: github.com/mrgsolve/gallery\n\n\nThis book was assembled on Sat Dec 19 12:01:22 2026 with mrgsolve version 2.0.1.",
+    "text": "Other resources\n\nMain resource page: mrgsolve.github.io\nVignettes: mrgsolve.github.io/vignettes\nR documentation: mrgsolve.github.io/docs\nGallery: github.com/mrgsolve/gallery\n\n\nThis book was assembled on Sat Dec 19 12:10:46 2026 with mrgsolve version 2.0.1.",
     "crumbs": [
-      "Introduction"
+      "Home"
     ]
   },
   {

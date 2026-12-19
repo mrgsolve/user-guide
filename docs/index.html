@@ -76,7 +76,6 @@ ul.task-list li input[type="checkbox"] {
 }</script>
 
 
-<link rel="stylesheet" href="styles.css">
 </head>
 
 <body class="nav-sidebar floating quarto-light">
@@ -88,7 +87,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html">Introduction</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html">Home</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -116,7 +115,7 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Introduction</span></a>
+ <span class="menu-text">Home</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -242,12 +241,10 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a>
-  <ul class="collapse">
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
   <li><a href="#overview" id="toc-overview" class="nav-link" data-scroll-target="#overview">Overview</a></li>
   <li><a href="#pdf-version" id="toc-pdf-version" class="nav-link" data-scroll-target="#pdf-version">PDF version</a></li>
   <li><a href="#other-resources" id="toc-other-resources" class="nav-link" data-scroll-target="#other-resources">Other resources</a></li>
-  </ul></li>
   </ul>
 </nav>
     </div>
@@ -285,12 +282,13 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="introduction" class="level1 unnumbered">
-<h1 class="unnumbered">Introduction</h1>
+<section id="introduction" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="introduction">Introduction</h2>
 <p><img src="images/MRG-Solve-Hex.png" align="right" width="200px"> Welcome to the mrgsolve user guide. The user guide is the main documentation source for how mrgsolve works and how to best use mrgsolve in your modeling and simulation project. As with most of the mrgsolve documentation, this is a work in progress. I am currently working to transition this to more of a reference resource, rather than demonstration. So key content in the user guide includes <a href="specification.html" class="quarto-xref"><span>2&nbsp; Model specification</span></a> on model specification, <a href="components.html" class="quarto-xref"><span>1&nbsp; Model components</span></a> on model components and <a href="sequence.html" class="quarto-xref"><span>10&nbsp; Simulation sequence</span></a> on the simulation sequence. Installation is a big topic but we defer to the wiki page for installation help since requirements tend to change frequently with new R releases. The other content is hopefully helpful as well. I’m leaving it all in place for now, but will gradually transition the “how-to” and demo type content over to the vignettes repository or the gallery repository (see <a href="#other-resources">below</a>).</p>
 <p>Please feel free to ask questions about anything mrgsolve-related on the issue tracker on the main github repo: <a href="https://github.com/metrumresearchgroup/mrgsolve/issues" class="uri">https://github.com/metrumresearchgroup/mrgsolve/issues</a>.</p>
-<section id="overview" class="level2 unnumbered heading-black">
-<h2 class="unnumbered heading-black anchored" data-anchor-id="overview">Overview</h2>
+</section>
+<section id="overview" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="overview">Overview</h2>
 <p>If you are accessing the user guide via html, you should be able to see a table of contents on the left. That has a lot of detail in there so I’m going to give you high-level overview of what is here (the high-level should be pretty clear in the pdfbook).</p>
 <ul>
 <li><a href="components.html" class="quarto-xref"><span>1&nbsp; Model components</span></a> tells you about what is in the mrgsolve model object (like parameters, compartments, C++ functions and the like)</li>
@@ -315,12 +313,12 @@ ul.task-list li input[type="checkbox"] {
 <li><a href="install.html" class="quarto-xref"><span>16&nbsp; Installation</span></a> provides links to some Wiki pages that can help with installation</li>
 </ul>
 </section>
-<section id="pdf-version" class="level2 unnumbered heading-black">
-<h2 class="unnumbered heading-black anchored" data-anchor-id="pdf-version">PDF version</h2>
+<section id="pdf-version" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="pdf-version">PDF version</h2>
 <p>This book is also available in pdf format <a href="mrgsolve-user-guide.pdf">here</a>.</p>
 </section>
-<section id="other-resources" class="level2 unnumbered heading-black">
-<h2 class="unnumbered heading-black anchored" data-anchor-id="other-resources">Other resources</h2>
+<section id="other-resources" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="other-resources">Other resources</h2>
 <ul>
 <li>Main resource page: <a href="https://mrgsolve.github.io">mrgsolve.github.io</a></li>
 <li>Vignettes: <a href="https://mrgsolve.github.io/vignettes">mrgsolve.github.io/vignettes</a></li>
@@ -328,10 +326,9 @@ ul.task-list li input[type="checkbox"] {
 <li>Gallery: <a href="https://github.com/mrgsolve/gallery">github.com/mrgsolve/gallery</a></li>
 </ul>
 <hr>
-<p>This book was assembled on Sat Dec 19 12:01:22 2026 with mrgsolve version 2.0.1.</p>
+<p>This book was assembled on Sat Dec 19 12:10:46 2026 with mrgsolve version 2.0.1.</p>
 
 
-</section>
 </section>
 
 </main> <!-- /main -->

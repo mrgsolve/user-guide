@@ -10,7 +10,8 @@ book:
   date: "today"
   date-format: long
   chapters:
-    - index.qmd
+    - text: Home
+      href: index.qmd
     - components.qmd
     - specification.qmd
     - nonmem.qmd
@@ -36,7 +37,6 @@ format:
   html:
     theme: cosmo
     linkcolor: "#097f5f"
-    css: styles.css
   user_guide-pdf:
     keep_tex: true
     number-sections: true
