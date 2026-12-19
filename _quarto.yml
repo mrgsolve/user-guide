@@ -36,6 +36,7 @@ format:
   html:
     theme: cosmo
     linkcolor: "#097f5f"
+    css: styles.css
   user_guide-pdf:
     keep_tex: true
     number-sections: true

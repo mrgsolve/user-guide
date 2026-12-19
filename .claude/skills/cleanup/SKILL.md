@@ -38,6 +38,10 @@ final report; don't change it.
 - Markdown semantics must not change. Be careful not to start a line with
   `-`, `+`, `*`, `#`, `>`, or `1.` when wrapping, since that would turn it
   into a list, heading, or quote.
+- Never let a wrapped line start with `(@`, as in `(@sec-...)`. Pandoc reads a
+  line that starts with `(@` as an example-list item and renders the
+  cross-reference as a bare number (e.g. `(2)`). Keep the cross-reference on
+  the same line as the word before it.
 - Preserve hard line breaks (trailing `\` or two trailing spaces) and any
   intentional one-sentence-per-line structure inside lists or divs.
 

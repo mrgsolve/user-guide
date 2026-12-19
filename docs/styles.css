@@ -1,0 +1,14 @@
+:root {
+  --mrg-green: #097f5f;
+}
+
+/* Chapter titles */
+h1,
+.h1 {
+  color: var(--mrg-green);
+}
+
+/* Plain black headings; add {.heading-black} to a heading to use */
+.heading-black {
+  color: #000;
+}

@@ -278,8 +278,8 @@ called several times prior to starting the simulation run. The `MAIN`
 function is also called whenever the user queries the compartment list.
 
 mrgsolve allows you access compartment amounts in the `MAIN` function. But
-it is important to remember the calling order of these model functions
-(@sec-model-functions): because `MAIN` is called _before_ the system
+it is important to remember the calling order of these model
+functions (@sec-model-functions): because `MAIN` is called _before_ the system
 advances, the compartment amounts inside this function will reflect the
 pre-advance values. This is in contrast to accessing compartment amounts
 inside the `TABLE` function, which will reflect the values _after_ the

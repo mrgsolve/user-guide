@@ -20,6 +20,11 @@
 \definecolor{mrgreen}{HTML}{097f5f}
 \definecolor{white}{HTML}{FFFFFF}
 
+%% Table of contents links in black
+\usepackage{etoolbox}
+\pretocmd{\tableofcontents}{\begingroup\hypersetup{linkcolor=black}}{}{}
+\apptocmd{\tableofcontents}{\endgroup}{}{}
+
 %% Style the page number
 \fancypagestyle{mystyle}{
   \fancyhf{}

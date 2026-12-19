@@ -27,7 +27,7 @@ Please feel free to ask questions about anything mrgsolve-related on the issue
 tracker on the main github repo:
 <https://github.com/metrumresearchgroup/mrgsolve/issues>.
 
-## Overview {.unnumbered}
+## Overview {.unnumbered .heading-black}
 
 If you are accessing the user guide via html, you should be able to see a
 table of contents on the left. That has a lot of detail in there so I'm going
@@ -72,11 +72,11 @@ pretty clear in the pdfbook).
 - @sec-install provides links to some Wiki pages that can help with
   installation
 
-## PDF version {.unnumbered}
+## PDF version {.unnumbered .heading-black}
 
 This book is also available in pdf format [here](mrgsolve-user-guide.pdf).
 
-## Other resources {.unnumbered}
+## Other resources {.unnumbered .heading-black}
 
 - Main resource page: [mrgsolve.github.io](https://mrgsolve.github.io)
 - Vignettes:

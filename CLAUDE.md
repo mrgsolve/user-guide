@@ -13,7 +13,7 @@ There is a `Makefile` in the repo root; run `make` to build the book.
 - `quarto render` (or `make`) — render all formats (HTML site + PDF) to `docs/`
 - `make clean` — delete the contents of `_freeze/` so every chapter re-executes on the next render
 - `make site` / `quarto render -t html` — HTML only
-- `make book` / `quarto render -t pdf` — PDF only (uses the `user_guide-pdf` format from `_extensions` and `preamble.tex`)
+- `make book` / `quarto render --to user_guide-pdf` — PDF only (uses the `user_guide-pdf` format from `_extensions` and `preamble.tex`)
 - `quarto render event.qmd` — render a single chapter
 - `make spelling` — run `_spelling.R`, which spell-checks all `.qmd` files against `WORDLIST` (add accepted words there)
 

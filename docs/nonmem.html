@@ -110,6 +110,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 
 
+<link rel="stylesheet" href="styles.css">
 </head>
 
 <body class="nav-sidebar floating quarto-light">
@@ -311,11 +312,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The features listed here are documented elsewhere in this guide.</p>
 <p><strong>Model syntax</strong></p>
 <ul>
-<li>The <code>nm-vars</code> plugin (2) provides NONMEM-like variables and macros, such as <code>A(n)</code>, <code>DADT(n)</code>, <code>Fn</code>, <code>Rn</code>, <code>Dn</code>, <code>ALAGn</code>, <code>THETA(n)</code> and <code>ERR(n)</code>, as well as Fortran <code>IF / THEN / ELSE</code> statements and relational operators like <code>.GT.</code></li>
+<li>The <code>nm-vars</code> plugin (<a href="plugins.html#sec-plugin-nm-vars" class="quarto-xref"><span>Section 12.2</span></a>) provides NONMEM-like variables and macros, such as <code>A(n)</code>, <code>DADT(n)</code>, <code>Fn</code>, <code>Rn</code>, <code>Dn</code>, <code>ALAGn</code>, <code>THETA(n)</code> and <code>ERR(n)</code>, as well as Fortran <code>IF / THEN / ELSE</code> statements and relational operators like <code>.GT.</code></li>
 <li>The <code>autodec</code> plugin (<a href="plugins.html#sec-plugin-autodec" class="quarto-xref"><span>Section 12.1</span></a>) declares new variables as <code>double</code> for you</li>
 <li>The <code>semicolons</code> plugin (<a href="plugins.html#sec-plugin-semicolons" class="quarto-xref"><span>Section 12.3</span></a>) inserts missing semicolons at the end of statements</li>
 <li>The <code>nm-like</code> plugin (<a href="plugins.html#sec-plugin-nm-like" class="quarto-xref"><span>Section 12.4</span></a>) invokes <code>nm-vars</code>, <code>autodec</code> and <code>semicolons</code> together</li>
-<li>The <code>**</code> operator (1) raises a number to a power; it is always available</li>
+<li>The <code>**</code> operator (<a href="specification.html#sec-exponentiation" class="quarto-xref"><span>Section 2.6</span></a>) raises a number to a power; it is always available</li>
 </ul>
 <p><strong>Closed-form PK models</strong></p>
 <ul>
@@ -329,7 +330,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="sec-convert-nm" class="level2" data-number="3.2">
 <h2 data-number="3.2" class="anchored" data-anchor-id="sec-convert-nm"><span class="header-section-number">3.2</span> Converting NONMEM code</h2>
-<p>Starting with version 2.0.0, mrgsolve includes functions that convert NONMEM / Fortran syntax to mrgsolve / <code>C++</code> syntax. These functions work on a character vector of lines of code and return the converted code. Most of the time, you won’t call them yourself: mrgsolve calls them for you when it parses the model (see below). They are also useful for converting NONMEM code that you copy into a model file (see <a href="#sec-convert-addins" class="quarto-xref"><span>Section 3.2.1</span></a>).</p>
+<p>The plugins listed in <a href="#sec-nonmem-features" class="quarto-xref"><span>Section 3.1</span></a> let you write NONMEM-like code directly in your model file; mrgsolve handles the conversion for you. You don’t need to convert the code yourself. This section only describes the lower-level functions that are exported from mrgsolve, so that you can convert code manually if you need to.</p>
+<p>Starting with version 2.0.0, mrgsolve includes functions that convert NONMEM / Fortran syntax to mrgsolve / <code>C++</code> syntax. These functions work on a character vector of lines of code and return the converted code. They are also useful for converting NONMEM code that you copy into a model file (see <a href="#sec-convert-addins" class="quarto-xref"><span>Section 3.2.1</span></a>).</p>
 <p><strong><code>convert_pow()</code></strong></p>
 <p>Converts the Fortran exponentiation operator <code>**</code> to <code>pow()</code></p>
 <div class="cell">
@@ -362,14 +364,8 @@ exp(ETA(1));</code></pre>
 <p><strong>When the conversions run</strong></p>
 <p>When mrgsolve reads your model file, it applies these functions automatically</p>
 <ul>
-<li><code>convert_pow()</code> is applied to all model code, so <code>**</code> is always available
-<ol class="example" type="1">
-<li></li>
-</ol></li>
-<li><code>convert_fort_if()</code> is applied when the <code>nm-vars</code> plugin is invoked
-<ol start="2" class="example" type="1">
-<li></li>
-</ol></li>
+<li><code>convert_pow()</code> is applied to all model code, so <code>**</code> is always available (<a href="specification.html#sec-exponentiation" class="quarto-xref"><span>Section 2.6</span></a>)</li>
+<li><code>convert_fort_if()</code> is applied when the <code>nm-vars</code> plugin is invoked (<a href="plugins.html#sec-plugin-nm-vars" class="quarto-xref"><span>Section 12.2</span></a>)</li>
 <li><code>convert_semicolons()</code> is applied when the <code>semicolons</code> (or <code>nm-like</code>) plugin is invoked (<a href="plugins.html#sec-plugin-semicolons" class="quarto-xref"><span>Section 12.3</span></a>)</li>
 <li><code>warn_int_div()</code> is applied to all model code</li>
 </ul>

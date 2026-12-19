@@ -664,8 +664,8 @@ to happen at a future time.
 __Syntax__: C++  
 __Multiple allowed__: no
 
-This is the fourth C++ code block. It is called once in two different settings
-(@sec-section-sequence):
+This is the fourth C++ code block. It is called once in two different
+settings (@sec-section-sequence):
 
 1. Immediately prior to starting the simulation run
 1. Immediately prior to calling `$MAIN` when calculating initial conditions
@@ -1823,8 +1823,8 @@ Gives the time of the current timestep taken by the solver. *This is can only
 be used in `$ODE`*. Contrast with `TIME`.
 
 Starting with mrgsolve version 1.0.0, the variable `T` is provided as a synonym
-to `SOLVERTIME` inside `$ODE`  when you invoke the `nm-vars` plugin
-(@sec-plugin-nm-vars).
+to `SOLVERTIME` inside `$ODE`  when you invoke the `nm-vars`
+plugin (@sec-plugin-nm-vars).
 
 ### `T`
 
@@ -1895,8 +1895,8 @@ if(NEWIND <=1) {
 ### `SS_ADVANCE`
 
 This is a `bool` data item (either `true` or `false`) which is always `false`
-unless mrgsolve is currently advancing the system to steady state
-(@sec-steady-state); then it will be `true`. This variable is only
+unless mrgsolve is currently advancing the system to steady
+state (@sec-steady-state); then it will be `true`. This variable is only
 available in the `$ODE` (or `$DES`) block.
 
 Use this variable to modify the calculation of your model differential equations

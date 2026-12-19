@@ -39,12 +39,17 @@ __NONMEM estimates__
 
 ## Converting NONMEM code {#sec-convert-nm}
 
+The plugins listed in @sec-nonmem-features let you write NONMEM-like code
+directly in your model file; mrgsolve handles the conversion for you. You don't
+need to convert the code yourself. This section only describes the lower-level
+functions that are exported from mrgsolve, so that you can convert code
+manually if you need to.
+
 Starting with version 2.0.0, mrgsolve includes functions that convert
 NONMEM / Fortran syntax to mrgsolve / `C++` syntax. These functions work on a
-character vector of lines of code and return the converted code. Most of the
-time, you won't call them yourself: mrgsolve calls them for you when it parses
-the model (see below). They are also useful for converting NONMEM code that you
-copy into a model file (see @sec-convert-addins).
+character vector of lines of code and return the converted code. They are also
+useful for converting NONMEM code that you copy into a model file (see
+@sec-convert-addins).
 
 __`convert_pow()`__
 
@@ -103,10 +108,10 @@ __When the conversions run__
 
 When mrgsolve reads your model file, it applies these functions automatically
 
-- `convert_pow()` is applied to all model code, so `**` is always available
-  (@sec-exponentiation)
-- `convert_fort_if()` is applied when the `nm-vars` plugin is invoked
-  (@sec-plugin-nm-vars)
+- `convert_pow()` is applied to all model code, so `**` is always
+  available (@sec-exponentiation)
+- `convert_fort_if()` is applied when the `nm-vars` plugin is
+  invoked (@sec-plugin-nm-vars)
 - `convert_semicolons()` is applied when the `semicolons` (or `nm-like`)
   plugin is invoked (@sec-plugin-semicolons)
 - `warn_int_div()` is applied to all model code

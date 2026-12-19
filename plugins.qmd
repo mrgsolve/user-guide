@@ -247,10 +247,10 @@ see(modlib("nm-like", compile = FALSE))
 
 __Purpose__
 
-Allow NONMEM-like code, where statements don't end in semicolons, to be used
-in your model. The `semicolons` plugin only works when the `nm-vars` plugin
-(@sec-plugin-nm-vars) is also invoked. The `nm-like` plugin invokes `nm-vars`,
-`autodec` (@sec-plugin-autodec) and `semicolons` together.
+Allow NONMEM-like code, where statements don't end in semicolons, to be used in
+your model. The `semicolons` plugin only works when the `nm-vars`
+plugin (@sec-plugin-nm-vars) is also invoked. The `nm-like` plugin invokes
+`nm-vars`, `autodec` (@sec-plugin-autodec) and `semicolons` together.
 
 __Usage__
 
@@ -1058,8 +1058,8 @@ if(FINAL_ROW) {
 3. The `self` object (`self` in the example), which tells mrgsolve which model
    environment to assign into
 
-After the simulation finishes, get the object back in `R` with `env_get()`
-(@sec-block-env), passing either the model object or the simulated
+After the simulation finishes, get the object back in `R` with
+`env_get()` (@sec-block-env), passing either the model object or the simulated
 output, and the name of the object
 
 ```{r, eval = FALSE}

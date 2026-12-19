@@ -9,7 +9,7 @@ site:
 	quarto render -t html
 
 book:
-	quarto render -t pdf
+	quarto render --to user_guide-pdf
 
 spelling:
 	Rscript _spelling.R
