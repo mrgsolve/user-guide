@@ -1,0 +1,529 @@
+```{r,include = FALSE}
+source("setup.R")
+```
+
+# Advanced model coding {#sec-advanced}
+
+This chapter isn't about a feature of `mrgsolve`; it is about an approach.
+Because the model is compiled `C++`, you can bring in arbitrary `C++` code to
+help with the model. The code might support dynamic dosing, put some structure
+around a complicated calculation, or keep track of things that happen while the
+model is running that can't be reported through the usual record-by-record
+capture system (`$CAPTURE`; see @sec-block-capture).
+
+You don't need to be a `C++` programmer to do this. Everything in this chapter
+is a small, concrete pattern that you can copy and adapt. We start with a
+simple function, then work up to containers that collect information across
+the whole simulation run and hand it back to `R`.
+
+::: {.callout-note}
+The chapter builds on the code blocks described in @sec-block-global and
+@sec-block-preamble, the run sequence in @sec-section-sequence, and the `mrgx`
+plugin (@sec-plugin-mrgx); it also uses the model environment
+(@sec-environment) to move results out of the model.
+:::
+
+## Write a function in `C++` {#sec-adv-function}
+
+Let's start with a function we might use in many models: the sigmoidal
+$E_{max}$ equation
+
+$$
+E = \frac{E_{max} \cdot C^{\gamma}}{EC_{50}^{\gamma} + C^{\gamma}}
+$$
+
+In `C++`, we write this as a function that takes the concentration, the
+maximum effect, the concentration for half-maximal effect, and the sigmoidicity
+(the Hill coefficient), and returns a `double`
+
+```{c, eval = FALSE}
+double emax(double cp, double emx, double ec50, double sig) {
+  double x = pow(cp, sig);
+  return emx * x / (pow(ec50, sig) + x);
+}
+```
+
+Read it from the top: the function is named `emax`; it takes four arguments,
+each a `double`; and it returns a `double`. The body is ordinary arithmetic;
+`pow(x, y)` is `x` raised to the power `y`. Every statement ends in a
+semicolon.
+
+### Where does the function go? {#sec-adv-global}
+
+The function goes in `$GLOBAL`. The reason is how `mrgsolve` builds your model
+code. The code in `$MAIN`, `$ODE` and `$TABLE` is not written to the model
+file as it is; each block is placed _inside_ a function body that `mrgsolve`
+writes for you. In `C++`, you can't define a new named function inside the body
+of another function. The `$GLOBAL` block is different: its code is written to
+the model file outside of those functions, at the top level (the "global"
+scope). That makes `$GLOBAL` the right place to define anything that must
+exist before, and outside of, the model functions.
+
+Once defined in `$GLOBAL`, the function can be called from `$MAIN`, `$ODE`,
+`$TABLE` and the other code blocks
+
+```{mread, stem = "adv-emax", annot = TRUE}
+$GLOBAL
+double emax(double cp, double emx, double ec50, double sig) {
+  double x = pow(cp, sig);
+  return emx * x / (pow(ec50, sig) + x);
+}
+
+$PARAM CL = 1, V = 20, KA = 1, EMX = 100, EC50 = 1.5, SIG = 2
+
+$CMT GUT CENT
+
+$ODE
+dxdt_GUT = -KA * GUT;
+dxdt_CENT = KA * GUT - (CL/V) * CENT;
+
+$TABLE
+double CP = CENT / V;
+double RESP = emax(CP, EMX, EC50, SIG);
+
+$CAPTURE CP RESP
+```
+
+```{r}
+mod <- mread("inline/adv-emax.cpp", quiet = TRUE)
+
+mod %>%
+  ev(amt = 100) %>%
+  mrgsim(end = 12, delta = 2) %>%
+  as.data.frame()
+```
+
+### What gets globalized, and what doesn't {#sec-adv-globalize}
+
+You have probably noticed that variables created in model blocks can be used
+in other blocks. In `$TABLE` above, we created `CP` and `RESP`; they are plain
+`double` variables and we could use them later in a different block. This works
+because `mrgsolve` finds the `double`, `int` and `bool` variables that you
+declare in your model code and _globalizes_ them: the declaration is moved
+to the global scope so the variable is visible everywhere in the model.
+
+`mrgsolve` only does this for those three types. It does not do it for
+anything else: functions, vectors, matrices and other `C++` objects. If you
+need one of those, you have to declare it yourself in `$GLOBAL`. The
+declaration in `$GLOBAL` is what makes the object visible to all of the model
+blocks. The same rule applies to the function above.
+
+::: {.callout-tip}
+It is fine to declare `double`, `int` and `bool` variables in `$GLOBAL` too,
+and you should do that when you want control over how they are initialized.
+For example, `bool hit = false;` in `$GLOBAL` sets the value once, when the
+model is loaded.
+:::
+
+## Containers: vectors and deques {#sec-adv-containers}
+
+The functions in the last section calculate something from their arguments and
+forget everything when they return. Sometimes you want the model to
+_remember_ something: a history of values, or a list of things that happened.
+For that we need a container.
+
+`C++` has several containers in its standard library. Two that are useful here
+are
+
+- `std::vector<T>`: a resizable array that holds values of type `T`
+- `std::deque<T>` (pronounced "deck", for double-ended queue): very much like
+  a vector, but you can add and remove values at both ends
+
+Declare them with the type of the values they will hold in angle brackets
+
+```{c, eval = FALSE}
+std::vector<double> times;
+std::deque<int> ids;
+```
+
+Most of what you will do with either one is the same
+
+```{c, eval = FALSE}
+times.push_back(2.5);   // add a value to the end
+times.size();           // how many values are in there
+times[0];               // the first value (index starts at 0)
+times.clear();          // remove everything
+```
+
+A deque additionally has `push_front()` and `pop_front()` to work with the
+front of the container. For recording what happens as a simulation goes along,
+`push_back()` is the one you will use most, and a vector would do just as well.
+The deque earns its keep when you want to use it as a queue, say to hold
+a list of future doses and take them off the front as they come due. We use
+`std::deque` below so the same pattern works for that.
+
+To use a deque you have to include its header with `#include <deque>`; this is
+also a `$GLOBAL` job.
+
+::: {.callout-note}
+A container that is declared in `$GLOBAL` is a single object that is shared by
+every `ID` in the simulation run. That is exactly what we want when we collect
+information across the problem, but it also means you have to take care of
+resetting it, and that it isn't suitable for simulations that run in parallel
+from the same model object.
+:::
+
+## Example: collecting information during a run {#sec-adv-example}
+
+Here is a small PK / PD problem. We have a drug with first-order absorption
+and an $E_{max}$ response, and individuals who vary in clearance. We want to
+know, for each individual, __when the response first reaches 85% of the
+maximum effect__ and what the concentration was at that moment. This is
+a statement about an event that happens once per individual and might not
+happen at all. It doesn't have a natural spot in the record-by-record output.
+
+The plan is
+
+1. Declare the containers in `$GLOBAL`, along with a flag that keeps track of
+   whether we have seen the response in the current individual
+1. Empty the containers in `$PREAMBLE` so that every run starts fresh
+1. In `$TABLE`, reset the flag when we start a new individual, and when the
+   response crosses the threshold for the first time, push information into
+   the containers
+
+```{mread, stem = "adv-deque", annot = TRUE}
+$PLUGIN mrgx
+
+$GLOBAL
+#include <deque>
+
+double emax(double cp, double emx, double ec50, double sig) {
+  double x = pow(cp, sig);
+  return emx * x / (pow(ec50, sig) + x);
+}
+
+// One entry for each individual who reaches the threshold
+std::deque<double> hit_id;
+std::deque<double> hit_time;
+std::deque<double> hit_cp;
+
+// Have we seen the response in the current individual?
+bool hit = false;
+
+$PREAMBLE
+hit_id.clear();
+hit_time.clear();
+hit_cp.clear();
+
+$PARAM CL = 1, V = 20, KA = 1, EMX = 100, EC50 = 1.5, SIG = 2, THRESH = 85
+
+$OMEGA 0.3
+
+$CMT GUT CENT
+
+$MAIN
+double cl = CL * exp(ETA(1));
+
+$ODE
+dxdt_GUT = -KA * GUT;
+dxdt_CENT = KA * GUT - (cl/V) * CENT;
+
+$TABLE
+double CP = CENT / V;
+double RESP = emax(CP, EMX, EC50, SIG);
+
+if(NEWIND <= 1) hit = false;
+
+if(!hit && RESP >= THRESH) {
+  hit = true;
+  hit_id.push_back(ID);
+  hit_time.push_back(TIME);
+  hit_cp.push_back(CP);
+}
+
+$CAPTURE CP RESP
+```
+
+A few details about this model
+
+- `$PREAMBLE` is called once at the start of the run, so the `clear()` calls
+  give us empty containers every time we call `mrgsim()`. Without them, the
+  results from one run would be stacked on the results from the previous run.
+- `NEWIND` is 0 for the very first record of the problem and 1 for the first
+  record of every other ID (it is greater than 1 for the later records in an
+  individual), so `NEWIND <= 1` is how we detect that a new individual has
+  started.
+- `ID` and `TIME` are the current individual and the current time. Both are
+  available in `$TABLE`. See @sec-section-sequence for what is available where.
+
+Now run the model for several individuals
+
+```{r}
+mod <- mread("inline/adv-deque.cpp", quiet = TRUE)
+
+set.seed(1234)
+
+out <-
+  mod %>%
+  ev(amt = 100, ID = 1:8) %>%
+  mrgsim(end = 24, delta = 0.5)
+
+out
+```
+
+The simulated output is the usual output; it tells us nothing about when the
+threshold was reached. That information is in the containers, which are only
+visible inside `C++` for now. The next section shows how to get it out.
+
+## Getting the results back to `R` {#sec-adv-return}
+
+There are two things to think about when getting information out of the model:
+how to convert the `C++` container into an `R` object, and where to put it so
+you can find it later.
+
+If the thing you want to report is a single number for every record, you don't
+need any of this: calculate it in `$TABLE` and add it to `$CAPTURE`. What
+follows is for the information that doesn't have that shape: it has a
+different length than the simulated output (one value per individual that
+hit the threshold, rather than one per record), or it only occurs
+sometimes.
+
+### Wrap a container into an `R` vector {#sec-adv-wrap}
+
+`Rcpp::wrap()` converts a `C++` object into an `R` object. A `std::deque<double>`
+becomes a numeric vector. We send it to the model environment with
+`mrgx::assign()` (see @sec-env-model). Do this on the last record of the
+problem, using the `FINAL_ROW` variable, so that it happens once
+
+```{c, eval = FALSE}
+$TABLE
+if(FINAL_ROW) {
+  mrgx::assign("hit_time", Rcpp::wrap(hit_time), self);
+}
+```
+
+`mrgx::assign()` takes the name to use in the environment, the `R` object, and
+`self` so it knows which model it is working with.
+
+### Wrap several containers into a data frame {#sec-adv-df}
+
+When you have several containers that are the same length and go together, you
+can bundle them into a data frame and assign that one object into the
+environment. We use `Rcpp::DataFrame::create()` and name each column with
+`Rcpp::Named()`
+
+```{c, eval = FALSE}
+$TABLE
+if(FINAL_ROW) {
+  Rcpp::DataFrame hits = Rcpp::DataFrame::create(
+    Rcpp::Named("ID") = Rcpp::wrap(hit_id),
+    Rcpp::Named("time") = Rcpp::wrap(hit_time),
+    Rcpp::Named("cp") = Rcpp::wrap(hit_cp)
+  );
+  mrgx::assign("hits", hits, self);
+}
+```
+
+Putting that together with the model from above
+
+```{mread, stem = "adv-deque-df", annot = TRUE}
+$PLUGIN mrgx
+
+$GLOBAL
+#include <deque>
+
+double emax(double cp, double emx, double ec50, double sig) {
+  double x = pow(cp, sig);
+  return emx * x / (pow(ec50, sig) + x);
+}
+
+std::deque<double> hit_id;
+std::deque<double> hit_time;
+std::deque<double> hit_cp;
+bool hit = false;
+
+$PREAMBLE
+hit_id.clear();
+hit_time.clear();
+hit_cp.clear();
+
+$PARAM CL = 1, V = 20, KA = 1, EMX = 100, EC50 = 1.5, SIG = 2, THRESH = 85
+
+$OMEGA 0.3
+
+$CMT GUT CENT
+
+$MAIN
+double cl = CL * exp(ETA(1));
+
+$ODE
+dxdt_GUT = -KA * GUT;
+dxdt_CENT = KA * GUT - (cl/V) * CENT;
+
+$TABLE
+double CP = CENT / V;
+double RESP = emax(CP, EMX, EC50, SIG);
+
+if(NEWIND <= 1) hit = false;
+
+if(!hit && RESP >= THRESH) {
+  hit = true;
+  hit_id.push_back(ID);
+  hit_time.push_back(TIME);
+  hit_cp.push_back(CP);
+}
+
+if(FINAL_ROW) {
+  Rcpp::DataFrame hits = Rcpp::DataFrame::create(
+    Rcpp::Named("ID") = Rcpp::wrap(hit_id),
+    Rcpp::Named("time") = Rcpp::wrap(hit_time),
+    Rcpp::Named("cp") = Rcpp::wrap(hit_cp)
+  );
+  mrgx::assign("hits", hits, self);
+}
+
+$CAPTURE CP RESP
+```
+
+### Get the results on the `R` side {#sec-adv-r-side}
+
+Run the simulation as usual. The data frame doesn't show up in the output
+
+```{r}
+mod <- mread("inline/adv-deque-df.cpp", quiet = TRUE)
+
+set.seed(1234)
+
+out <-
+  mod %>%
+  ev(amt = 100, ID = 1:8) %>%
+  mrgsim(end = 24, delta = 0.5)
+
+head(out)
+```
+
+but it is in the model environment, and you can get it from either the
+simulated output or the model with `env_get()`
+
+```{r}
+env_ls(mod)
+
+env_get(out, "hits")
+```
+
+Individuals that never reached the threshold have no row. You can see this by
+comparing with the number of individuals in the run, or by checking which IDs
+are missing
+
+```{r}
+setdiff(unique(out$ID), env_get(out, "hits")$ID)
+```
+
+::: {.callout-warning}
+As we saw in @sec-env-write, the environment holds the result of the most
+recent run, not necessarily the run that generated the output object you are
+looking at. Pull out what you need right after you simulate.
+:::
+
+Since the result is an ordinary data frame, you can join it to the simulated
+data or to your input data set to do more with it
+
+```{r}
+hits <- env_get(out, "hits")
+
+out %>%
+  as_tibble() %>%
+  filter(time == 12) %>%
+  left_join(hits, by = "ID", suffix = c("", "_hit")) %>%
+  select(ID, time, CP, RESP, time_hit)
+```
+
+## Keep the code in a header file {#sec-adv-include}
+
+The model is starting to have a lot of `C++` in it, and the code in `$GLOBAL`
+is the same for every model that wants to use `emax()`. A better arrangement is
+to put that code in a header file and bring it into the model with `$INCLUDE`
+(@sec-block-include). Here is a file called `emax.h` that is in the same
+directory as the model file
+
+```{cat, engine.opts = list(file = "inline/emax.h"), class.source = "mrgsolvecode"}
+// inline/emax.h
+#ifndef EMAX_H
+#define EMAX_H
+
+#include <cmath>
+
+inline double emax(double cp, double emx, double ec50, double sig) {
+  double x = std::pow(cp, sig);
+  return emx * x / (std::pow(ec50, sig) + x);
+}
+
+#endif
+```
+
+and the model includes it
+
+```{mread, stem = "adv-include", annot = TRUE}
+$INCLUDE emax.h
+
+$PARAM CL = 1, V = 20, KA = 1, EMX = 100, EC50 = 1.5, SIG = 2
+
+$CMT GUT CENT
+
+$ODE
+dxdt_GUT = -KA * GUT;
+dxdt_CENT = KA * GUT - (CL/V) * CENT;
+
+$TABLE
+double CP = CENT / V;
+double RESP = emax(CP, EMX, EC50, SIG);
+
+$CAPTURE CP RESP
+```
+
+```{r}
+mod <- mread("inline/adv-include.cpp", quiet = TRUE)
+
+mod %>% ev(amt = 100) %>% mrgsim(end = 12, delta = 4)
+```
+
+There are good reasons to work this way
+
+- __Reuse__: the same header goes into every model that needs the function; you
+  fix a bug or make an improvement once
+- __Readability__: the model file stays focused on the pharmacology; the
+  mechanics are somewhere else
+- __Tooling__: in a `.h` file your editor gives you `C++` syntax highlighting,
+  indentation and checking, which it can't do for a block inside a model file
+- __Testing__: you can compile and test the header on its own, outside of
+  `mrgsolve`
+- __Version control__: the code has its own history, and a diff of the header
+  is easy to read
+
+`mrgsolve` also notices when a header listed in `$INCLUDE` changes (it keeps a
+checksum of the file) and rebuilds the model the next time you call `mread()`.
+
+::: {.callout-note}
+Header files have to be under the model `project` directory and are listed
+without quotes. See @sec-block-include for the full list of requirements.
+:::
+
+Declarations that need a model's attention at run time still have a job to do
+in the model file, and in this chapter that is `$PREAMBLE`, which initializes
+the containers, and `$TABLE`, which fills them and sends them to `R`. If we want
+to move _those_ into a header too, we need something that bundles the data and
+the code that works on it. That is what the next section is about.
+
+## Bundle it with a `struct` {#sec-adv-struct}
+
+_To be written._ The outline:
+
+- Define a `struct` in the header that owns the containers and has methods to
+  `init()` (called from `$PREAMBLE`), `update()` (called from `$TABLE`) and
+  `result()` (returns the `Rcpp::DataFrame` for `R`)
+- The model then holds a single global object and the model blocks are
+  reduced to one-line calls into it
+
+## Summary {#sec-adv-summary}
+
+| Task | Where | How |
+|------|-------|-----|
+| Define a function | `$GLOBAL` | `double f(double x) { ... }` |
+| Declare a container | `$GLOBAL` | `std::deque<double> x;` (and `#include <deque>`) |
+| Make it empty at the start of the run | `$PREAMBLE` | `x.clear();` |
+| Add to it as the run progresses | `$MAIN`, `$TABLE` | `x.push_back(value);` |
+| Convert to an `R` vector | `$TABLE` | `Rcpp::wrap(x)` |
+| Send to the model environment | `$TABLE` (`FINAL_ROW`) | `mrgx::assign("name", obj, self)` |
+| Get it in `R` | `R` | `env_get(out, "name")` |
+| Report one value per record | `$TABLE` | just use `$CAPTURE` |
+| Keep the `C++` out of the model file | model file | `$INCLUDE file.h` |
