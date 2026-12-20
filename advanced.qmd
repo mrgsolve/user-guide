@@ -502,9 +502,48 @@ what keeps one individual's bookkeeping from leaking into the next.
 ### A very simple counter {#sec-adv-counter}
 
 To see the design, start with something very small: count the number of
-records for which the concentration is above a threshold. The class goes in a
-header file, `counter.h`, which sits next to the model file (see
-@sec-adv-include)
+records for which the concentration is above a threshold.
+
+First, here is the traditional way to code it, with a global variable. We
+show this so that you can see what the object-based approach replaces. It
+gets us ready for a more powerful and safer way of coding the same thing, using
+objects.
+
+```{mread, stem = "adv-counter-global", outdir = "advanced", annot = TRUE}
+$GLOBAL
+int n_above = 0;
+
+$PARAM CL = 1, V = 20, KA = 1, THRESH = 3
+
+$PKMODEL advan = 2
+
+$MAIN
+if(NEWIND <= 1) n_above = 0;
+
+$TABLE
+capture CP = A2 / V;
+
+if(CP > THRESH) n_above++;
+
+capture N_ABOVE = n_above;
+```
+
+The counter, `n_above`, is declared and initialized in `$GLOBAL` so it is
+visible to all of the model blocks. In `$MAIN`, `NEWIND <= 1` is true for the
+first record of the problem and for the first record of every individual after
+that, so the counter is set back to zero at the start of each `ID`. In `$TABLE`
+we increment the counter when the concentration is above the threshold and copy
+the current count into `N_ABOVE` so it shows up in the output.
+
+This works, and for one counter it is perfectly reasonable. The weak point is
+that the variable, the code that resets it and the code that updates it are
+all separate pieces scattered through the model. If you add a second or third
+quantity to track, each one needs its own variable, its own reset line and its
+own update logic, and forgetting any one of them is easy to do and can be hard to
+notice. Bundling the data together with the code that works on it avoids this.
+
+Now the same counter, written as an object. The class goes in a header file,
+`counter.h`, which sits next to the model file (see @sec-adv-include)
 
 ```{cat, engine.opts = list(file = "advanced/counter.h"), class.source = "mrgsolvecode"}
 // advanced/counter.h
