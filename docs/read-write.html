@@ -355,7 +355,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">modlib</span>(<span class="st">"irm1"</span>, <span class="at">soloc =</span> <span class="st">"build"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
-<pre><code>. Loading model from cache.</code></pre>
+<pre><code>. Building irm1 ... done.</code></pre>
 </div>
 </div>
 <p>This will build the model in the directory <code>build</code> off the current <em>working</em> directory.</p>
@@ -411,6 +411,44 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>In addition to writing the model object to yaml format, you can also write to native mrgsolve format with the <code>mwrite_cpp()</code> function</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mwrite_cpp</span>(mod2, <span class="at">file =</span> <span class="st">"popex-updated.mod"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Writing a model out is useful for saving updates made to the model object and for breaking the connection to NONMEM output: parameters, <code>$OMEGA</code> and <code>$SIGMA</code> imported with <code>$NMXML</code> or <code>$NMEXT</code> are written as values and the import blocks are dropped, so the new file doesn’t need the original <code>.xml</code> or <code>.ext</code> file. If the NONMEM run changes, write the model again to refresh the file.</p>
+<p>Use <code>mwrite_yaml()</code> to save the model object and read it back with <code>mread_yaml()</code>. Use <code>mwrite_cpp()</code> to get a regular model file that you can edit and read with <code>mread()</code>; model settings are written into a <code>$SET</code> block unless you pass <code>update = FALSE</code>. To convert an existing yaml file to a model file, use <code>yaml_to_cpp()</code></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">yaml_to_cpp</span>(<span class="st">"popex.yaml"</span>, <span class="at">model =</span> <span class="st">"popex2"</span>, <span class="at">project =</span> <span class="st">"."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>To see what would be written without creating a file, use <code>file = NULL</code></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">mwrite_cpp</span>(mod2, <span class="at">file =</span> <span class="cn">NULL</span>)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(x<span class="sc">$</span>code, <span class="at">sep =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. $PKMODEL
+. depot = TRUE
+. ncmt = 1
+.  
+. $MAIN
+. double CL = exp(log(TVCL) + 0.75*log(WT/70) + ECL);
+. double V  = exp(log(TVV)  +      log(WT/70) + EV );
+. double KA = exp(log(TVKA)                   + EKA);
+.  
+. $TABLE
+. capture IPRED = CENT/V;
+. capture DV = IPRED*exp(EPS(1));
+. </code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Only NONMEM imports are carried into the written file. Other external dependencies, like header files, are not tracked; keep them with the model.</p>
+</div>
 </div>
 
 

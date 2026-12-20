@@ -135,3 +135,32 @@ mwrite_cpp(mod2, file = "popex-updated.mod")
 unlink("popex-updated.mod")
 unlink("popex.yaml")
 ```
+
+Writing a model out is useful for saving updates made to the model object and
+for breaking the connection to NONMEM output: parameters, `$OMEGA` and `$SIGMA`
+imported with `$NMXML` or `$NMEXT` are written as values and the import blocks
+are dropped, so the new file doesn't need the original `.xml` or `.ext` file.
+If the NONMEM run changes, write the model again to refresh the file.
+
+Use `mwrite_yaml()` to save the model object and read it back with
+`mread_yaml()`. Use `mwrite_cpp()` to get a regular model file that you can
+edit and read with `mread()`; model settings are written into a `$SET` block
+unless you pass `update = FALSE`. To convert an existing yaml file to a model
+file, use `yaml_to_cpp()`
+
+```{r}
+#| eval: false
+yaml_to_cpp("popex.yaml", model = "popex2", project = ".")
+```
+
+To see what would be written without creating a file, use `file = NULL`
+
+```{r}
+x <- mwrite_cpp(mod2, file = NULL)
+cat(x$code, sep = "\n")
+```
+
+::: {.callout-note}
+Only NONMEM imports are carried into the written file. Other external
+dependencies, like header files, are not tracked; keep them with the model.
+:::
