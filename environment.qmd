@@ -1,0 +1,544 @@
+```{r,include = FALSE}
+source("setup.R")
+```
+
+# The model environment {#sec-environment}
+
+Every `mrgsolve` model object carries an R environment with it. The
+environment is a place to keep any R object that you want to travel with the
+model: constants, functions, matrices, data sets, even results that are
+generated while a simulation is running. This chapter shows how to write code
+into the environment, how to read and change it from R, how to reach it from
+inside the model with C++, and how to get to the very same environment from
+either the model object or the simulated output.
+
+## What the environment is {#sec-env-what}
+
+The environment is stored in the `envir` slot of the model object. Here is a
+model with a small `$ENV` block.
+
+```{mread, stem = "env-basic", annot = TRUE}
+$ENV
+rescale <- 1/1000
+
+convert <- function(x) x * 5 / 166.2
+
+$PARAM
+p = 500 * rescale
+
+q = convert(2.51)
+
+$CMT CENT
+```
+
+```{r}
+mod <- mread("inline/env-basic.cpp", quiet = TRUE)
+```
+
+The `$ENV` block is R code, evaluated when the model is read with `mread()` (or
+`mcode()`). Anything you create there lands in the model environment. The
+objects are also visible to the other blocks that are parsed at the same time:
+here `rescale` and `convert()` are used to calculate the default values for the
+parameters.
+
+```{r}
+param(mod)
+```
+
+There are some useful ways to look at what is in the environment
+
+```{r}
+env_ls(mod)
+```
+
+```{r}
+env_get(mod, "rescale")
+```
+
+```{r}
+env_get_env(mod)
+```
+
+`env_get_env()` returns the environment itself, which is the same as
+`mod@envir`. Use `env_get()` to pull a single object out by name; it works like
+`base::get()`, so you get an error if the name is not found.
+
+```{r, error = TRUE}
+env_get(mod, "not_there")
+```
+
+`env_get_obj()` is an alias to `env_get()`.
+
+## Writing code into the environment: `$ENV` {#sec-env-block}
+
+The `$ENV` block is plain R code, written just as you would in a stand-alone
+script. See @sec-block-env for the block syntax. A few things are worth
+knowing about how the code is evaluated.
+
+### Working directory
+
+The code is evaluated with the working directory set to the model project
+directory (the `project` argument to `mread()`), and the original working
+directory is restored when the evaluation is finished. This means that you
+can use relative paths in `$ENV` to read files that live next to the model
+file.
+
+### Objects feed other blocks
+
+Objects created in `$ENV` can be used when other blocks are parsed. We have
+already seen this with `$PARAM`. A matrix created in `$ENV` can be used to
+build `$OMEGA` with the `@object` option
+
+```{mread, stem = "env-omega", annot = TRUE}
+$ENV
+Sigma <- cmat(1, 0.6, 2)
+
+$OMEGA @object Sigma @labels ECL EV
+```
+
+```{r}
+mod <- mread("inline/env-omega.cpp", compile = FALSE, quiet = TRUE)
+
+omat(mod)
+```
+
+Similar usage works for `$PARAM`, `$FIXED`, `$INIT`, `$THETA`, `$CAPTURE` and
+`$SIGMA`.
+
+### What the code can see: the parent environment
+
+The environment that is created for `$ENV` has a parent environment, which
+controls what names the `$ENV` code can find. By default, the parent is the
+`mrgsolve` namespace. Functions from `mrgsolve` (including those that are
+not exported) as well as the usual search path are available. For example, you
+can call `cmat()`, `dmat()` or `ev()` without any prefix.
+
+You can instead restrict the code to base R with the `@parent` option
+
+```{c, eval = FALSE}
+$ENV @parent base
+x <- stats::rnorm(1)
+```
+
+With `@parent base`, only functions from the `base` package can be called
+without a package prefix (so `stats::rnorm()` rather than `rnorm()`). This
+makes the environment lean and the dependencies explicit. Valid values for
+`@parent` are `mrgsolve` (the default) and `base`.
+
+If there is no `$ENV` block in the model, the model environment is still
+created, but it is empty and the parent is the base environment.
+
+```{r}
+mod <- mcode("env-empty", "$PARAM a = 1", compile = FALSE, quiet = TRUE)
+
+ls(mod@envir, all.names = TRUE)
+
+parent.env(mod@envir)
+```
+
+### The `.code` object
+
+`mrgsolve` saves the `$ENV` code in the environment as the hidden object
+`.code`. It is how the environment is able to re-evaluate itself (see
+@sec-env-eval). Hidden objects (those starting with `.`) are not listed by
+`env_ls()` unless you ask for them
+
+```{r}
+mod <- mread("inline/env-basic.cpp", quiet = TRUE)
+
+env_ls(mod)
+
+env_ls(mod, all.names = TRUE)
+
+env_get(mod, ".code")
+```
+
+## Interacting with the environment from R {#sec-env-r}
+
+### Assign into the environment
+
+Because it is an ordinary R environment, you can use any of the usual tools to
+put things in.
+
+```{r}
+assign("letters3", letters[1:3], envir = env_get_env(mod))
+
+mod@envir$numbers <- c(5, 10, 15)
+
+env_ls(mod)
+```
+
+```{r}
+env_get(mod, "numbers")
+```
+
+### Update the environment: `env_update()`
+
+`env_update()` replaces the value of objects that already exist in the
+environment. The new values are named in the call.
+
+```{r}
+mod2 <- env_update(mod, rescale = 1/100)
+
+env_get(mod2, "rescale")
+```
+
+`env_update()` returns a model object that has a __new__ environment
+containing the updated values; it does not modify the environment in the
+object you passed in
+
+```{r}
+env_get(mod, "rescale")
+
+identical(env_get_env(mod), env_get_env(mod2))
+```
+
+::: {.callout-note}
+Only objects that are already in the environment are updated; `env_update()`
+will warn if it finds nothing to update, and it does not add new
+objects. The environment in the returned model object is a plain
+environment holding the objects, with an empty parent environment, so
+functions that you defined in `$ENV` will not be able to find the usual
+`mrgsolve` or base functions. Use `assign()` (above) to add new objects to an
+existing environment and use `env_eval()` (next section) to re-run your `$ENV`
+code.
+:::
+
+### Re-evaluate the `$ENV` code: `env_eval()` {#sec-env-eval}
+
+`env_eval()` runs the saved `$ENV` code again, in the same environment. It
+resets objects that were changed back to the values the code produces. This
+is helpful when the `$ENV` code involves random numbers
+
+```{mread, stem = "env-random", annot = TRUE}
+$ENV
+draws <- rnorm(3)
+
+$PARAM a = 1
+```
+
+```{r}
+mod <- mread("inline/env-random.cpp", compile = FALSE, quiet = TRUE)
+
+env_get(mod, "draws")
+
+env_eval(mod)
+
+env_get(mod, "draws")
+
+env_eval(mod, seed = 123)
+
+env_get(mod, "draws")
+
+env_eval(mod, seed = 123)
+
+env_get(mod, "draws")
+```
+
+The environment is modified in place and `env_eval()` returns the model
+invisibly, so you do not need to save the result.
+
+## The environment is shared {#sec-env-shared}
+
+The environment is an R environment, which means it has __reference__
+semantics: when you copy a model object, you do not copy the environment, you
+copy a reference to it. This is different than almost everything else in the
+model object (parameters, initial conditions, and so on), which has the usual
+copy-on-modify behavior.
+
+```{mread, stem = "env-shared", annot = TRUE}
+$PARAM CL = 1, V = 20
+
+$CMT CENT
+
+$ODE dxdt_CENT = -(CL/V) * CENT;
+```
+
+```{r}
+mod <- mread("inline/env-shared.cpp", quiet = TRUE)
+
+mod2 <- param(mod, CL = 3)
+
+mod@param$CL
+
+mod2@param$CL
+```
+
+The parameters in `mod` and `mod2` are different, but the environment is the
+same
+
+```{r}
+identical(env_get_env(mod), env_get_env(mod2))
+```
+
+so a change made through one is visible through the other
+
+```{r}
+assign("note", "hello", envir = env_get_env(mod2))
+
+env_get(mod, "note")
+```
+
+The same goes for the simulated output. A `mrgsims` object keeps the model that
+generated it in the `mod` slot, and that model points to the same environment
+
+```{r}
+out <- mrgsim(mod2, end = 2)
+
+identical(env_get_env(out), env_get_env(mod))
+
+identical(out@mod@envir, mod@envir)
+```
+
+`env_get()` and `env_get_env()` both have methods for `mrgsims` objects, so
+you can interact with the environment using either the model or the output
+
+```{r}
+env_get(out, "note")
+```
+
+::: {.callout-tip}
+Because the environment is shared, anything you do to it affects every copy of
+the model object _and_ every simulated output that was generated from it,
+including output that was generated earlier. If you need an independent copy
+of the environment, make one before changing it
+
+```{r, eval = FALSE}
+mod@envir <- list2env(
+  as.list(mod@envir, all.names = TRUE), 
+  parent = parent.env(mod@envir)
+)
+```
+:::
+
+Note that `env_ls()` only has a method for model objects; to list the
+environment in simulated output, use the `mod` slot
+
+```{r}
+env_ls(out@mod)
+```
+
+## Interacting with the environment from the model {#sec-env-model}
+
+The model code can also read from and write to the environment. This is done in
+C++ through the `mrgx` plugin (see @sec-plugins for more about `mrgx`).
+
+```{c, eval = FALSE}
+$PLUGIN mrgx
+```
+
+Invoking `mrgx` also invokes the `Rcpp` plugin, so R objects are available in
+your C++ code as `Rcpp` types. With the plugin loaded, `mrgsolve` creates a
+variable called `_env` in your model, which is the model environment (an
+`Rcpp::Environment`), set up for you in `$PREAMBLE`. The `mrgx` functions
+all take the `self` object, which tells `mrgsolve` which model is running.
+
+| Function | What it does |
+|----------|--------------|
+| `mrgx::get_envir(self)` | the model environment as an `Rcpp::Environment` |
+| `mrgx::get<T>("name", self)` | get an object `name` from the model environment |
+| `mrgx::assign("name", value, self)` | assign `value` to `name` in the model environment |
+
+### Reading from the environment
+
+Here we create a vector of weights in `$ENV` and use one of them in the model.
+In this example, the value is taken once in `$PREAMBLE` and stored in a global
+variable so that it isn't requested from the environment every time the model
+code is called.
+
+```{mread, stem = "env-read", annot = TRUE}
+$PLUGIN mrgx
+
+$ENV
+wts <- c(50, 70, 90)
+
+$GLOBAL
+Rcpp::NumericVector wt;
+
+$PREAMBLE
+wt = mrgx::get<Rcpp::NumericVector>("wts", self);
+
+$PARAM i = 1
+
+$MAIN
+double WT = wt[i - 1];
+
+$CAPTURE WT
+```
+
+```{r}
+mod <- mread("inline/env-read.cpp", quiet = TRUE)
+
+mrgsim(mod, end = 0) %>% as.data.frame()
+
+mod %>% param(i = 3) %>% mrgsim(end = 0) %>% as.data.frame()
+```
+
+You can read functions as well; get them as `Rcpp::Function` and call them
+from your model code
+
+```{c, eval = FALSE}
+$PLUGIN mrgx
+
+$ENV
+hello <- function() message("Hello")
+
+$MAIN
+Rcpp::Function hi = mrgx::get<Rcpp::Function>("hello", self);
+
+if(NEWIND <= 1) hi();
+```
+
+::: {.callout-tip}
+Because the object is looked up when `$PREAMBLE` runs (at the start of
+every simulation run), you can change the object from R between runs and the
+model will see the new value on the next `mrgsim()` call. For example,
+`assign("wts", c(60, 80, 100), envir = env_get_env(mod))`.
+:::
+
+### Writing to the environment
+
+Use `mrgx::assign()` to send an object from the model to the environment. A
+convenient place to do this is on the last row of the simulation, using the
+`FINAL_ROW` variable. In this example, we record the final value of `CENT` and
+the largest value that the model saw along the way
+
+```{mread, stem = "env-write", annot = TRUE}
+$PLUGIN mrgx
+
+$PARAM CL = 1, V = 20
+
+$CMT CENT
+
+$GLOBAL
+double cmax = 0;
+
+$ODE
+dxdt_CENT = -(CL/V) * CENT;
+
+$TABLE
+if(CENT/V > cmax) cmax = CENT/V;
+
+if(FINAL_ROW) {
+  Rcpp::NumericVector summary = Rcpp::NumericVector::create(
+    Rcpp::Named("last") = CENT/V,
+    Rcpp::Named("cmax") = cmax
+  );
+  mrgx::assign("summary", summary, self);
+}
+```
+
+Run the model with a dose. The summary is not part of the simulated data
+
+```{r}
+mod <- mread("inline/env-write.cpp", quiet = TRUE)
+
+out <- mod %>% ev(amt = 100) %>% mrgsim(end = 24)
+
+head(out)
+```
+
+but now it is in the model environment, and we can get it from either the
+output or the model
+
+```{r}
+env_get(out, "summary")
+
+env_get(mod, "summary")
+
+env_ls(mod)
+```
+
+Run the model again and the object is replaced
+
+```{r}
+mod %>% ev(amt = 300) %>% mrgsim(end = 24) %>% env_get("summary")
+```
+
+Because the environment is shared (@sec-env-shared), `env_get(mod, "summary")`
+now returns the result from this latest run, even for the earlier `out`
+object: `summary` is a snapshot of the _most recent_ run, not of the run that
+produced the particular `mrgsims` object you are holding.
+
+```{r}
+env_get(out, "summary")
+```
+
+## Putting it together {#sec-env-together}
+
+Here is a model that uses all of the pieces: `$ENV` creates a function and
+a matrix; the matrix is used to create `$OMEGA`; the model reads the function
+from the environment; and the model passes information back to R.
+
+```{mread, stem = "env-together", annot = TRUE}
+$PLUGIN mrgx
+
+$ENV
+Omega <- dmat(0.09, 0.04)
+
+# Individual clearance from typical value, ETA and weight
+cl_fun <- function(tvcl, eta, wt) tvcl * exp(eta) * (wt/70)^0.75
+
+$OMEGA @object Omega @labels ECL EV
+
+$GLOBAL
+Rcpp::Function cl_calc("identity");
+
+$PREAMBLE
+cl_calc = mrgx::get<Rcpp::Function>("cl_fun", self);
+
+$PARAM TVCL = 1, TVV = 20, WT = 70
+
+$CMT CENT
+
+$MAIN
+double CL = Rcpp::as<double>(cl_calc(TVCL, ECL, WT));
+double V = TVV * exp(EV);
+
+$ODE
+dxdt_CENT = -(CL/V) * CENT;
+
+$TABLE
+if(FINAL_ROW) mrgx::assign("last_cl", CL, self);
+
+$CAPTURE CL V
+```
+
+```{r}
+mod <- mread("inline/env-together.cpp", quiet = TRUE)
+
+env_ls(mod)
+```
+
+```{r}
+set.seed(1234)
+
+out <-
+  mod %>%
+  ev(amt = 100, ID = 1:3) %>%
+  param(WT = 90) %>%
+  mrgsim(end = 6, delta = 3, recover = "WT")
+
+out
+```
+
+```{r}
+env_get(out, "last_cl")
+```
+
+## Summary {#sec-env-summary}
+
+| Task | Where | How |
+|------|-------|-----|
+| Create objects at model load | model file | `$ENV` block |
+| Use objects in other blocks | model file | `@object`, or name them in `$PARAM`, etc. |
+| Restrict what `$ENV` can see | model file | `$ENV @parent base` |
+| List objects | R | `env_ls(mod)` |
+| Get one object | R | `env_get(mod, "name")` or `env_get(out, "name")` |
+| Get the environment | R | `env_get_env(mod)`, `env_get_env(out)` or `mod@envir` |
+| Add or change objects | R | `assign()`, `mod@envir$name <- value` |
+| Update existing objects | R | `env_update()` (returns a new environment) |
+| Re-run the `$ENV` code | R | `env_eval(mod)` |
+| Read an object in C++ | model file | `mrgx::get<T>("name", self)` |
+| Write an object in C++ | model file | `mrgx::assign("name", value, self)` |
+| Get the environment in C++ | model file | `mrgx::get_envir(self)` or `_env` |

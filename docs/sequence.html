@@ -191,26 +191,32 @@ ul.task-list li input[type="checkbox"] {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./environment.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">The model environment</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./mtime.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Modeled events</span></span></a>
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Modeled events</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./topics.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Topics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Topics</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./q-and-a.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Questions and answers</span></span></a>
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Questions and answers</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./install.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Installation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Installation</span></span></a>
   </div>
 </li>
         <li class="sidebar-item sidebar-item-section">
@@ -301,7 +307,7 @@ ul.task-list li input[type="checkbox"] {
 <h2 data-number="10.4" class="anchored" data-anchor-id="sequence-for-a-single-record"><span class="header-section-number">10.4</span> Sequence for a single record</h2>
 <p><code>mrgsolve</code> executes this sequence while working from record to record for a given <code>ID</code></p>
 <ol type="1">
-<li>If <code>nocb</code> (next observation carried backward) is <code>TRUE</code>, then parameters are copied from the current record if that is an actual data set record. Note that if <code>nocb</code> is <code>FALSE</code> then <code>locf</code> (first observation carried forward) is assumed to be <code>TRUE</code> (see below). This is the last parameters will be copied from any input data set prior to advancing the system (when <code>locf</code> is being used). Therefore, when parameter columns are found in both an <code>idata_set</code> and a <code>data_set</code>, it will be the value found in the <code>data_set</code> that will overwrite both the base list and any parameter value that was copied from an <code>idata_set</code>. It is not an error to have different parameter values in an <code>idata_set</code> and a <code>data-set</code>, but the value found in the <code>data_set</code> will be used when this happens. More on parameters and the parameter update sequence can be found in <a href="topics.html#sec-topic-parameter-update" class="quarto-xref"><span>Section 14.3</span></a> and <a href="components.html#sec-component-param" class="quarto-xref"><span>Section 1.1</span></a>.</li>
+<li>If <code>nocb</code> (next observation carried backward) is <code>TRUE</code>, then parameters are copied from the current record if that is an actual data set record. Note that if <code>nocb</code> is <code>FALSE</code> then <code>locf</code> (first observation carried forward) is assumed to be <code>TRUE</code> (see below). This is the last parameters will be copied from any input data set prior to advancing the system (when <code>locf</code> is being used). Therefore, when parameter columns are found in both an <code>idata_set</code> and a <code>data_set</code>, it will be the value found in the <code>data_set</code> that will overwrite both the base list and any parameter value that was copied from an <code>idata_set</code>. It is not an error to have different parameter values in an <code>idata_set</code> and a <code>data-set</code>, but the value found in the <code>data_set</code> will be used when this happens. More on parameters and the parameter update sequence can be found in <a href="topics.html#sec-topic-parameter-update" class="quarto-xref"><span>Section 15.3</span></a> and <a href="components.html#sec-component-param" class="quarto-xref"><span>Section 1.1</span></a>.</li>
 <li><code>$MAIN</code> is called</li>
 <li>The system is advanced via <code>$ODE</code> or <code>$PKMODEL</code>, whichever one is invoked in the model specification file.</li>
 <li>If the current record is a dosing record, the dose is implemented (e.g.&nbsp;bolus made or infusion started).</li>
