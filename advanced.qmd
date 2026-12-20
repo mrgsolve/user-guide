@@ -423,16 +423,13 @@ to put that code in a header file and bring it into the model with `$INCLUDE`
 (@sec-block-include). Here is a file called `emax.h` that is in the same
 directory as the model file
 
-```{cat, engine.opts = list(file = "advanced/emax.h"), class.source = "mrgsolvecode"}
-// advanced/emax.h
+```{mread, stem = "emax", ext = "h", outdir = "advanced", annot = TRUE}
 #ifndef EMAX_H
 #define EMAX_H
 
-#include <cmath>
-
 inline double emax(double cp, double emx, double ec50, double sig) {
-  double x = std::pow(cp, sig);
-  return emx * x / (std::pow(ec50, sig) + x);
+  double x = pow(cp, sig);
+  return emx * x / (pow(ec50, sig) + x);
 }
 
 #endif
@@ -545,8 +542,7 @@ notice. Bundling the data together with the code that works on it avoids this.
 Now the same counter, written as an object. The class goes in a header file,
 `counter.h`, which sits next to the model file (see @sec-adv-include)
 
-```{cat, engine.opts = list(file = "advanced/counter.h"), class.source = "mrgsolvecode"}
-// advanced/counter.h
+```{mread, stem = "counter", ext = "h", outdir = "advanced", annot = TRUE}
 #ifndef COUNTER_H
 #define COUNTER_H
 
@@ -663,6 +659,35 @@ mrgsim(mod_noreset, data, end = 12, delta = 2) %>%
 
 The counts accumulate across individuals, which is the mistake `reset()` is
 there to prevent.
+
+### Why use a class? {#sec-adv-class-why}
+
+Compare the counter model written with a global variable to the one written
+with an object. The results are the same, but the object approach has some
+real advantages that grow as the bookkeeping gets more involved
+
+- __The bookkeeping code moves out of the model file.__ The details of how the
+  count is stored and updated live in `counter.h`. The model file only says
+  what to do (`reset()`, `update()`) and not how to do it, so the model stays
+  short and easy to read, even when the object does a lot of work behind the
+  scenes.
+- __The variables are hidden inside the object.__ With a global variable,
+  `n_above` is visible everywhere in the model, and any block can change it by
+  accident, or collide with another variable that has the same name. Data that
+  belongs to the object is reached through the object (`cnt.n`), so it is clear
+  where it came from and what it is allowed to touch. (If you want to go
+  further, make the data `private:` and expose it only through methods.)
+- __You have full control over resetting.__ The class defines what a fresh start
+  means, in one place: `reset()`. When you add another member, you initialize
+  it there, and every call to `cnt.reset()` in the model picks it up without
+  any other change. With separate global variables, you have to remember to add
+  a reset line for every one of them.
+- __The pieces stay together.__ The data and the code that works on it travel
+  as a unit, so adding a member or a method changes one place instead of
+  several blocks.
+- __You can reuse it.__ The same header can be used by other models with
+  `$INCLUDE`, and you can create more than one object from the same class (say,
+  one counter per threshold), each with its own independent data.
 
 ### Next steps {#sec-adv-class-next}
 

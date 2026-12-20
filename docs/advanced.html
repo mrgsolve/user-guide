@@ -339,7 +339,8 @@ window.Quarto = {
   <li><a href="#sec-adv-class" id="toc-sec-adv-class" class="nav-link" data-scroll-target="#sec-adv-class"><span class="header-section-number">14.6</span> Bundle it with a class</a>
   <ul class="collapse">
   <li><a href="#sec-adv-counter" id="toc-sec-adv-counter" class="nav-link" data-scroll-target="#sec-adv-counter"><span class="header-section-number">14.6.1</span> A very simple counter</a></li>
-  <li><a href="#sec-adv-class-next" id="toc-sec-adv-class-next" class="nav-link" data-scroll-target="#sec-adv-class-next"><span class="header-section-number">14.6.2</span> Next steps</a></li>
+  <li><a href="#sec-adv-class-why" id="toc-sec-adv-class-why" class="nav-link" data-scroll-target="#sec-adv-class-why"><span class="header-section-number">14.6.2</span> Why use a class?</a></li>
+  <li><a href="#sec-adv-class-next" id="toc-sec-adv-class-next" class="nav-link" data-scroll-target="#sec-adv-class-next"><span class="header-section-number">14.6.3</span> Next steps</a></li>
   </ul></li>
   <li><a href="#sec-adv-summary" id="toc-sec-adv-summary" class="nav-link" data-scroll-target="#sec-adv-summary"><span class="header-section-number">14.7</span> Summary</a></li>
   </ul>
@@ -758,19 +759,18 @@ Warning
 <section id="sec-adv-include" class="level2" data-number="14.5">
 <h2 data-number="14.5" class="anchored" data-anchor-id="sec-adv-include"><span class="header-section-number">14.5</span> Keep the code in a header file</h2>
 <p>The model is starting to have a lot of <code>C++</code> in it, and the code in <code>$GLOBAL</code> is the same for every model that wants to use <code>emax()</code>. A better arrangement is to put that code in a header file and bring it into the model with <code>$INCLUDE</code> (<a href="specification.html#sec-block-include" class="quarto-xref"><span>Section 2.2.27</span></a>). Here is a file called <code>emax.h</code> that is in the same directory as the model file</p>
-<div class="cell">
-<pre class="mrgsolvecode cell-code"><code>// advanced/emax.h
-#ifndef EMAX_H
-#define EMAX_H
-
-#include &lt;cmath&gt;
-
-inline double emax(double cp, double emx, double ec50, double sig) {
-  double x = std::pow(cp, sig);
-  return emx * x / (std::pow(ec50, sig) + x);
-}
-
-#endif</code></pre>
+<div class="cell" data-stem="emax" data-ext="h" data-outdir="advanced" data-annot="true">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">// advanced/emax.h</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#ifndef EMAX_H</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#define EMAX_H</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="dt">double</span> emax<span class="op">(</span><span class="dt">double</span> cp<span class="op">,</span> <span class="dt">double</span> emx<span class="op">,</span> <span class="dt">double</span> ec50<span class="op">,</span> <span class="dt">double</span> sig<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">double</span> x <span class="op">=</span> pow<span class="op">(</span>cp<span class="op">,</span> sig<span class="op">);</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> emx <span class="op">*</span> x <span class="op">/</span> <span class="op">(</span>pow<span class="op">(</span>ec50<span class="op">,</span> sig<span class="op">)</span> <span class="op">+</span> x<span class="op">);</span></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#endif</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>and the model includes it</p>
 <div class="cell" data-stem="adv-include" data-outdir="advanced" data-annot="true">
@@ -862,27 +862,28 @@ Note
 <p>The counter, <code>n_above</code>, is declared and initialized in <code>$GLOBAL</code> so it is visible to all of the model blocks. In <code>$MAIN</code>, <code>NEWIND &lt;= 1</code> is true for the first record of the problem and for the first record of every individual after that, so the counter is set back to zero at the start of each <code>ID</code>. In <code>$TABLE</code> we increment the counter when the concentration is above the threshold and copy the current count into <code>N_ABOVE</code> so it shows up in the output.</p>
 <p>This works, and for one counter it is perfectly reasonable. The weak point is that the variable, the code that resets it and the code that updates it are all separate pieces scattered through the model. If you add a second or third quantity to track, each one needs its own variable, its own reset line and its own update logic, and forgetting any one of them is easy to do and can be hard to notice. Bundling the data together with the code that works on it avoids this.</p>
 <p>Now the same counter, written as an object. The class goes in a header file, <code>counter.h</code>, which sits next to the model file (see <a href="#sec-adv-include" class="quarto-xref"><span>Section 14.5</span></a>)</p>
-<div class="cell">
-<pre class="mrgsolvecode cell-code"><code>// advanced/counter.h
-#ifndef COUNTER_H
-#define COUNTER_H
-
-class counter {
-public:
-  int n;
-
-  counter() { reset(); }
-
-  void reset() {
-    n = 0;
-  }
-
-  void update(double cp, double thresh) {
-    if(cp &gt; thresh) n++;
-  }
-};
-
-#endif</code></pre>
+<div class="cell" data-stem="counter" data-ext="h" data-outdir="advanced" data-annot="true">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co">// advanced/counter.h</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#ifndef COUNTER_H</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#define COUNTER_H</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>class counter <span class="op">{</span></span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>public<span class="op">:</span></span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> n<span class="op">;</span></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>  counter<span class="op">()</span> <span class="op">{</span> reset<span class="op">();</span> <span class="op">}</span></span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">void</span> reset<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a>  <span class="dt">void</span> update<span class="op">(</span><span class="dt">double</span> cp<span class="op">,</span> <span class="dt">double</span> thresh<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb28-17"><a href="#cb28-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span><span class="op">(</span>cp <span class="op">&gt;</span> thresh<span class="op">)</span> n<span class="op">++;</span></span>
+<span id="cb28-18"><a href="#cb28-18" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb28-19"><a href="#cb28-19" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb28-20"><a href="#cb28-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-21"><a href="#cb28-21" aria-hidden="true" tabindex="-1"></a><span class="pp">#endif</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The model brings the header in with <code>$INCLUDE</code>, declares the one object in <code>$GLOBAL</code>, and calls the methods from <code>$TABLE</code></p>
 <div class="cell" data-stem="adv-class" data-outdir="advanced" data-annot="true">
@@ -991,8 +992,19 @@ Note
 </div>
 <p>The counts accumulate across individuals, which is the mistake <code>reset()</code> is there to prevent.</p>
 </section>
-<section id="sec-adv-class-next" class="level3" data-number="14.6.2">
-<h3 data-number="14.6.2" class="anchored" data-anchor-id="sec-adv-class-next"><span class="header-section-number">14.6.2</span> Next steps</h3>
+<section id="sec-adv-class-why" class="level3" data-number="14.6.2">
+<h3 data-number="14.6.2" class="anchored" data-anchor-id="sec-adv-class-why"><span class="header-section-number">14.6.2</span> Why use a class?</h3>
+<p>Compare the counter model written with a global variable to the one written with an object. The results are the same, but the object approach has some real advantages that grow as the bookkeeping gets more involved</p>
+<ul>
+<li><strong>The bookkeeping code moves out of the model file.</strong> The details of how the count is stored and updated live in <code>counter.h</code>. The model file only says what to do (<code>reset()</code>, <code>update()</code>) and not how to do it, so the model stays short and easy to read, even when the object does a lot of work behind the scenes.</li>
+<li><strong>The variables are hidden inside the object.</strong> With a global variable, <code>n_above</code> is visible everywhere in the model, and any block can change it by accident, or collide with another variable that has the same name. Data that belongs to the object is reached through the object (<code>cnt.n</code>), so it is clear where it came from and what it is allowed to touch. (If you want to go further, make the data <code>private:</code> and expose it only through methods.)</li>
+<li><strong>You have full control over resetting.</strong> The class defines what a fresh start means, in one place: <code>reset()</code>. When you add another member, you initialize it there, and every call to <code>cnt.reset()</code> in the model picks it up without any other change. With separate global variables, you have to remember to add a reset line for every one of them.</li>
+<li><strong>The pieces stay together.</strong> The data and the code that works on it travel as a unit, so adding a member or a method changes one place instead of several blocks.</li>
+<li><strong>You can reuse it.</strong> The same header can be used by other models with <code>$INCLUDE</code>, and you can create more than one object from the same class (say, one counter per threshold), each with its own independent data.</li>
+</ul>
+</section>
+<section id="sec-adv-class-next" class="level3" data-number="14.6.3">
+<h3 data-number="14.6.3" class="anchored" data-anchor-id="sec-adv-class-next"><span class="header-section-number">14.6.3</span> Next steps</h3>
 <p><em>To be written.</em> From here we will</p>
 <ul>
 <li>Replace the counter with the <code>hit</code> containers from the earlier example, so that <code>reset()</code> empties the deques for the individual and <code>update()</code> does the threshold test</li>
