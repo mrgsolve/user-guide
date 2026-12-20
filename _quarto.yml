@@ -25,6 +25,7 @@ book:
     - steady-state.qmd
     - plugins.qmd
     - environment.qmd
+    - advanced.qmd
     - mtime.qmd
     - topics.qmd
     - q-and-a.qmd
