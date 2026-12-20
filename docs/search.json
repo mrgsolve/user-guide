@@ -14,7 +14,7 @@
     "href": "index.html#overview",
     "title": "mrgsolve user guide",
     "section": "Overview",
-    "text": "Overview\nIf you are accessing the user guide via html, you should be able to see a table of contents on the left. That has a lot of detail in there so I’m going to give you high-level overview of what is here (the high-level should be pretty clear in the pdfbook).\n\n1  Model components tells you about what is in the mrgsolve model object (like parameters, compartments, C++ functions and the like)\n2  Model specification tells you about model specification. There are two main sections to this chapter: Code blocks) lists the different model code blocks and Variables and macros) lists the different variables that you can get (or set) in the different code blocks\n4  Read and write models shows some brief examples for how to read in model files as well as new functionality with mrgsolve 1.5.1 that lets you write a model back to file\n5  Input data sets shows you how to format input data sets\n6  Event objects shows you how to create and work with simple data set objects called event objects\n8  Model matrices shows how to work with model matrices\n9  Simulated output tells you about the simulated output object and how you can work with it\n10  Simulation sequence dives into the simulation sequence, showing you the steps that mrgsolve takes to work through a problem\n11  Steady state gives the details on how mrgsolve advances the system to a pharmacokinetic steady state\n12  Plugins talks about different plugins you can use for more advanced modeling; to highlight a few here:\n\nSubsection evtools shows you syntax for doing dynamic dosing and other events via the evtools plugin\nSubsection nm-vars shows you an alternate model specification syntax that lets your model code look more like NONMEM (nm-vars plugin)\nSubsection autodec shows how you can have mrgsolve declare variables for you (autodec plugin)\nSubsection Rcpp shows how you can use functions from Rcpp to generate random numbers (Rcpp plugin)\n\n14  Modeled events talks about modeled events (discontinuities in the simulation that are triggered from within the model rather than from the data set)\n15  Topics is a collection of applied examples on different topics\n16  Questions and answers are brief questions and answers providing some bits of information that don’t obviously fit into another chapter\n17  Installation provides links to some Wiki pages that can help with installation",
+    "text": "Overview\nIf you are accessing the user guide via html, you should be able to see a table of contents on the left. That has a lot of detail in there so I’m going to give you high-level overview of what is here (the high-level should be pretty clear in the pdfbook).\n\n1  Model components tells you about what is in the mrgsolve model object (like parameters, compartments, C++ functions and the like)\n2  Model specification tells you about model specification. There are two main sections to this chapter: Code blocks) lists the different model code blocks and Variables and macros) lists the different variables that you can get (or set) in the different code blocks\n4  Read and write models shows some brief examples for how to read in model files as well as new functionality with mrgsolve 1.5.1 that lets you write a model back to file\n5  Input data sets shows you how to format input data sets\n6  Event objects shows you how to create and work with simple data set objects called event objects\n8  Model matrices shows how to work with model matrices\n9  Simulated output tells you about the simulated output object and how you can work with it\n10  Simulation sequence dives into the simulation sequence, showing you the steps that mrgsolve takes to work through a problem\n11  Steady state gives the details on how mrgsolve advances the system to a pharmacokinetic steady state\n12  Plugins talks about different plugins you can use for more advanced modeling; to highlight a few here:\n\nSubsection evtools shows you syntax for doing dynamic dosing and other events via the evtools plugin\nSubsection nm-vars shows you an alternate model specification syntax that lets your model code look more like NONMEM (nm-vars plugin)\nSubsection autodec shows how you can have mrgsolve declare variables for you (autodec plugin)\nSubsection Rcpp shows how you can use functions from Rcpp to generate random numbers (Rcpp plugin)\n\n14  Modeled events talks about modeled events (discontinuities in the simulation that are triggered from within the model rather than from the data set)\n15  Topics is a collection of applied examples on different topics\n16  Questions and answers are brief questions and answers providing some bits of information that don’t obviously fit into another chapter\n17  Installation provides links to some Wiki pages that can help with installation\n\nThe appendices follow the main chapters:\n\nAppendix A — Model lifecycle follows a model from the code you write to the object you simulate from: parsing, generating and compiling C++, the model cache and where the build files go\nAppendix B — News lists the changes in each version of mrgsolve",
     "crumbs": [
       "Home"
     ]
@@ -34,7 +34,7 @@
     "href": "index.html#other-resources",
     "title": "mrgsolve user guide",
     "section": "Other resources",
-    "text": "Other resources\n\nMain resource page: mrgsolve.github.io\nVignettes: mrgsolve.github.io/vignettes\nR documentation: mrgsolve.github.io/docs\nGallery: github.com/mrgsolve/gallery\n\n\nThis book was assembled on Sat Dec 19 21:53:16 2026 with mrgsolve version 2.1.0.9000.",
+    "text": "Other resources\n\nMain resource page: mrgsolve.github.io\nVignettes: mrgsolve.github.io/vignettes\nR documentation: mrgsolve.github.io/docs\nGallery: github.com/mrgsolve/gallery\n\n\nThis book was assembled on Sat Dec 19 22:11:34 2026 with mrgsolve version 2.1.0.9000.",
     "crumbs": [
       "Home"
     ]
@@ -1060,333 +1060,432 @@
     ]
   },
   {
-    "objectID": "news.html",
-    "href": "news.html",
-    "title": "Appendix A — News",
+    "objectID": "lifecycle.html",
+    "href": "lifecycle.html",
+    "title": "Appendix A — Model lifecycle",
     "section": "",
-    "text": "A.1 mrgsolve 2.0.1\nThis appendix collects the release notes for mrgsolve version 1.0.0 and later. The notes are read from the NEWS.md file that is installed with the mrgsolve package, so they reflect the version of mrgsolve that was used to build this guide (version 2.0.1). Issue numbers link to the mrgsolve repository on GitHub.",
+    "text": "A.1 Overview\nThis appendix follows a model from the text you write to the object you pass to mrgsim(). Calling mread() (or mcode()) looks like a single step, but mrgsolve does quite a lot of work behind the scenes: it reads and parses your code, generates C++, compiles it, and loads the compiled code into R. Knowing what those steps are, and where the products end up, makes it easier to understand\nThis appendix is about everything that happens before the simulation starts. For what happens once mrgsim() is running, see Chapter 10. For the mechanics of calling mread() and its relatives, see Chapter 4.\nThe path from model code to a simulation looks like this\nWhen you call mread(..., compile = FALSE), the process stops after step 6: you get a model object with all of the information in it that you would normally have, but there is no compiled code to simulate with. We’ll use that feature throughout this appendix to look at the pieces.\nHere is the model we will follow.\n// inline/lifecycle.cpp\n \n$ENV\ntvcl &lt;- 1.2\n\n$SET end = 24, delta = 4\n\n$PARAM CL = tvcl, V = 20, KA = 1\n\n$CMT GUT CENT\n\n$PK\nF_GUT = 0.9;\n\n$DES\ndxdt_GUT = -KA * GUT;\ndxdt_CENT = KA * GUT - (CL/V) * CENT;\n\n$ERROR\ndouble CP = CENT/V;\n\n$CAPTURE CP",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Model lifecycle</span>"
+    ]
+  },
+  {
+    "objectID": "lifecycle.html#sec-lifecycle-overview",
+    "href": "lifecycle.html#sec-lifecycle-overview",
+    "title": "Appendix A — Model lifecycle",
+    "section": "",
+    "text": "Step\nWhat happens\nResult\n\n\n\n\n1\nRead the model file (or the code string)\nmodel text\n\n\n2\nSplit the text into blocks\nlist of blocks\n\n\n3\nEvaluate $SET and $ENV\nsettings; the model environment\n\n\n4\nHandle each block\nparameters, compartments, matrices, captures\n\n\n5\nCreate the model object\nmrgmod object\n\n\n6\nGenerate C++ source\n&lt;model&gt;-mread-source.cpp\n\n\n7\nCompile with R CMD SHLIB\nshared object (.so or .dll)\n\n\n8\nRename and load the shared object\nfunctions available to R\n\n\n9\nReturn the model object\nready for mrgsim()",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Model lifecycle</span>"
+    ]
+  },
+  {
+    "objectID": "lifecycle.html#sec-lifecycle-parse",
+    "href": "lifecycle.html#sec-lifecycle-parse",
+    "title": "Appendix A — Model lifecycle",
+    "section": "A.2 Steps 1 - 5: from text to model object",
+    "text": "A.2 Steps 1 - 5: from text to model object\n\nA.2.1 Blocks\nmrgsolve first reads the file and breaks it into blocks, using the $ at the start of a line as a delimiter. Block names are then standardized: $PK is treated as $MAIN, $DES as $ODE, and $ERROR and $POST as $TABLE. Block names can also be abbreviated, as long as they are unambiguous.\nYou can see how the model was read without compiling it\n\nmod &lt;- mread(\"inline/lifecycle.cpp\", compile = FALSE, quiet = TRUE)\n\nblocks(mod, PARAM, CMT)\n\n. \n. Model file: lifecycle.cpp \n. \n. $PARAM\n. CL = tvcl, V = 20, KA = 1\n. \n. $CMT\n. GUT CENT\n\n\nand you can always see the code that the model was created from\n\nsee(mod)\n\n. \n. Model file:  lifecycle.cpp \n. $ENV\n. tvcl &lt;- 1.2\n. \n. $SET end = 24, delta = 4\n. \n. $PARAM CL = tvcl, V = 20, KA = 1\n. \n. $CMT GUT CENT\n. \n. $PK\n. F_GUT = 0.9;\n. \n. $DES\n. dxdt_GUT = -KA * GUT;\n. dxdt_CENT = KA * GUT - (CL/V) * CENT;\n. \n. $ERROR\n. double CP = CENT/V;\n. \n. $CAPTURE CP\n\n\n\n\nA.2.2 $SET and $ENV come first\nTwo blocks are handled before the rest, because they influence how everything else is read.\n$SET holds model settings. Those settings are applied to the model object once it is created. Then any arguments that you passed to mread() are applied on top. So end is 24 because of $SET\n\nmod@end\n\n. [1] 24\n\n\nbut if we ask for something else when we read the model, that wins\n\nmread(\"inline/lifecycle.cpp\", compile = FALSE, quiet = TRUE, end = 48)@end\n\n. [1] 48\n\n\n$ENV is R code that is evaluated (in the project directory) to create the model environment. This happens before any of the other blocks are handled, so the other blocks can use the objects created there. That is why CL in $PARAM can be defined in terms of tvcl\n\nparam(mod)\n\n. \n.  Model parameters (N=3):\n.  name value . name value\n.  CL   1.2   | V    20   \n.  KA   1     | .    .\n\n\nThe model environment becomes part of the model object; see Chapter 13 for more about how to use it.\n\n\nA.2.3 Handling the blocks\nThen, mrgsolve handles each of the blocks. This is where the model information is gathered: the parameter list from $PARAM, the compartments and initial conditions from $CMT and $INIT, the matrices from $OMEGA and $SIGMA, the names to capture from $CAPTURE, and so on. Code blocks that will become C++ ($MAIN, $ODE, $TABLE, $GLOBAL, $PREAMBLE, $EVENT) are collected, to be written in step 6. Plugins add or change code at this point too: nm-vars and autodec rewrite or add to the code, and mrgx sets up access to the model environment.\nAt the end of step 5, we have a model object, which is a collection of the information that was collected\n\nmod\n\n. \n. \n. --------------  source: lifecycle.cpp  --------------\n. \n.   project: /Users/kyleb/git...-guide/inline\n.   shared object: lifecycle.cpp-so-114944eac18e &lt;not loaded&gt;\n. \n.   time:          start: 0 end: 24 delta: 4\n.                  add: &lt;none&gt;\n.   compartments:  GUT CENT [2]\n.   parameters:    CL V KA [3]\n.   captures:      CP [1]\n.   omega:         0x0 \n.   sigma:         0x0 \n. \n.   lsoda:         rtol: 1e-08 atol: 1e-08 itol: 1 (scalar)\n. ------------------------------------------------------",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Model lifecycle</span>"
+    ]
+  },
+  {
+    "objectID": "lifecycle.html#sec-lifecycle-source",
+    "href": "lifecycle.html#sec-lifecycle-source",
+    "title": "Appendix A — Model lifecycle",
+    "section": "A.3 Step 6: generate the C++ source",
+    "text": "A.3 Step 6: generate the C++ source\nNow mrgsolve writes a C++ file from the information that it has. The file is stored with the model object\n\nmod@shlib$source |&gt; basename()\n\n. [1] \"lifecycle_cpp-mread-source.cpp\"\n\n\nand, as long as the model was read, you can look at it. First, there is a header section: includes, plugin code, global variables, and a set of #defines that give the model’s functions their names\n\n\n. // DEFS:\n. #define __INITFUN___ _model_lifecycle__cpp_main__\n. #define __ODEFUN___ _model_lifecycle__cpp_ode__\n. #define __TABLECODE___ _model_lifecycle__cpp_table__\n. #define __EVENTFUN___ _model_lifecycle__cpp_event__\n. #define __CONFIGFUN___ _model_lifecycle__cpp_config__\n. #define __REGISTERFUN___ R_init_lifecycle_cpp\n. #define _nEQ 2\n. #define _nPAR 3\n\n\nThe model function names are built from the model name. This is how R is able to find the right code when you simulate. The five functions are the same five that are called during a simulation (Chapter 10)\n\nmod@funs\n\n.                             main                              ode \n.   \"_model_lifecycle__cpp_main__\"    \"_model_lifecycle__cpp_ode__\" \n.                            table                            event \n.  \"_model_lifecycle__cpp_table__\"  \"_model_lifecycle__cpp_event__\" \n.                           config \n. \"_model_lifecycle__cpp_config__\"\n\n\nAfter the header is the code for the five functions. Each one is bracketed by __BEGIN_&lt;name&gt;__ and __END_&lt;name&gt;__ markers, and mrgsolve writes a preamble of code to each that provides access to your parameters, compartments and so on. Here is the $DES code, which became the ode function\n\n\n. __BEGIN_ode__\n. MRGSOLVE_WARN_UNUSED_VAR_NO\n. const double& CL = _THETA_[0];\n. const double& V = _THETA_[1];\n. const double& KA = _THETA_[2];\n. const double& GUT = _A_[0];\n. const double& CENT = _A_[1];\n. double& dxdt_GUT = _DADT_[0];\n. double& dxdt_CENT = _DADT_[1];\n. const double& GUT_0 = _A_0_[0];\n. const double& CENT_0 = _A_0_[1];\n. constexpr int N_GUT = 1;\n. MRGSOLVE_WARN_UNUSED_VAR_YES\n. ////////////////////////////////////////////////////////////////////////////////\n. dxdt_GUT = -KA * GUT;\n. dxdt_CENT = KA * GUT - (CL/V) * CENT;\n. ////////////////////////////////////////////////////////////////////////////////\n. __END_ode__\n\n\nYour code appears at the bottom; everything above it is aliasing: the parameters (CL, V, KA) are references into a parameter vector, the compartments (GUT, CENT) are references into the state vector, and the dxdt_ variables point to the derivatives.\nThe source file is only rewritten when its content is different from what is already on disk. The file is named for the model, with any . in the model name changed to _.\n\n\n\n\n\n\nTip\n\n\n\nThis is a good place to look when something goes wrong. If the model fails to compile, the compiler error will refer to a line number in this file, and it is usually quick to find the problem if you look at the generated code around that line (see Chapter 16 for more help with failed builds).",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Model lifecycle</span>"
+    ]
+  },
+  {
+    "objectID": "lifecycle.html#sec-lifecycle-compile",
+    "href": "lifecycle.html#sec-lifecycle-compile",
+    "title": "Appendix A — Model lifecycle",
+    "section": "A.4 Steps 7 and 8: compile and load",
+    "text": "A.4 Steps 7 and 8: compile and load\nmrgsolve calls R CMD SHLIB on the source file. This is the same tool that is used to compile C++ code in R packages, and it uses the same compiler and settings. If this step fails, mread() shows the compiler output and stops. The result of a successful compilation is a shared object (.so on Mac and Linux, .dll on Windows).\nThe shared object is then copied to a new name that includes a random string, and it is the copy that gets loaded into R.\n\nmod &lt;- mread(\"inline/lifecycle.cpp\", quiet = TRUE)\n\nmod@package\n\n. [1] \"lifecycle.cpp-so-114941b9d173f\"\n\n\nThe reason for this is that R can’t reliably replace a shared object that it has already loaded. If you change your model and build it again, the new build has a different name and so is loaded as a separate library; any older ones are cleaned up. The name is saved in the model object (mod@package) so that the object knows which library has its code.\nOnce the library is loaded, the model’s functions are available to R, and mrgsim() can find them. You can ask R if they are there\n\nis.loaded(mod@funs[[\"main\"]], PACKAGE = mod@package)\n\n. [1] TRUE\n\n\n\nA.4.1 Where the files go\nAll of these files are written to a directory called soloc (shared object location). By default, soloc is a temporary directory that R creates for your session. That is convenient (it’s cleaned up when the session ends), but it means the compiled model is lost when you close R. Setting soloc to a directory that is not temporary will keep the compiled code. The easiest way to do that for all of your models is with an option\n\noptions(mrgsolve.soloc = \"build\")\n\n(this guide does that in the setup.R file; see the build directory in the source). You can also pass soloc to mread().\nInside soloc, mrgsolve creates one directory per model and per version of mrgsolve and platform. This keeps models built with different versions from interfering with each other\n\nsoloc(mod) |&gt; basename()\n\n. [1] \"lifecycle_cpp\"\n\nsoloc(mod) |&gt; dirname() |&gt; basename()\n\n. [1] \"mrgsolve-so-2.1.0.9000-aarch64-apple-darwin24.6.0\"\n\n\nand in that directory, we find the products of the build\n\nlist.files(soloc(mod))\n\n.  [1] \"lifecycle_cpp-mread-source.cpp\"    \"lifecycle_cpp-mread-source.o\"     \n.  [3] \"lifecycle_cpp-mread-source.so\"     \"lifecycle.cpp-so-10f864f3ced06.so\"\n.  [5] \"lifecycle.cpp-so-1107b5f09ce0f.so\" \"lifecycle.cpp-so-111f156388605.so\"\n.  [7] \"lifecycle.cpp-so-114166ff32dbd.so\" \"lifecycle.cpp-so-114941b9d173f.so\"\n.  [9] \"system4__stderr__lifecycle_cpp\"    \"system4__stdout__lifecycle_cpp\"\n\n\n\n\n\n\n\n\n\nFile\nWhat it is\n\n\n\n\nlifecycle_cpp-mread-source.cpp\nthe generated source (step 6)\n\n\nlifecycle_cpp-mread-source.o\nthe compiled object from R CMD SHLIB\n\n\nlifecycle_cpp-mread-source.so\nthe shared object that R CMD SHLIB created\n\n\nlifecycle.cpp-so-&lt;random&gt;.so\nthe renamed copy that is loaded into R (step 8)\n\n\nsystem4__stdout__lifecycle_cpp, system4__stderr__lifecycle_cpp\nwhat the compiler wrote, kept in case there is an error\n\n\n\nHere the model is read from the file lifecycle.cpp, so that is the model name and the . becomes _ in names of the source and the compiled files.\nThe model project (project(mod)) is a different thing: it is where the model file was found, and it is the directory from which $ENV code is evaluated and relative paths in the model are resolved. For models that are built from a string (using mcode()), the project is a temporary directory, unless you say otherwise.",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Model lifecycle</span>"
+    ]
+  },
+  {
+    "objectID": "lifecycle.html#sec-lifecycle-rebuild",
+    "href": "lifecycle.html#sec-lifecycle-rebuild",
+    "title": "Appendix A — Model lifecycle",
+    "section": "A.5 What does and does not need a build",
+    "text": "A.5 What does and does not need a build\nCompiling is the slow part (several seconds), and everything else is quick. So it is useful to know what operations on a model object will need to build again and which won’t.\nThe model object contains the settings and the information on what to simulate, while the compiled code only has the equations. Changing anything in the object that isn’t the equations doesn’t need a build\n\nmod2 &lt;- update(mod, end = 72, delta = 1, atol = 1e-10, outvars = \"CP\")\n\nmod3 &lt;- param(mod, CL = 3, V = 30)\n\nmod4 &lt;- init(mod, CENT = 10)\n\nAll of these are fast and don’t touch the compiled code. They all use the same shared object\n\nidentical(mod@package, mod2@package)\n\n. [1] TRUE\n\nidentical(mod@package, mod3@package)\n\n. [1] TRUE\n\n\nThis is why simulating a lot of variations on a model (different parameter values, different time grids, different dose regimens) is efficient.\nChanging the model code, on the other hand, has to be built. That includes\n\nAny change to the model file or code string\nChanging the plugins\nChanging the $GLOBAL code or something that is $INCLUDEd\nAsking for different variables to be captured by mread() with the capture argument, since it changes the code that writes the output\n\nIf you change something that mrgsolve can’t see (such as a header file that you pull in with $INCLUDE), then it will not know to rebuild. Pass preclean = TRUE to mread() to force the model to be built from scratch (see Section 2.2.27).\n\n\n\n\n\n\nNote\n\n\n\nThe model object keeps a reference to the compiled code, but not the code itself. If you build the model again with a new change in the code, the old shared object is removed. An object made from the older build will not be able to simulate any more, even though it is still in your workspace; make the model object again from the model file.",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Model lifecycle</span>"
+    ]
+  },
+  {
+    "objectID": "lifecycle.html#sec-lifecycle-cache",
+    "href": "lifecycle.html#sec-lifecycle-cache",
+    "title": "Appendix A — Model lifecycle",
+    "section": "A.6 The model cache",
+    "text": "A.6 The model cache\nIf you have a model that doesn’t change, it’s a waste to build it each time you start working. mread_cache() (and mcode_cache() for code in a string) saves the model object in soloc after it is built, and loads it from there next time.\n\ncode &lt;- \"\n$PARAM CL = 1, V = 20\n$CMT CENT\n$ODE dxdt_CENT = -(CL/V) * CENT;\n\"\n\nmod &lt;- mcode_cache(\"lifecycle-cache\", code)\n\n. Building lifecycle-cache ... done.\n\n\nThe next time, the model is not built but loaded from the cache\n\nmod &lt;- mcode_cache(\"lifecycle-cache\", code)\n\n. Loading model from cache.\n\n\nThe cache is a file in the soloc directory\n\nfile.exists(file.path(soloc(mod), \"mrgmod_cache.RDS\"))\n\n. [1] TRUE\n\n\nand mrgsolve will use it only when it is safe: the model code has the same checksum (MD5) as the code that was saved, the shared object is still there, and the model doesn’t use $INCLUDE. If any of those checks fail, the model is built again, and the cache is replaced. For example, a change to the code is enough\n\nmod &lt;- mcode_cache(\"lifecycle-cache\", paste(code, \"$CAPTURE CL\"))\n\n. Building lifecycle-cache ... done.\n\n\nYou can see the information that was used for this check in the model object\n\nunname(mod@shlib$md5)\n\n. [1] \"32fda0b0a469f2fedd5e8f0b1f3f162a\"\n\n\n\n\n\n\n\n\nWarning\n\n\n\nModels that use $INCLUDE are never loaded from the cache since mrgsolve isn’t able to check whether an included file has changed. They are built each time.",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Model lifecycle</span>"
+    ]
+  },
+  {
+    "objectID": "lifecycle.html#sec-lifecycle-reload",
+    "href": "lifecycle.html#sec-lifecycle-reload",
+    "title": "Appendix A — Model lifecycle",
+    "section": "A.7 Using a model in a different R process",
+    "text": "A.7 Using a model in a different R process\nA model object is a normal R object and it can be saved (with saveRDS()) and read back. But the compiled code isn’t in the object; it is in a file in soloc. When you start a new R process, the shared object isn’t loaded yet. That isn’t a problem if the process is able to get to the file. Here, we start a new R process, read in the model object, and run it. We don’t need to build it again\n\nsaveRDS(mod, \"lifecycle-mod.RDS\")\n\ncallr::r(function(path) {\n  library(mrgsolve)\n  mod &lt;- readRDS(path)\n  out &lt;- mrgsim(mod, end = 2)\n  as.data.frame(out)\n}, args = list(path = \"lifecycle-mod.RDS\"))\n\n.   ID time CENT CL\n. 1  1    0    0  0\n. 2  1    1    0  0\n. 3  1    2    0  0\n\n\nmrgsim() loads the shared object if it finds that it isn’t loaded yet. You can also do this yourself with loadso()\n\nloadso(mod)\n\nThis is most often needed when you run simulations in parallel, on workers that are not forked from your main session (like future::multisession). The worker needs to load the model from the shared object that you built in the main session. For that to work\n\nthe model must be built into a soloc that the worker can see, and not the default temporary directory of the main session (that’s why a path such as \"build\" is useful)\nthe worker must be using the same version of mrgsolve and the same R\nthe shared object must still be there: don’t rebuild the model in the main session while the workers are working\n\nIf the shared object can’t be found, you get an error that says the model dll doesn’t exist, or that there was a problem accessing the model shared object. When that happens, the usual fix is to build the model again and make sure that the worker is looking at the right directory.",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Model lifecycle</span>"
+    ]
+  },
+  {
+    "objectID": "lifecycle.html#sec-lifecycle-summary",
+    "href": "lifecycle.html#sec-lifecycle-summary",
+    "title": "Appendix A — Model lifecycle",
+    "section": "A.8 Summary",
+    "text": "A.8 Summary\n\nmread() reads the model, creates a model object, writes C++ and builds it.\n$SET and $ENV are handled first; the arguments to mread() are applied after $SET, and so take precedence.\nThe files that are written go into soloc, which is temporary unless you say otherwise.\nThe compiled code is loaded under a unique name, which is stored in the model object.\nChanging parameters, settings, time and the like is fast and uses the same compiled code. Changing the model code requires a new build.\nmread_cache() skips the build when it is safe to do so.\nTo use a compiled model in another R process, the shared object must be accessible and loaded (loadso() or mrgsim() will load it).",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Model lifecycle</span>"
+    ]
+  },
+  {
+    "objectID": "news.html",
+    "href": "news.html",
+    "title": "Appendix B — News",
+    "section": "",
+    "text": "B.1 mrgsolve 2.0.1\nThis appendix collects the release notes for mrgsolve version 1.0.0 and later. The notes are read from the NEWS.md file that is installed with the mrgsolve package, so they reflect the version of mrgsolve that was used to build this guide (version 2.0.1). Issue numbers link to the mrgsolve repository on GitHub.",
+    "crumbs": [
+      "Appendices",
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-2-0-1",
     "href": "news.html#news-2-0-1",
-    "title": "Appendix A — News",
+    "title": "Appendix B — News",
     "section": "",
-    "text": "A.1.1 Bugs Fixed\n\nFixed a bug causing an error when calling pow_convert() on empty model code blocks. (#1381)\nFixed a compilation error under C++20, the default standard in R 4.6.0. A boost::static_visitor initialization in dsl-preprocess.cpp used list initialization (Emitter{}) that is disallowed in C++20; changed to value initialization (Emitter()). (#1385, fixes #1384)\n\n\n\nA.1.2 Internal\n\nColumn names are now assigned to the simulation output matrix in place, avoiding an extra copy of the simulated data. (#1383, #1387)\nUpdated the simulation loop to clear an individual’s records before moving to the next individual; this should improve memory utilization, especially for very large simulation output. (#1388)",
+    "text": "B.1.1 Bugs Fixed\n\nFixed a bug causing an error when calling pow_convert() on empty model code blocks. (#1381)\nFixed a compilation error under C++20, the default standard in R 4.6.0. A boost::static_visitor initialization in dsl-preprocess.cpp used list initialization (Emitter{}) that is disallowed in C++20; changed to value initialization (Emitter()). (#1385, fixes #1384)\n\n\n\nB.1.2 Internal\n\nColumn names are now assigned to the simulation output matrix in place, avoiding an extra copy of the simulated data. (#1383, #1387)\nUpdated the simulation loop to clear an individual’s records before moving to the next individual; this should improve memory utilization, especially for very large simulation output. (#1388)",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-2-0-0",
     "href": "news.html#news-2-0-0",
-    "title": "Appendix A — News",
-    "section": "A.2 mrgsolve 2.0.0",
-    "text": "A.2 mrgsolve 2.0.0\n\nA.2.1 Breaking Changes\n\ndata_set() and idata_set() no longer accept .subset, .select, object, or need arguments. These arguments allowed filtering and column selection inside the call; that processing should now be done on the data frame before passing it to data_set() or idata_set(). (#1374)\nThe n argument to simeta() and simeps() has been discouraged for a while and is now removed. Calling simeta(n) or simeps(n) to resimulate a single ETA or EPS value is no longer supported. Use simeta() or simeps() (no argument) to resimulate all values. (#1373)\nknobs(), wf_sweep(), and render() have been removed. These functions were previously deprecated. (#1369)\nThe default value of root in $NMXML and $NMEXT has changed from \"working\" to \"cppfile\". The root directory for locating NONMEM output files now defaults to the directory containing the model .cpp file rather than the R working directory. Pass root = \"working\" to restore the previous behavior; but users are highly encouraged to use the new default. (#1368)\nsummarise.each() is removed; it has not been practically reachable by the user for several years (#1352).\nSeveral modlib model library models have had parameter and compartment names standardized (#1361):\n\nThe first extravascular compartment is now named EV (was EV1) in pk1cmt, pk2cmt, irm1-irm4, and emax.\nThe first absorption rate constant is now named KA (was KA1) in models that previously used numbered names.\nCode that references these compartments or parameters by name (e.g., init(mod, EV1 = 0) or param(mod, KA1 = 1)) will need to be updated.\nWe continue to discourage users from using these models in production code.\n\n\n\n\nA.2.2 New Features\n\nModels can now use a ** b syntax to represent pow(a, b); this syntax is always available, without need to invoke a plugin (#1360).\nWith the nm-vars plugin, mrgsolve now recognizes NONMEM / Fortran IF / ELSE / THEN statements; this code can be left in your model and mrgsolve will convert to appropriate C++ under the hood (#1360).\nERR(n) is now recognized as an alias for EPS(n) when using the nm-vars plugin (#1367).\nNew DSL preprocessing functions convert NONMEM/Fortran model code to mrgsolve / C++ syntax (#1360, #1362, #1366):\n\nconvert_pow() converts Fortran ** exponentiation to pow().\nconvert_fort_if() converts Fortran IF/THEN/ELSE/END IF blocks to C++ if/else syntax.\nconvert_semicolons() inserts missing trailing semicolons on assignment statements.\nRStudio addins are provided to allow conversion of certain NONMEM source code blocks to mrgsolve format in the RStudio editor window.\n\nClosed-form three-compartment linear models with or without depot compartments can now be implemented via $PKMODEL (#1345).\n$PKMODEL gains an advan input for selecting 1, 2, or 3 compartment models with analytical solutions; for example, setting advan to 2, 4, or 12 will give you 1, 2, or 3 compartment model in closed form with a depot compartment. When advan is specified, compartments with standard names are automatically registered if neither $INIT nor $CMT are found in the model file and no compartments are registered at the time that $PKMODEL is processed (#1345).\nTwo new modlib models, pk3 and pk3iv, provide the corresponding pre-coded model files (#1345).\nmrgx::assign() is now available in the mrgx plugin; this is a convenience function to help you get R objects from your model code back to R when the simulation finishes (#1353).\nThe plot() method for mrgsims objects gains a fixy argument to fix the y-axis limits across panels in the plot (#1349).\nUsers can now find plot() method documentation through ?plot (#1349).\nenv_get() refactored to allow access of R objects inside the model environment similar to base::get(); env_get_obj() is an alias to env_get(), analogous to env_get_env() (#1355).\n\n\n\nA.2.3 Bugs Fixed\n\nFixed a bug where the model row counter was not correct when a simulation was performed with only an idata set (#1351).",
+    "title": "Appendix B — News",
+    "section": "B.2 mrgsolve 2.0.0",
+    "text": "B.2 mrgsolve 2.0.0\n\nB.2.1 Breaking Changes\n\ndata_set() and idata_set() no longer accept .subset, .select, object, or need arguments. These arguments allowed filtering and column selection inside the call; that processing should now be done on the data frame before passing it to data_set() or idata_set(). (#1374)\nThe n argument to simeta() and simeps() has been discouraged for a while and is now removed. Calling simeta(n) or simeps(n) to resimulate a single ETA or EPS value is no longer supported. Use simeta() or simeps() (no argument) to resimulate all values. (#1373)\nknobs(), wf_sweep(), and render() have been removed. These functions were previously deprecated. (#1369)\nThe default value of root in $NMXML and $NMEXT has changed from \"working\" to \"cppfile\". The root directory for locating NONMEM output files now defaults to the directory containing the model .cpp file rather than the R working directory. Pass root = \"working\" to restore the previous behavior; but users are highly encouraged to use the new default. (#1368)\nsummarise.each() is removed; it has not been practically reachable by the user for several years (#1352).\nSeveral modlib model library models have had parameter and compartment names standardized (#1361):\n\nThe first extravascular compartment is now named EV (was EV1) in pk1cmt, pk2cmt, irm1-irm4, and emax.\nThe first absorption rate constant is now named KA (was KA1) in models that previously used numbered names.\nCode that references these compartments or parameters by name (e.g., init(mod, EV1 = 0) or param(mod, KA1 = 1)) will need to be updated.\nWe continue to discourage users from using these models in production code.\n\n\n\n\nB.2.2 New Features\n\nModels can now use a ** b syntax to represent pow(a, b); this syntax is always available, without need to invoke a plugin (#1360).\nWith the nm-vars plugin, mrgsolve now recognizes NONMEM / Fortran IF / ELSE / THEN statements; this code can be left in your model and mrgsolve will convert to appropriate C++ under the hood (#1360).\nERR(n) is now recognized as an alias for EPS(n) when using the nm-vars plugin (#1367).\nNew DSL preprocessing functions convert NONMEM/Fortran model code to mrgsolve / C++ syntax (#1360, #1362, #1366):\n\nconvert_pow() converts Fortran ** exponentiation to pow().\nconvert_fort_if() converts Fortran IF/THEN/ELSE/END IF blocks to C++ if/else syntax.\nconvert_semicolons() inserts missing trailing semicolons on assignment statements.\nRStudio addins are provided to allow conversion of certain NONMEM source code blocks to mrgsolve format in the RStudio editor window.\n\nClosed-form three-compartment linear models with or without depot compartments can now be implemented via $PKMODEL (#1345).\n$PKMODEL gains an advan input for selecting 1, 2, or 3 compartment models with analytical solutions; for example, setting advan to 2, 4, or 12 will give you 1, 2, or 3 compartment model in closed form with a depot compartment. When advan is specified, compartments with standard names are automatically registered if neither $INIT nor $CMT are found in the model file and no compartments are registered at the time that $PKMODEL is processed (#1345).\nTwo new modlib models, pk3 and pk3iv, provide the corresponding pre-coded model files (#1345).\nmrgx::assign() is now available in the mrgx plugin; this is a convenience function to help you get R objects from your model code back to R when the simulation finishes (#1353).\nThe plot() method for mrgsims objects gains a fixy argument to fix the y-axis limits across panels in the plot (#1349).\nUsers can now find plot() method documentation through ?plot (#1349).\nenv_get() refactored to allow access of R objects inside the model environment similar to base::get(); env_get_obj() is an alias to env_get(), analogous to env_get_env() (#1355).\n\n\n\nB.2.3 Bugs Fixed\n\nFixed a bug where the model row counter was not correct when a simulation was performed with only an idata set (#1351).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-8-0",
     "href": "news.html#news-1-8-0",
-    "title": "Appendix A — News",
-    "section": "A.3 mrgsolve 1.8.0",
-    "text": "A.3 mrgsolve 1.8.0\n\nmrgsolve now requires R &gt;= 4.1 (#1333).\nFINAL_ROW and FINAL_IROW macros are now available to indicate when the simulation is processing the final output record for the whole problem or for the current individual, respectively; both macros are reserved words (#1328, #1327).\n\n\nA.3.1 Bugs Fixed\n\nFixed S3 registration of the all.equal method (#1337).\ncustom_rtol() and custom_atol() now return without error when called with no tolerance inputs (#1321, #1336).\nRow counters (self.rown, self.nrow, self.irown, self.inrow) now only update when the system advances to an output record; previously, non-output records between output records could cause the counters to misrepresent the current position in the output (#1323).\n\n\n\nA.3.2 Internal\n\nModel parameter and compartment aliases in generated C++ code now use scoped reference variables rather than preprocessor #define directives (#1332).\n\nDuring this refactor, it was noted that model parameters were mutable in $TABLE (and $EVENT), against the intention for the parameter vector. This vector continues to be mutable in these blocks, but plans will be made to fix this behavior in the future.\n\nInitialize Self to null pointer in evt::regimen objects (#1329).\nRefactor mat2df() (C++) for efficiency, avoiding Rcpp sugar (#1316).",
+    "title": "Appendix B — News",
+    "section": "B.3 mrgsolve 1.8.0",
+    "text": "B.3 mrgsolve 1.8.0\n\nmrgsolve now requires R &gt;= 4.1 (#1333).\nFINAL_ROW and FINAL_IROW macros are now available to indicate when the simulation is processing the final output record for the whole problem or for the current individual, respectively; both macros are reserved words (#1328, #1327).\n\n\nB.3.1 Bugs Fixed\n\nFixed S3 registration of the all.equal method (#1337).\ncustom_rtol() and custom_atol() now return without error when called with no tolerance inputs (#1321, #1336).\nRow counters (self.rown, self.nrow, self.irown, self.inrow) now only update when the system advances to an output record; previously, non-output records between output records could cause the counters to misrepresent the current position in the output (#1323).\n\n\n\nB.3.2 Internal\n\nModel parameter and compartment aliases in generated C++ code now use scoped reference variables rather than preprocessor #define directives (#1332).\n\nDuring this refactor, it was noted that model parameters were mutable in $TABLE (and $EVENT), against the intention for the parameter vector. This vector continues to be mutable in these blocks, but plans will be made to fix this behavior in the future.\n\nInitialize Self to null pointer in evt::regimen objects (#1329).\nRefactor mat2df() (C++) for efficiency, avoiding Rcpp sugar (#1316).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-7-2",
     "href": "news.html#news-1-7-2",
-    "title": "Appendix A — News",
-    "section": "A.4 mrgsolve 1.7.2",
-    "text": "A.4 mrgsolve 1.7.2\n\nAn individual record counter has been added. Use self.inrow to get the number of output rows for the current individual; use self.irown to get the zero-indexed row number for the current individual; these are similar to self.nrow and self.rown, which count records for the entire output data set (#1313).\n\n\nA.4.1 Bugs Fixed\n\nThe code argument to mcode() now accepts a character vector with length greater than 1; passing multiple lines previously caused a compile error (#1310).",
+    "title": "Appendix B — News",
+    "section": "B.4 mrgsolve 1.7.2",
+    "text": "B.4 mrgsolve 1.7.2\n\nAn individual record counter has been added. Use self.inrow to get the number of output rows for the current individual; use self.irown to get the zero-indexed row number for the current individual; these are similar to self.nrow and self.rown, which count records for the entire output data set (#1313).\n\n\nB.4.1 Bugs Fixed\n\nThe code argument to mcode() now accepts a character vector with length greater than 1; passing multiple lines previously caused a compile error (#1310).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-7-1",
     "href": "news.html#news-1-7-1",
-    "title": "Appendix A — News",
-    "section": "A.5 mrgsolve 1.7.1",
-    "text": "A.5 mrgsolve 1.7.1\n\nThe 1.7.0 release added safety checks to help users avoid an unintentional mismatch between model code and data set. These checks now signal a warning instead of an error to give downstream tools that use mrgsolve more flexibility in how they adjust to the checks (#1307).",
+    "title": "Appendix B — News",
+    "section": "B.5 mrgsolve 1.7.1",
+    "text": "B.5 mrgsolve 1.7.1\n\nThe 1.7.0 release added safety checks to help users avoid an unintentional mismatch between model code and data set. These checks now signal a warning instead of an error to give downstream tools that use mrgsolve more flexibility in how they adjust to the checks (#1307).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-7-0",
     "href": "news.html#news-1-7-0",
-    "title": "Appendix A — News",
-    "section": "A.6 mrgsolve 1.7.0",
-    "text": "A.6 mrgsolve 1.7.0\n\nSafety checks added to avoid unintentional mismatch between model code and data set when infusion duration (Dn) or rate (Rn) are modeled in $PK (#1304).\n\nIf there is a positive infusion duration in the model (e.g., D1 in $PK) and data set rate is not -2 on a dosing record, an error will be issued. If there is a positive infusion rate in the model (e.g., R1 in $PK) and data set rate is not -1 on a dosing record, a similar error will be issued (check direction: model to data set).\nThese checks are in addition to existing behavior that issued an error when rate was -1 or -2 in the data and R1 or D1 were not set to a positive value in the model (the opposite check direction: data set to model).\nOriginal behavior can be restored by turning off these checks either by a block option (@!check_modeled_infusions) on $PK or through the CHECK_MODELED_INFUSIONS macro available in $PREAMBLE only.",
+    "title": "Appendix B — News",
+    "section": "B.6 mrgsolve 1.7.0",
+    "text": "B.6 mrgsolve 1.7.0\n\nSafety checks added to avoid unintentional mismatch between model code and data set when infusion duration (Dn) or rate (Rn) are modeled in $PK (#1304).\n\nIf there is a positive infusion duration in the model (e.g., D1 in $PK) and data set rate is not -2 on a dosing record, an error will be issued. If there is a positive infusion rate in the model (e.g., R1 in $PK) and data set rate is not -1 on a dosing record, a similar error will be issued (check direction: model to data set).\nThese checks are in addition to existing behavior that issued an error when rate was -1 or -2 in the data and R1 or D1 were not set to a positive value in the model (the opposite check direction: data set to model).\nOriginal behavior can be restored by turning off these checks either by a block option (@!check_modeled_infusions) on $PK or through the CHECK_MODELED_INFUSIONS macro available in $PREAMBLE only.",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-6-1",
     "href": "news.html#news-1-6-1",
-    "title": "Appendix A — News",
-    "section": "A.7 mrgsolve 1.6.1",
-    "text": "A.7 mrgsolve 1.6.1\n\nInternal refactor of self.mevent() and self.mtime() to not send event objects back to mrgsolve when the requested object time is in the past; this preserves previous functionality while respecting change in 1.6.0 that generates an error for events (or event sequences) that happen or begin in the past (#1297).",
+    "title": "Appendix B — News",
+    "section": "B.7 mrgsolve 1.6.1",
+    "text": "B.7 mrgsolve 1.6.1\n\nInternal refactor of self.mevent() and self.mtime() to not send event objects back to mrgsolve when the requested object time is in the past; this preserves previous functionality while respecting change in 1.6.0 that generates an error for events (or event sequences) that happen or begin in the past (#1297).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-6-0",
     "href": "news.html#news-1-6-0",
-    "title": "Appendix A — News",
-    "section": "A.8 mrgsolve 1.6.0",
-    "text": "A.8 mrgsolve 1.6.0\n\nevt::tgrid() was added to the evtools plugin, allowing users to insert internal-only (non-output) records into the simulation for monitoring the system at a regular grid of times (#1291).\nevt::evid() was added to the evtools plugin allowing users to reset the event ID attribute of event objects created inside a model (#1291).\nEVID behavior was changed so that event IDs greater than or equal to 100 do not trigger a reset of the ODE solver, functioning like observation records with EVID=0; for EVID &lt; 100, a discontinuity will continue to happen through ODE solver reset (#1291).\nEvent objects created in the model (typically through the evtools plugin) will now trigger an error when the event or event sequence starts before the current simulation time; these events were previously ignored silently (#1291).\nAbsolute (atol) and relative (rtol) tolerances can now be customized for each compartment in an ODE-based model (#1264)\n\nUsecustom_rtol(), custom_atol(), and custom_tol() to set tolerances on a compartment-by-compartment basis.\nUse reset_rtol(), reset_atol(), or reset_tol() to reset custom tolerances.\nUse use_custom_tol() and use_scalar_tol() to toggle the model to use either the customized (vector) values or the scalar values.\nUse get_tol() or get_tol_list() to extract both custom and scalar tolerance values.\nThe model print method has been updated to reflect whether the model is currently set to use the scalar or customized (vector) values.\n\n\n\nA.8.1 Bugs Fixed\n\nFixed a bug where incorrectly spelled block names were inadvertently aliased resulting in a misleading error message (#1294).\nFixed a bug where no OMEGA or SIGMA matrices were imported into the model via multiple $NMEXT or $NMXML blocks when the matrix from one block was ignored (#1276).",
+    "title": "Appendix B — News",
+    "section": "B.8 mrgsolve 1.6.0",
+    "text": "B.8 mrgsolve 1.6.0\n\nevt::tgrid() was added to the evtools plugin, allowing users to insert internal-only (non-output) records into the simulation for monitoring the system at a regular grid of times (#1291).\nevt::evid() was added to the evtools plugin allowing users to reset the event ID attribute of event objects created inside a model (#1291).\nEVID behavior was changed so that event IDs greater than or equal to 100 do not trigger a reset of the ODE solver, functioning like observation records with EVID=0; for EVID &lt; 100, a discontinuity will continue to happen through ODE solver reset (#1291).\nEvent objects created in the model (typically through the evtools plugin) will now trigger an error when the event or event sequence starts before the current simulation time; these events were previously ignored silently (#1291).\nAbsolute (atol) and relative (rtol) tolerances can now be customized for each compartment in an ODE-based model (#1264)\n\nUsecustom_rtol(), custom_atol(), and custom_tol() to set tolerances on a compartment-by-compartment basis.\nUse reset_rtol(), reset_atol(), or reset_tol() to reset custom tolerances.\nUse use_custom_tol() and use_scalar_tol() to toggle the model to use either the customized (vector) values or the scalar values.\nUse get_tol() or get_tol_list() to extract both custom and scalar tolerance values.\nThe model print method has been updated to reflect whether the model is currently set to use the scalar or customized (vector) values.\n\n\n\nB.8.1 Bugs Fixed\n\nFixed a bug where incorrectly spelled block names were inadvertently aliased resulting in a misleading error message (#1294).\nFixed a bug where no OMEGA or SIGMA matrices were imported into the model via multiple $NMEXT or $NMXML blocks when the matrix from one block was ignored (#1276).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-5-3",
     "href": "news.html#news-1-5-3",
-    "title": "Appendix A — News",
-    "section": "A.9 mrgsolve 1.5.3",
-    "text": "A.9 mrgsolve 1.5.3\n\nD_CMT, ALAG_CMT, and simeta() are now available to use in $TABLE ($ERROR), $EVENT, and $PRED code blocks (#1290).\nAdded END_OF_INFUSION syntax, which is true on the internal record that stops an infusion (#1288).\nmwrite_yaml() and mwrite_cpp() now render block names in upper case, even for blocks coded with lower case in the original model file (#1282).\nWhen creating an evt::regimen object (via evtools plugin), the default start time is now the time when the object was created; before this change, the default time was always 0 (#1266).\nAdded methods for evt::regimen objects (via evtools plugin) under the name time_next(); this either gets or sets the time of the next dose in the regimen (#1266).\n\n\nA.9.1 Bugs Fixed\n\nFixed an issue where time values in the simulated output data frame were off by a very small amount, due to issues with floating point mathematical operations (#1287).\nFixed a problem writing a model to file with mwrite_yaml() and mwrite_cpp() when lower case block naming was used (#1282).\nFixed a bug where invalid item passed through the $SET block caused an error when reading / building a model (#1271).\nFixed a bug where mrgsolve was not matching NONMEM behavior when an EVID=4 record was included in the data set with SS=1; mrgsolve will now match NONMEM behavior in this case, with the output being identical to EVID=1 with SS=1 (#1262).",
+    "title": "Appendix B — News",
+    "section": "B.9 mrgsolve 1.5.3",
+    "text": "B.9 mrgsolve 1.5.3\n\nD_CMT, ALAG_CMT, and simeta() are now available to use in $TABLE ($ERROR), $EVENT, and $PRED code blocks (#1290).\nAdded END_OF_INFUSION syntax, which is true on the internal record that stops an infusion (#1288).\nmwrite_yaml() and mwrite_cpp() now render block names in upper case, even for blocks coded with lower case in the original model file (#1282).\nWhen creating an evt::regimen object (via evtools plugin), the default start time is now the time when the object was created; before this change, the default time was always 0 (#1266).\nAdded methods for evt::regimen objects (via evtools plugin) under the name time_next(); this either gets or sets the time of the next dose in the regimen (#1266).\n\n\nB.9.1 Bugs Fixed\n\nFixed an issue where time values in the simulated output data frame were off by a very small amount, due to issues with floating point mathematical operations (#1287).\nFixed a problem writing a model to file with mwrite_yaml() and mwrite_cpp() when lower case block naming was used (#1282).\nFixed a bug where invalid item passed through the $SET block caused an error when reading / building a model (#1271).\nFixed a bug where mrgsolve was not matching NONMEM behavior when an EVID=4 record was included in the data set with SS=1; mrgsolve will now match NONMEM behavior in this case, with the output being identical to EVID=1 with SS=1 (#1262).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-5-2",
     "href": "news.html#news-1-5-2",
-    "title": "Appendix A — News",
-    "section": "A.10 mrgsolve 1.5.2",
-    "text": "A.10 mrgsolve 1.5.2\n\nAdd $EVENT block for writing code related to dosing or other events that are implemented through model code rather than the data set (#1230).\nAdd evt::reset() and evt::reset(self) functions under the evtools plugin; these reset the compartments in a model; overloaded functions are also provided to reset and dose with bolus or infusion (#1222).\nCompleted dosing functionality in evtools plugin; use evt::addl() to schedule additional doses through an evt::ev object; use evt::ii() to set the dosing interval; use evt::ss() to advance the pharmacokinetic system to steady state just prior to dosing; evt::cmt() sets the compartment number; evt::amt() sets the dose amount; evt::rate() sets the infusion rate; see the user guide for the specific signatures that are available (#1227).\nAdd evtools model to modlib(), illustrating how to implement dosing regimens from inside the model a few different ways (#1230).\nAdded more comprehensive checking for duplicate blocks in a model file; duplicate blocks are always handled when allowed; an error message is always issued when duplicates are not allowed (#1238).\nCode to audit $ODE (or $DES) code, looking for an equation for every model compartment was refactored to use a common approach for both traditional models and models written with the nm-vars plugin; regardless of approach, the user will be warned if mrgsolve does not detect code relevant to every model compartment; the audit system can be bypassed by including the @!audit block option to $ODE (#1235).\nThe autodec plugin was lightly refactored to avoid false positive detection of variables declared as double; plans are in place to narrow the scope of what is detected for declaration in future releases (#1234).\nR help files (.Rd) reviewed and revised for consistency and formatting (#1246).",
+    "title": "Appendix B — News",
+    "section": "B.10 mrgsolve 1.5.2",
+    "text": "B.10 mrgsolve 1.5.2\n\nAdd $EVENT block for writing code related to dosing or other events that are implemented through model code rather than the data set (#1230).\nAdd evt::reset() and evt::reset(self) functions under the evtools plugin; these reset the compartments in a model; overloaded functions are also provided to reset and dose with bolus or infusion (#1222).\nCompleted dosing functionality in evtools plugin; use evt::addl() to schedule additional doses through an evt::ev object; use evt::ii() to set the dosing interval; use evt::ss() to advance the pharmacokinetic system to steady state just prior to dosing; evt::cmt() sets the compartment number; evt::amt() sets the dose amount; evt::rate() sets the infusion rate; see the user guide for the specific signatures that are available (#1227).\nAdd evtools model to modlib(), illustrating how to implement dosing regimens from inside the model a few different ways (#1230).\nAdded more comprehensive checking for duplicate blocks in a model file; duplicate blocks are always handled when allowed; an error message is always issued when duplicates are not allowed (#1238).\nCode to audit $ODE (or $DES) code, looking for an equation for every model compartment was refactored to use a common approach for both traditional models and models written with the nm-vars plugin; regardless of approach, the user will be warned if mrgsolve does not detect code relevant to every model compartment; the audit system can be bypassed by including the @!audit block option to $ODE (#1235).\nThe autodec plugin was lightly refactored to avoid false positive detection of variables declared as double; plans are in place to narrow the scope of what is detected for declaration in future releases (#1234).\nR help files (.Rd) reviewed and revised for consistency and formatting (#1246).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-5-1",
     "href": "news.html#news-1-5-1",
-    "title": "Appendix A — News",
-    "section": "A.11 mrgsolve 1.5.1",
-    "text": "A.11 mrgsolve 1.5.1\n\nFixed yaml_to_cpp() example code to prevent saving the file to the working directory (#1220).",
+    "title": "Appendix B — News",
+    "section": "B.11 mrgsolve 1.5.1",
+    "text": "B.11 mrgsolve 1.5.1\n\nFixed yaml_to_cpp() example code to prevent saving the file to the working directory (#1220).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-5-0",
     "href": "news.html#news-1-5-0",
-    "title": "Appendix A — News",
-    "section": "A.12 mrgsolve 1.5.0",
-    "text": "A.12 mrgsolve 1.5.0\n\nNew functions mwrite_yaml() and mwrite_cpp() can write a model object back to a file, accounting for all updates since the model was read from native mrgsolve format using mread() (#1190, #1213).\nNew function mread_yaml() for reading back models written out with mwrite_yaml() (#1190, #1213).\nNew functions in evtools plugin: evt::replace() works like evt::bolus(), but will replace the amount in a given compartment rather than add to it (#1203).\nThe nm-vars plugin now exposes DEXP(), LOG10(), COS() and SIN() for use in the mrgsolve C++ code blocks (#1199).\nAn error is now generated when KA is equal to CL/VC while simulating from the one-compartment model with analytical solution invoked through $PKMODEL (#1179, #1197).\n\n\nA.12.1 Bugs Fixed\n\nA bug was fixed when certain data frame inputs were passed to as_data_set() (#1115, #1196).",
+    "title": "Appendix B — News",
+    "section": "B.12 mrgsolve 1.5.0",
+    "text": "B.12 mrgsolve 1.5.0\n\nNew functions mwrite_yaml() and mwrite_cpp() can write a model object back to a file, accounting for all updates since the model was read from native mrgsolve format using mread() (#1190, #1213).\nNew function mread_yaml() for reading back models written out with mwrite_yaml() (#1190, #1213).\nNew functions in evtools plugin: evt::replace() works like evt::bolus(), but will replace the amount in a given compartment rather than add to it (#1203).\nThe nm-vars plugin now exposes DEXP(), LOG10(), COS() and SIN() for use in the mrgsolve C++ code blocks (#1199).\nAn error is now generated when KA is equal to CL/VC while simulating from the one-compartment model with analytical solution invoked through $PKMODEL (#1179, #1197).\n\n\nB.12.1 Bugs Fixed\n\nA bug was fixed when certain data frame inputs were passed to as_data_set() (#1115, #1196).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-4-2",
     "href": "news.html#news-1-4-2",
-    "title": "Appendix A — News",
-    "section": "A.13 mrgsolve 1.4.2",
-    "text": "A.13 mrgsolve 1.4.2\n\nAn error will now be issued at simulation time when simulation data sets (data and idata) contain non-numeric data in columns sharing names with parameters; non-numeric data in columns with certain reserved names (like AMT, RATE, II, ADDL, etc.) will also result in an error (#1193).\nInternal refactoring to improve performance when simulating infusions or doses with lag times when those doses are coded explicitly in the data set (#1186, #1187).",
+    "title": "Appendix B — News",
+    "section": "B.13 mrgsolve 1.4.2",
+    "text": "B.13 mrgsolve 1.4.2\n\nAn error will now be issued at simulation time when simulation data sets (data and idata) contain non-numeric data in columns sharing names with parameters; non-numeric data in columns with certain reserved names (like AMT, RATE, II, ADDL, etc.) will also result in an error (#1193).\nInternal refactoring to improve performance when simulating infusions or doses with lag times when those doses are coded explicitly in the data set (#1186, #1187).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-4-1",
     "href": "news.html#news-1-4-1",
-    "title": "Appendix A — News",
-    "section": "A.14 mrgsolve 1.4.1",
-    "text": "A.14 mrgsolve 1.4.1\n\nFix bug in evt::regimen.ii(double) where timing of next dose was not as expected (#1170).",
+    "title": "Appendix B — News",
+    "section": "B.14 mrgsolve 1.4.1",
+    "text": "B.14 mrgsolve 1.4.1\n\nFix bug in evt::regimen.ii(double) where timing of next dose was not as expected (#1170).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-4-0",
     "href": "news.html#news-1-4-0",
-    "title": "Appendix A — News",
-    "section": "A.15 mrgsolve 1.4.0",
-    "text": "A.15 mrgsolve 1.4.0\n\nevtools is a new plugin providing API for dynamic dosing from within the model; functions and classes are in the evt namespace (#1149).\nregimen is a new class located in the evt namespace via the evtools plugin; regimen objects can execute doses in a regular regimen (#1156).\nmread() and mcode() no longer print a message before the required waiting period on model recompile (#1145).\nev_rep() output rownames are cleaned up before returning (#1158).\nC++ model code blocks (GLOBAL, PREAMBLE, MAIN/PK, ODE/DES, TABLE/ERROR) are now checked for &lt;object&gt;.&lt;attribute&gt; syntax; if found, symbols on both sides of the dot become reserved words when loading and compiling that model; specifically, an error will be generated if either side of the dot (&lt;object&gt; or &lt;attribute&gt;) is found in parameter names, compartment names, ETA labels, or EPS labels (#1159).\nETA values are always simulated from OMEGA, even when the user requests they get scraped from data or idata via etasrc argument to mrgsim(); this ensures EPS are reproducible for model runs where etasrc = \"omega\" (default, ETA are simulated) or, for example, where etaasrc = \"data.all\" (scrape ETA from the data set) (#1163).\n\n\nA.15.1 Bugs Fixed\n\nFixed a bug where modeled doses scheduled to happen now were ignored if the time attribute was set to a value prior to the current simulation time (#1152).\nFixed a bug in how doses were computed using the until argument to ev() (#1154).",
+    "title": "Appendix B — News",
+    "section": "B.15 mrgsolve 1.4.0",
+    "text": "B.15 mrgsolve 1.4.0\n\nevtools is a new plugin providing API for dynamic dosing from within the model; functions and classes are in the evt namespace (#1149).\nregimen is a new class located in the evt namespace via the evtools plugin; regimen objects can execute doses in a regular regimen (#1156).\nmread() and mcode() no longer print a message before the required waiting period on model recompile (#1145).\nev_rep() output rownames are cleaned up before returning (#1158).\nC++ model code blocks (GLOBAL, PREAMBLE, MAIN/PK, ODE/DES, TABLE/ERROR) are now checked for &lt;object&gt;.&lt;attribute&gt; syntax; if found, symbols on both sides of the dot become reserved words when loading and compiling that model; specifically, an error will be generated if either side of the dot (&lt;object&gt; or &lt;attribute&gt;) is found in parameter names, compartment names, ETA labels, or EPS labels (#1159).\nETA values are always simulated from OMEGA, even when the user requests they get scraped from data or idata via etasrc argument to mrgsim(); this ensures EPS are reproducible for model runs where etasrc = \"omega\" (default, ETA are simulated) or, for example, where etaasrc = \"data.all\" (scrape ETA from the data set) (#1163).\n\n\nB.15.1 Bugs Fixed\n\nFixed a bug where modeled doses scheduled to happen now were ignored if the time attribute was set to a value prior to the current simulation time (#1152).\nFixed a bug in how doses were computed using the until argument to ev() (#1154).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-3-0",
     "href": "news.html#news-1-3-0",
-    "title": "Appendix A — News",
-    "section": "A.16 mrgsolve 1.3.0",
-    "text": "A.16 mrgsolve 1.3.0\n\nThe evdata object for modeled events now contains a check_unique member; when set to false, the event will be processed without checking for a matching record in the modeled event log (#1119).\nThe amt attribute in evdata modeled event objects is now considered when looking for duplicate records in the modeled event log (#1119).\n\n\nA.16.1 Bugs Fixed\n\nFixed a bug where multiple lagged doses given at the same time but with different bioavailability were all given the bioavailability of the last dosing record (#1129, #1130).\nFixed a bug where modeled infusions given now were never turned off (#1131).\nFixed a bug where the self object (type: databox) could not be passed into functions written into header files that were included through $INCLUDE; these header files are now included immediately preceding any user code written into $GLOBAL (#1125, #1126).\nFixed a bug where modeled event log was not getting reset after simulating the first individual; this resulted in events not getting executed in subsequent individuals when matching events were executed in the first individual; this affects modeled events only, not events coming from the data set (#1117, #1118).\nFixed a bug in detecting which compartments are receiving doses (#1112, #1113).",
+    "title": "Appendix B — News",
+    "section": "B.16 mrgsolve 1.3.0",
+    "text": "B.16 mrgsolve 1.3.0\n\nThe evdata object for modeled events now contains a check_unique member; when set to false, the event will be processed without checking for a matching record in the modeled event log (#1119).\nThe amt attribute in evdata modeled event objects is now considered when looking for duplicate records in the modeled event log (#1119).\n\n\nB.16.1 Bugs Fixed\n\nFixed a bug where multiple lagged doses given at the same time but with different bioavailability were all given the bioavailability of the last dosing record (#1129, #1130).\nFixed a bug where modeled infusions given now were never turned off (#1131).\nFixed a bug where the self object (type: databox) could not be passed into functions written into header files that were included through $INCLUDE; these header files are now included immediately preceding any user code written into $GLOBAL (#1125, #1126).\nFixed a bug where modeled event log was not getting reset after simulating the first individual; this resulted in events not getting executed in subsequent individuals when matching events were executed in the first individual; this affects modeled events only, not events coming from the data set (#1117, #1118).\nFixed a bug in detecting which compartments are receiving doses (#1112, #1113).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-2-0",
     "href": "news.html#news-1-2-0",
-    "title": "Appendix A — News",
-    "section": "A.17 mrgsolve 1.2.0",
-    "text": "A.17 mrgsolve 1.2.0\n\nData set records at the same time within individual will receive different EPS draws; this is a change from previous behavior where records with the same time received the same value for EPS (#1110).",
+    "title": "Appendix B — News",
+    "section": "B.17 mrgsolve 1.2.0",
+    "text": "B.17 mrgsolve 1.2.0\n\nData set records at the same time within individual will receive different EPS draws; this is a change from previous behavior where records with the same time received the same value for EPS (#1110).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-1-1",
     "href": "news.html#news-1-1-1",
-    "title": "Appendix A — News",
-    "section": "A.18 mrgsolve 1.1.1",
-    "text": "A.18 mrgsolve 1.1.1\n\nRemove .x from matlist documentation object per new NOTE output from rdevel (#1103, #1104).",
+    "title": "Appendix B — News",
+    "section": "B.18 mrgsolve 1.1.1",
+    "text": "B.18 mrgsolve 1.1.1\n\nRemove .x from matlist documentation object per new NOTE output from rdevel (#1103, #1104).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-1-0",
     "href": "news.html#news-1-1-0",
-    "title": "Appendix A — News",
-    "section": "A.19 mrgsolve 1.1.0",
-    "text": "A.19 mrgsolve 1.1.0\n\nAdd new functionality for assessing consistency between names on input data set and parameter names (#1078).\n\nNew function check_data_names() executes the check.\nNew model specification block $INPUT for marking parameters as “inputs” and expecting them to be present in the data when check_data_names() is called.\nNew $PARAM block attributes @input and @tag for adding tags to parameters which will be checked when check_data_names() is called.\nNew function param_tags() to list parameters and tags for a given model.\n\nNow checking TIME and time when assessing upper / lower case name consistency of input data sets (#1099).\nETAs can now be passed into the problem via idata by passing eta_src as either idata or idata.all to mrgsim() (#1092).\nInternal refactor of mechanics checking for user interrupt during simulation (#1088).\nMinor re-factor of mrgsim_nid() and documentation update to be in line with original intent; no meaningful change in functionality (#1086).\nparameter_list objects can now be passed to param() (#1076).\nev_rx() syntax gains & operator allowing specification of multiple events at a single time (#1072).\nKyle Meyer added as contributor (#1096).\nmodlib() model 1005 re-coded to reflect the “traditional” model specification syntax (#1069).\nThe model object update() method will again issue a warning when unrecognized arguments are passed (#1068).\n\n\nA.19.1 Bugs Fixed\n\nFixed bug where ETA in the first column of data was not recognized when using eta_src = \"data\" or eta_src = \"data.all\" (#1095).",
+    "title": "Appendix B — News",
+    "section": "B.19 mrgsolve 1.1.0",
+    "text": "B.19 mrgsolve 1.1.0\n\nAdd new functionality for assessing consistency between names on input data set and parameter names (#1078).\n\nNew function check_data_names() executes the check.\nNew model specification block $INPUT for marking parameters as “inputs” and expecting them to be present in the data when check_data_names() is called.\nNew $PARAM block attributes @input and @tag for adding tags to parameters which will be checked when check_data_names() is called.\nNew function param_tags() to list parameters and tags for a given model.\n\nNow checking TIME and time when assessing upper / lower case name consistency of input data sets (#1099).\nETAs can now be passed into the problem via idata by passing eta_src as either idata or idata.all to mrgsim() (#1092).\nInternal refactor of mechanics checking for user interrupt during simulation (#1088).\nMinor re-factor of mrgsim_nid() and documentation update to be in line with original intent; no meaningful change in functionality (#1086).\nparameter_list objects can now be passed to param() (#1076).\nev_rx() syntax gains & operator allowing specification of multiple events at a single time (#1072).\nKyle Meyer added as contributor (#1096).\nmodlib() model 1005 re-coded to reflect the “traditional” model specification syntax (#1069).\nThe model object update() method will again issue a warning when unrecognized arguments are passed (#1068).\n\n\nB.19.1 Bugs Fixed\n\nFixed bug where ETA in the first column of data was not recognized when using eta_src = \"data\" or eta_src = \"data.all\" (#1095).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-0-9",
     "href": "news.html#news-1-0-9",
-    "title": "Appendix A — News",
-    "section": "A.20 mrgsolve 1.0.9",
-    "text": "A.20 mrgsolve 1.0.9\n\nFix signatures for compiled.mrgmod() and as_tibble.mrgsims() based on new R-devel check findings (#1065).",
+    "title": "Appendix B — News",
+    "section": "B.20 mrgsolve 1.0.9",
+    "text": "B.20 mrgsolve 1.0.9\n\nFix signatures for compiled.mrgmod() and as_tibble.mrgsims() based on new R-devel check findings (#1065).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-0-8",
     "href": "news.html#news-1-0-8",
-    "title": "Appendix A — News",
-    "section": "A.21 mrgsolve 1.0.8",
-    "text": "A.21 mrgsolve 1.0.8\n\nSIGMA() is a new model macro which allows users to access on-diagonal elements of SIGMA in the model (e.g. SIGMA(2) in $ERROR) (#1051, #1052).\nmrgsim() and mrgsim_q() gain an etasrc argument, allowing ETAs to be either simulated from OMEGA (new default and previously the only behavior) or taken from the input data set (new option), similar to the way parameters can be scraped from the data set (#1037).\n@etas is a new option for use with the $CAPTURE block to let users name ETAs to be captured into the simulated output; for example, use @etas 1:last to capture all model ETAs in the simulated output (#1055).\nDrop CXX_STD statement from Makevars file and DESCRIPTION to be consistent with current changes in R-devel; mrgsolve continues to require compiler capable of implementing C++11 standard, but this should be selected automatically by R (#1060).\nmrgsolve now depends on R &gt;= 3.6.2 (#1060).\n\n\nA.21.1 Bugs Fixed\n\nFix bug when the path argument is used in the $NMXML or $NMEXT blocks; this bug was introduced through the @cppstem feature in version 1.0.7 (#1046, #1048).\nFix bug in mread_cache() where the project directory wasn’t getting rendered properly when passing the complete path to the model specification file (#1056).",
+    "title": "Appendix B — News",
+    "section": "B.21 mrgsolve 1.0.8",
+    "text": "B.21 mrgsolve 1.0.8\n\nSIGMA() is a new model macro which allows users to access on-diagonal elements of SIGMA in the model (e.g. SIGMA(2) in $ERROR) (#1051, #1052).\nmrgsim() and mrgsim_q() gain an etasrc argument, allowing ETAs to be either simulated from OMEGA (new default and previously the only behavior) or taken from the input data set (new option), similar to the way parameters can be scraped from the data set (#1037).\n@etas is a new option for use with the $CAPTURE block to let users name ETAs to be captured into the simulated output; for example, use @etas 1:last to capture all model ETAs in the simulated output (#1055).\nDrop CXX_STD statement from Makevars file and DESCRIPTION to be consistent with current changes in R-devel; mrgsolve continues to require compiler capable of implementing C++11 standard, but this should be selected automatically by R (#1060).\nmrgsolve now depends on R &gt;= 3.6.2 (#1060).\n\n\nB.21.1 Bugs Fixed\n\nFix bug when the path argument is used in the $NMXML or $NMEXT blocks; this bug was introduced through the @cppstem feature in version 1.0.7 (#1046, #1048).\nFix bug in mread_cache() where the project directory wasn’t getting rendered properly when passing the complete path to the model specification file (#1056).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-0-7",
     "href": "news.html#news-1-0-7",
-    "title": "Appendix A — News",
-    "section": "A.22 mrgsolve 1.0.7",
-    "text": "A.22 mrgsolve 1.0.7\n\n$NMXML and $NMEXT now accept the run argument set to \"@cppstem\" (i.e\nrun = \"@cppstem\"); in this case, the stem of the NONMEM run will be assumed to be the same as the stem of the mrgsolve model file (#1025).\nMissing values (NA) in input data sets will be replaced with 0 for the following columns: AMT, CMT, EVID, II, ADDL, RATE, SS as well as their lower case counterparts (#1030).\nRefactored include order when building a model; this is an internal update and not expected to be visible to the user (#1038).\n\n\nA.22.1 Bugs Fixed\n\nFix bug in generating certain model definitions when using the nm-vars plugin; the bug would have resulted in a warning from the pre-processor and did not affect function of the model (#1039).",
+    "title": "Appendix B — News",
+    "section": "B.22 mrgsolve 1.0.7",
+    "text": "B.22 mrgsolve 1.0.7\n\n$NMXML and $NMEXT now accept the run argument set to \"@cppstem\" (i.e\nrun = \"@cppstem\"); in this case, the stem of the NONMEM run will be assumed to be the same as the stem of the mrgsolve model file (#1025).\nMissing values (NA) in input data sets will be replaced with 0 for the following columns: AMT, CMT, EVID, II, ADDL, RATE, SS as well as their lower case counterparts (#1030).\nRefactored include order when building a model; this is an internal update and not expected to be visible to the user (#1038).\n\n\nB.22.1 Bugs Fixed\n\nFix bug in generating certain model definitions when using the nm-vars plugin; the bug would have resulted in a warning from the pre-processor and did not affect function of the model (#1039).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-0-6",
     "href": "news.html#news-1-0-6",
-    "title": "Appendix A — News",
-    "section": "A.23 mrgsolve 1.0.6",
-    "text": "A.23 mrgsolve 1.0.6\n\nA.23.1 Bugs Fixed\n\nFix bug in TOUCH_FUNS where parameter and compartment lists were not getting generated properly when mrgsolve was not loaded; bug was detected and fixed prior to upload to CRAN or MPN (#1013).",
+    "title": "Appendix B — News",
+    "section": "B.23 mrgsolve 1.0.6",
+    "text": "B.23 mrgsolve 1.0.6\n\nB.23.1 Bugs Fixed\n\nFix bug in TOUCH_FUNS where parameter and compartment lists were not getting generated properly when mrgsolve was not loaded; bug was detected and fixed prior to upload to CRAN or MPN (#1013).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-0-5",
     "href": "news.html#news-1-0-5",
-    "title": "Appendix A — News",
-    "section": "A.24 mrgsolve 1.0.5",
-    "text": "A.24 mrgsolve 1.0.5\n\nChanged behavior for dosing records where EVID = 4 and SS != 0 to match what is done by NONMEM: the system will be advanced to steady-state but will not be reset; behavior prior to 1.0.5 release was to advance to steady-state and then reset (#1011).\nAny column in an input data set that has a class attribute will now be dropped in addition to non-numeric columns; this includes columns that are integer64 which can be present in data frames derived from data.table::fread() or other .csv readers (#1008).\nThe $MAIN and $TABLE blocks will no longer get called for actual dose administration records with lag times; this could change time after dose calculations or other calculations that could be happening in those blocks when the actual administration is taking place (#992).\nCode to update the parameter list was re-factored to be much more efficient (#978).\n\n\nA.24.1 Bugs Fixed\n\nFix bug where apparent dosing events for additional doses with lag times were not getting scheduled (only records for the actual administration); this doesn’t change the simulated output but could change time after dose calculation (#992).\nFix bug where special nm-vars variables were not getting recognized as valid capture items during dynamic capture (#987).\nFix bug when updating the parameter list with a data frame that included non-numeric columns that were not parameters (#978).",
+    "title": "Appendix B — News",
+    "section": "B.24 mrgsolve 1.0.5",
+    "text": "B.24 mrgsolve 1.0.5\n\nChanged behavior for dosing records where EVID = 4 and SS != 0 to match what is done by NONMEM: the system will be advanced to steady-state but will not be reset; behavior prior to 1.0.5 release was to advance to steady-state and then reset (#1011).\nAny column in an input data set that has a class attribute will now be dropped in addition to non-numeric columns; this includes columns that are integer64 which can be present in data frames derived from data.table::fread() or other .csv readers (#1008).\nThe $MAIN and $TABLE blocks will no longer get called for actual dose administration records with lag times; this could change time after dose calculations or other calculations that could be happening in those blocks when the actual administration is taking place (#992).\nCode to update the parameter list was re-factored to be much more efficient (#978).\n\n\nB.24.1 Bugs Fixed\n\nFix bug where apparent dosing events for additional doses with lag times were not getting scheduled (only records for the actual administration); this doesn’t change the simulated output but could change time after dose calculation (#992).\nFix bug where special nm-vars variables were not getting recognized as valid capture items during dynamic capture (#987).\nFix bug when updating the parameter list with a data frame that included non-numeric columns that were not parameters (#978).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-0-4",
     "href": "news.html#news-1-0-4",
-    "title": "Appendix A — News",
-    "section": "A.25 mrgsolve 1.0.4",
-    "text": "A.25 mrgsolve 1.0.4\n\nFix bug where as_data_frame() was not properly working when leading event object was evd type (#948, #955).\nAdd uctran() to convert nmtran data names to upper case (#955).\nBoth lctran() and uctran() are generic and work on data.frame or event (ev) objects (#949, #955).\nFix bug where data records with EVID = 3 were getting shifted in time by ALAG (#964, #969).\nSmall negative eigenvalues from OMEGA or SIGMA are set to zero in multivariate normal simulation of ETA and EPS, following the pattern seen in MASS::mvrnorm() (#956, #957).\nFixed bug where template parameters (T) were getting modified when nm-vars plugin was used in conjunction with mrgx plugin (#965, #968).",
+    "title": "Appendix B — News",
+    "section": "B.25 mrgsolve 1.0.4",
+    "text": "B.25 mrgsolve 1.0.4\n\nFix bug where as_data_frame() was not properly working when leading event object was evd type (#948, #955).\nAdd uctran() to convert nmtran data names to upper case (#955).\nBoth lctran() and uctran() are generic and work on data.frame or event (ev) objects (#949, #955).\nFix bug where data records with EVID = 3 were getting shifted in time by ALAG (#964, #969).\nSmall negative eigenvalues from OMEGA or SIGMA are set to zero in multivariate normal simulation of ETA and EPS, following the pattern seen in MASS::mvrnorm() (#956, #957).\nFixed bug where template parameters (T) were getting modified when nm-vars plugin was used in conjunction with mrgx plugin (#965, #968).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-0-3",
     "href": "news.html#news-1-0-3",
-    "title": "Appendix A — News",
-    "section": "A.26 mrgsolve 1.0.3",
-    "text": "A.26 mrgsolve 1.0.3\n\nRemoved assert() statement in LSODA code found by CRAN check (#943).",
+    "title": "Appendix B — News",
+    "section": "B.26 mrgsolve 1.0.3",
+    "text": "B.26 mrgsolve 1.0.3\n\nRemoved assert() statement in LSODA code found by CRAN check (#943).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-0-2",
     "href": "news.html#news-1-0-2",
-    "title": "Appendix A — News",
-    "section": "A.27 mrgsolve 1.0.2",
-    "text": "A.27 mrgsolve 1.0.2\n\nTest class using inherits() not class() from CRAN check (#943).",
+    "title": "Appendix B — News",
+    "section": "B.27 mrgsolve 1.0.2",
+    "text": "B.27 mrgsolve 1.0.2\n\nTest class using inherits() not class() from CRAN check (#943).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-0-1",
     "href": "news.html#news-1-0-1",
-    "title": "Appendix A — News",
-    "section": "A.28 mrgsolve 1.0.1",
-    "text": "A.28 mrgsolve 1.0.1\n\nAdd LOG(), EXP(), SQRT() macros when nm-vars plugin is invoked (#931, #936).\nUse evd() to create an event object which renders nmtran names in upper case (e.g. TIME rather than time) (#935, #919).\nFixed bug where rate was not getting set for modeled events (#934).\nFixed bug where self.stop_id() and self.stop_id_cf() had reversed behavior as documented (#927, #928).\nRefactored EVID=3 behavior to leave NEWIND as-is (#934).",
+    "title": "Appendix B — News",
+    "section": "B.28 mrgsolve 1.0.1",
+    "text": "B.28 mrgsolve 1.0.1\n\nAdd LOG(), EXP(), SQRT() macros when nm-vars plugin is invoked (#931, #936).\nUse evd() to create an event object which renders nmtran names in upper case (e.g. TIME rather than time) (#935, #919).\nFixed bug where rate was not getting set for modeled events (#934).\nFixed bug where self.stop_id() and self.stop_id_cf() had reversed behavior as documented (#927, #928).\nRefactored EVID=3 behavior to leave NEWIND as-is (#934).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   },
   {
     "objectID": "news.html#news-1-0-0",
     "href": "news.html#news-1-0-0",
-    "title": "Appendix A — News",
-    "section": "A.29 mrgsolve 1.0.0",
-    "text": "A.29 mrgsolve 1.0.0\n\nNew model syntax: THETA(n) is interpreted as THETAn in the model code; THETA is now a reserved word (#837, #891, #892).\nNew functions collapse_omega(), collapse_sigma() and collapse_matrix() added which help to reshape OMEGA and SIGMA matrix objects with multiple blocks (#897, #900).\nNew plugin nm-vars which implements NONMEM-like syntax for referring to compartments, differential equations, bioavailability factor, infusion duration and rate, and lag time (#904, #891).\nNew plugin autodec which will find user-defined variables in the model code and automatically declare them as type double (#905, #893).\nUse ii as spacer for setting the between-dose interval when putting event objects in a sequence (c.f. wait) (#906, #901).\nStart deprecatingsimeta(n) and simeps(n), calls to simeta() or simeps() with an integer argument thus limiting the update to just a single ETA(n) or EPS(n); use in model code will generate warning when loading the model that contains the n integer value (#908, #909).",
+    "title": "Appendix B — News",
+    "section": "B.29 mrgsolve 1.0.0",
+    "text": "B.29 mrgsolve 1.0.0\n\nNew model syntax: THETA(n) is interpreted as THETAn in the model code; THETA is now a reserved word (#837, #891, #892).\nNew functions collapse_omega(), collapse_sigma() and collapse_matrix() added which help to reshape OMEGA and SIGMA matrix objects with multiple blocks (#897, #900).\nNew plugin nm-vars which implements NONMEM-like syntax for referring to compartments, differential equations, bioavailability factor, infusion duration and rate, and lag time (#904, #891).\nNew plugin autodec which will find user-defined variables in the model code and automatically declare them as type double (#905, #893).\nUse ii as spacer for setting the between-dose interval when putting event objects in a sequence (c.f. wait) (#906, #901).\nStart deprecatingsimeta(n) and simeps(n), calls to simeta() or simeps() with an integer argument thus limiting the update to just a single ETA(n) or EPS(n); use in model code will generate warning when loading the model that contains the n integer value (#908, #909).",
     "crumbs": [
       "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>News</span>"
+      "<span class='chapter-number'>B</span>  <span class='chapter-title'>News</span>"
     ]
   }
 ]

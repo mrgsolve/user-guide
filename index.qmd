@@ -72,6 +72,13 @@ pretty clear in the pdfbook).
 - @sec-install provides links to some Wiki pages that can help with
   installation
 
+The appendices follow the main chapters:
+
+- @sec-lifecycle follows a model from the code you write to the object you
+  simulate from: parsing, generating and compiling `C++`, the model cache and
+  where the build files go
+- @sec-news lists the changes in each version of mrgsolve
+
 ## PDF version {.unnumbered}
 
 This book is also available in pdf format [here](mrgsolve-user-guide.pdf).

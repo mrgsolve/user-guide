@@ -1,0 +1,449 @@
+```{r,include = FALSE}
+source("setup.R")
+```
+
+# Model lifecycle {#sec-lifecycle}
+
+This appendix follows a model from the text you write to the object you pass
+to `mrgsim()`. Calling `mread()` (or `mcode()`) looks like a single step, but
+`mrgsolve` does quite a lot of work behind the scenes: it reads and parses
+your code, generates `C++`, compiles it, and loads the compiled code into R.
+Knowing what those steps are, and where the products end up, makes it easier
+to understand
+
+- where the files that appear on disk come from
+- why a model sometimes is (and sometimes isn't) rebuilt
+- what the model cache does
+- what to do when a model has to be used in a different R process
+- what is, and isn't, a cheap operation on a model object
+
+This appendix is about everything that happens _before_ the simulation starts.
+For what happens once `mrgsim()` is running, see @sec-section-sequence. For
+the mechanics of calling `mread()` and its relatives, see @sec-read-write.
+
+## Overview {#sec-lifecycle-overview}
+
+The path from model code to a simulation looks like this
+
+| Step | What happens | Result |
+|------|--------------|--------|
+| 1 | Read the model file (or the `code` string) | model text |
+| 2 | Split the text into blocks | list of blocks |
+| 3 | Evaluate `$SET` and `$ENV` | settings; the model environment |
+| 4 | Handle each block | parameters, compartments, matrices, captures |
+| 5 | Create the model object | `mrgmod` object |
+| 6 | Generate `C++` source | `<model>-mread-source.cpp` |
+| 7 | Compile with `R CMD SHLIB` | shared object (`.so` or `.dll`) |
+| 8 | Rename and load the shared object | functions available to R |
+| 9 | Return the model object | ready for `mrgsim()` |
+
+When you call `mread(..., compile = FALSE)`, the process stops after step 6: you
+get a model object with all of the information in it that you would normally
+have, but there is no compiled code to simulate with. We'll use that
+feature throughout this appendix to look at the pieces.
+
+Here is the model we will follow.
+
+```{mread, stem = "lifecycle", annot = TRUE}
+$ENV
+tvcl <- 1.2
+
+$SET end = 24, delta = 4
+
+$PARAM CL = tvcl, V = 20, KA = 1
+
+$CMT GUT CENT
+
+$PK
+F_GUT = 0.9;
+
+$DES
+dxdt_GUT = -KA * GUT;
+dxdt_CENT = KA * GUT - (CL/V) * CENT;
+
+$ERROR
+double CP = CENT/V;
+
+$CAPTURE CP
+```
+
+## Steps 1 - 5: from text to model object {#sec-lifecycle-parse}
+
+### Blocks
+
+`mrgsolve` first reads the file and breaks it into blocks, using the `$` at the
+start of a line as a delimiter. Block names are then standardized: `$PK` is
+treated as `$MAIN`, `$DES` as `$ODE`, and `$ERROR` and `$POST` as `$TABLE`. Block
+names can also be abbreviated, as long as they are unambiguous.
+
+You can see how the model was read without compiling it
+
+```{r}
+mod <- mread("inline/lifecycle.cpp", compile = FALSE, quiet = TRUE)
+
+blocks(mod, PARAM, CMT)
+```
+
+and you can always see the code that the model was created from
+
+```{r}
+see(mod)
+```
+
+### `$SET` and `$ENV` come first
+
+Two blocks are handled before the rest, because they influence how everything
+else is read.
+
+`$SET` holds model settings. Those settings are applied to the model object
+once it is created. Then any arguments that you passed to `mread()` are
+applied on top. So `end` is `24` because of `$SET`
+
+```{r}
+mod@end
+```
+
+but if we ask for something else when we read the model, that wins
+
+```{r}
+mread("inline/lifecycle.cpp", compile = FALSE, quiet = TRUE, end = 48)@end
+```
+
+`$ENV` is R code that is evaluated (in the project directory) to create the
+model environment. This happens before any of the other blocks are handled, so
+the other blocks can use the objects created there. That is why `CL` in
+`$PARAM` can be defined in terms of `tvcl`
+
+```{r}
+param(mod)
+```
+
+The model environment becomes part of the model object; see @sec-environment
+for more about how to use it.
+
+### Handling the blocks
+
+Then, `mrgsolve` handles each of the blocks. This is where the model
+information is gathered: the parameter list from `$PARAM`, the compartments
+and initial conditions from `$CMT` and `$INIT`, the matrices from `$OMEGA` and
+`$SIGMA`, the names to capture from `$CAPTURE`, and so on. Code blocks that
+will become `C++` (`$MAIN`, `$ODE`, `$TABLE`, `$GLOBAL`, `$PREAMBLE`, `$EVENT`)
+are collected, to be written in step 6. Plugins add or change code at this
+point too: `nm-vars` and `autodec` rewrite or add to the code, and `mrgx`
+sets up access to the model environment.
+
+At the end of step 5, we have a model object, which is a collection of the
+information that was collected
+
+```{r}
+mod
+```
+
+## Step 6: generate the `C++` source {#sec-lifecycle-source}
+
+Now `mrgsolve` writes a `C++` file from the information that it has. The
+file is stored with the model object
+
+```{r}
+mod@shlib$source |> basename()
+```
+
+and, as long as the model was read, you can look at it. First, there is a
+header section: includes, plugin code, global variables, and a set of
+`#define`s that give the model's functions their names
+
+```{r, echo = FALSE}
+src <- readLines(mod@shlib$source)
+show <- function(from, to) {
+  start <- grep(from, src, fixed = TRUE)[1]
+  end <- grep(to, src, fixed = TRUE)[1]
+  cat(src[start:end], sep = "\n")
+}
+```
+
+```{r}
+#| echo: false
+show("// DEFS:", "#define _nPAR")
+```
+
+The model function names are built from the model name. This is how R is
+able to find the right code when you simulate. The five functions are the same
+five that are called during a simulation (@sec-section-sequence)
+
+```{r}
+mod@funs
+```
+
+After the header is the code for the five functions. Each one is bracketed by
+`__BEGIN_<name>__` and `__END_<name>__` markers, and `mrgsolve` writes a
+preamble of code to each that provides access to your parameters,
+compartments and so on. Here is the `$DES` code, which became the `ode`
+function
+
+```{r}
+#| echo: false
+show("__BEGIN_ode__", "__END_ode__")
+```
+
+Your code appears at the bottom; everything above it is aliasing: the
+parameters (`CL`, `V`, `KA`) are references into a parameter vector, the
+compartments (`GUT`, `CENT`) are references into the state vector, and the
+`dxdt_` variables point to the derivatives.
+
+The source file is only rewritten when its content is different from what is
+already on disk. The file is named for the model, with any `.` in the model
+name changed to `_`.
+
+::: {.callout-tip}
+This is a good place to look when something goes wrong. If the model fails to
+compile, the compiler error will refer to a line number in this file, and it is
+usually quick to find the problem if you look at the generated code
+around that line (see @sec-q-and-a for more help with failed builds).
+:::
+
+## Steps 7 and 8: compile and load {#sec-lifecycle-compile}
+
+`mrgsolve` calls `R CMD SHLIB` on the source file. This is the same tool that
+is used to compile `C++` code in R packages, and it uses the same compiler and
+settings. If this step fails, `mread()` shows the compiler output and stops.
+The result of a successful compilation is a shared object (`.so` on Mac and
+Linux, `.dll` on Windows).
+
+The shared object is then **copied to a new name** that includes a random
+string, and it is the copy that gets loaded into R.
+
+```{r}
+mod <- mread("inline/lifecycle.cpp", quiet = TRUE)
+
+mod@package
+```
+
+The reason for this is that R can't reliably replace a shared object that it
+has already loaded. If you change your model and build it again, the new build
+has a different name and so is loaded as a separate library; any older ones
+are cleaned up. The name is saved in the model object (`mod@package`) so that
+the object knows which library has its code.
+
+Once the library is loaded, the model's functions are available to R, and
+`mrgsim()` can find them. You can ask R if they are there
+
+```{r}
+is.loaded(mod@funs[["main"]], PACKAGE = mod@package)
+```
+
+### Where the files go
+
+All of these files are written to a directory called `soloc` (_shared object
+location_). By default, `soloc` is a temporary directory that R creates for
+your session. That is convenient (it's cleaned up when the session ends), but
+it means the compiled model is lost when you close R. Setting `soloc` to a
+directory that is _not_ temporary will keep the compiled code. The easiest way
+to do that for all of your models is with an option
+
+```{r}
+#| eval: false
+options(mrgsolve.soloc = "build")
+```
+
+(this guide does that in the `setup.R` file; see the `build` directory in
+the source). You can also pass `soloc` to `mread()`.
+
+Inside `soloc`, `mrgsolve` creates one directory per model and per version of
+`mrgsolve` and platform. This keeps models built with different versions
+from interfering with each other
+
+```{r}
+soloc(mod) |> basename()
+
+soloc(mod) |> dirname() |> basename()
+```
+
+and in that directory, we find the products of the build
+
+```{r}
+list.files(soloc(mod))
+```
+
+| File | What it is |
+|------|------------|
+| `lifecycle_cpp-mread-source.cpp` | the generated source (step 6) |
+| `lifecycle_cpp-mread-source.o` | the compiled object from `R CMD SHLIB` |
+| `lifecycle_cpp-mread-source.so` | the shared object that `R CMD SHLIB` created |
+| `lifecycle.cpp-so-<random>.so` | the renamed copy that is loaded into R (step 8) |
+| `system4__stdout__lifecycle_cpp`, `system4__stderr__lifecycle_cpp` | what the compiler wrote, kept in case there is an error |
+
+Here the model is read from the file `lifecycle.cpp`, so that is the model
+name and the `.` becomes `_` in names of the source and the compiled files.
+
+The model _project_ (`project(mod)`) is a different thing: it is where the
+model file was found, and it is the directory from which `$ENV` code is
+evaluated and relative paths in the model are resolved. For models that are
+built from a string (using `mcode()`), the project is a temporary
+directory, unless you say otherwise.
+
+## What does and does not need a build {#sec-lifecycle-rebuild}
+
+Compiling is the slow part (several seconds), and everything else is quick. So
+it is useful to know what operations on a model object will need to build again
+and which won't.
+
+The model object contains the _settings_ and the information on _what to simulate_,
+while the compiled code only has the _equations_. Changing anything in the
+object that isn't the equations doesn't need a build
+
+```{r}
+mod2 <- update(mod, end = 72, delta = 1, atol = 1e-10, outvars = "CP")
+
+mod3 <- param(mod, CL = 3, V = 30)
+
+mod4 <- init(mod, CENT = 10)
+```
+
+All of these are fast and don't touch the compiled code. They all use the same
+shared object
+
+```{r}
+identical(mod@package, mod2@package)
+
+identical(mod@package, mod3@package)
+```
+
+This is why simulating a lot of variations on a model (different parameter
+values, different time grids, different dose regimens) is efficient.
+
+Changing the model _code_, on the other hand, has to be built. That includes
+
+- Any change to the model file or code string
+- Changing the plugins
+- Changing the `$GLOBAL` code or something that is `$INCLUDE`d
+- Asking for different variables to be captured by `mread()` with the
+  `capture` argument, since it changes the code that writes the output
+
+If you change something that `mrgsolve` can't see (such as a header file that
+you pull in with `$INCLUDE`), then it will not know to rebuild. Pass
+`preclean = TRUE` to `mread()` to force the model to be built from scratch
+(see @sec-block-include).
+
+::: {.callout-note}
+The model object keeps a reference to the compiled code, but not the code
+itself. If you build the model again with a new change in the code, the old
+shared object is removed. An object made from the older build will not be able
+to simulate any more, even though it is still in your workspace; make the model
+object again from the model file.
+:::
+
+## The model cache {#sec-lifecycle-cache}
+
+If you have a model that doesn't change, it's a waste to build it each time you
+start working. `mread_cache()` (and `mcode_cache()` for code in a string) saves
+the model object in `soloc` after it is built, and loads it from there next
+time.
+
+```{r}
+code <- "
+$PARAM CL = 1, V = 20
+$CMT CENT
+$ODE dxdt_CENT = -(CL/V) * CENT;
+"
+
+mod <- mcode_cache("lifecycle-cache", code)
+```
+
+The next time, the model is not built but loaded from the cache
+
+```{r}
+mod <- mcode_cache("lifecycle-cache", code)
+```
+
+The cache is a file in the `soloc` directory
+
+```{r}
+file.exists(file.path(soloc(mod), "mrgmod_cache.RDS"))
+```
+
+and `mrgsolve` will use it only when it is _safe_: the model code has the same
+checksum (MD5) as the code that was saved, the shared object is still there,
+and the model doesn't use `$INCLUDE`. If any of those checks fail, the model is
+built again, and the cache is replaced. For example, a change to the code is
+enough
+
+```{r}
+mod <- mcode_cache("lifecycle-cache", paste(code, "$CAPTURE CL"))
+```
+
+You can see the information that was used for this check in the model object
+
+```{r}
+unname(mod@shlib$md5)
+```
+
+::: {.callout-warning}
+Models that use `$INCLUDE` are never loaded from the cache since `mrgsolve`
+isn't able to check whether an included file has changed. They are built each
+time.
+:::
+
+## Using a model in a different R process {#sec-lifecycle-reload}
+
+A model object is a normal R object and it can be saved (with `saveRDS()`)
+and read back. But the compiled code isn't _in_ the object; it is in a file
+in `soloc`. When you start a new R process, the shared object isn't loaded
+yet. That isn't a problem if the process is able to get to the file. Here, we
+start a new R process, read in the model object, and run it. We don't need to
+build it again
+
+```{r}
+saveRDS(mod, "lifecycle-mod.RDS")
+
+callr::r(function(path) {
+  library(mrgsolve)
+  mod <- readRDS(path)
+  out <- mrgsim(mod, end = 2)
+  as.data.frame(out)
+}, args = list(path = "lifecycle-mod.RDS"))
+```
+
+```{r}
+#| include: false
+unlink("lifecycle-mod.RDS")
+```
+
+`mrgsim()` loads the shared object if it finds that it isn't loaded yet. You
+can also do this yourself with `loadso()`
+
+```{r}
+loadso(mod)
+```
+
+This is most often needed when you run simulations in parallel, on workers that
+are not forked from your main session (like `future::multisession`). The worker
+needs to load the model from the shared object that you built in the main
+session. For that to work
+
+- the model must be built into a `soloc` that the worker can see, and not the
+  default temporary directory of the main session (that's why a path such as
+  `"build"` is useful)
+- the worker must be using the same version of `mrgsolve` and the same R
+- the shared object must still be there: don't rebuild the model in the main
+  session while the workers are working
+
+If the shared object can't be found, you get an error that says the model dll
+doesn't exist, or that there was a problem accessing the model shared
+object. When that happens, the usual fix is to build the model again and make
+sure that the worker is looking at the right directory.
+
+## Summary {#sec-lifecycle-summary}
+
+- `mread()` reads the model, creates a model object, writes `C++` and builds
+  it.
+- `$SET` and `$ENV` are handled first; the arguments to `mread()` are applied
+  after `$SET`, and so take precedence.
+- The files that are written go into `soloc`, which is temporary unless you
+  say otherwise.
+- The compiled code is loaded under a unique name, which is stored in the model
+  object.
+- Changing parameters, settings, time and the like is fast and uses the same
+  compiled code. Changing the model code requires a new build.
+- `mread_cache()` skips the build when it is safe to do so.
+- To use a compiled model in another R process, the shared object must be
+  accessible and loaded (`loadso()` or `mrgsim()` will load it).

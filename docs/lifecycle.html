@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Appendix A — Model lifecycle – mrgsolve user guide</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./news.html" rel="next">
+<link href="./install.html" rel="prev">
+<link href="./images/MRG-Solve-Hex.png" rel="icon" type="image/png">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-fcea66d32851c3decd982b1877fc33de.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./lifecycle.html">Appendices</a></li><li class="breadcrumb-item"><a href="./lifecycle.html"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Model lifecycle</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">mrgsolve user guide</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./components.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Model components</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./specification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Model specification</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./nonmem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Working with NONMEM code</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./read-write.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Read and write models</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Input data sets</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./event.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Event objects</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./dose-events.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Dose events</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./matrix.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Model matrices</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./output.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Simulated output</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./sequence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Simulation sequence</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./steady-state.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Steady state</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./plugins.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Plugins</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./environment.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">The model environment</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./mtime.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Modeled events</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./topics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Topics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./q-and-a.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Questions and answers</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./install.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Installation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lifecycle.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Model lifecycle</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./news.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">News</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-lifecycle-overview" id="toc-sec-lifecycle-overview" class="nav-link active" data-scroll-target="#sec-lifecycle-overview"><span class="header-section-number">A.1</span> Overview</a></li>
+  <li><a href="#sec-lifecycle-parse" id="toc-sec-lifecycle-parse" class="nav-link" data-scroll-target="#sec-lifecycle-parse"><span class="header-section-number">A.2</span> Steps 1 - 5: from text to model object</a>
+  <ul class="collapse">
+  <li><a href="#blocks" id="toc-blocks" class="nav-link" data-scroll-target="#blocks"><span class="header-section-number">A.2.1</span> Blocks</a></li>
+  <li><a href="#set-and-env-come-first" id="toc-set-and-env-come-first" class="nav-link" data-scroll-target="#set-and-env-come-first"><span class="header-section-number">A.2.2</span> <code>$SET</code> and <code>$ENV</code> come first</a></li>
+  <li><a href="#handling-the-blocks" id="toc-handling-the-blocks" class="nav-link" data-scroll-target="#handling-the-blocks"><span class="header-section-number">A.2.3</span> Handling the blocks</a></li>
+  </ul></li>
+  <li><a href="#sec-lifecycle-source" id="toc-sec-lifecycle-source" class="nav-link" data-scroll-target="#sec-lifecycle-source"><span class="header-section-number">A.3</span> Step 6: generate the <code>C++</code> source</a></li>
+  <li><a href="#sec-lifecycle-compile" id="toc-sec-lifecycle-compile" class="nav-link" data-scroll-target="#sec-lifecycle-compile"><span class="header-section-number">A.4</span> Steps 7 and 8: compile and load</a>
+  <ul class="collapse">
+  <li><a href="#where-the-files-go" id="toc-where-the-files-go" class="nav-link" data-scroll-target="#where-the-files-go"><span class="header-section-number">A.4.1</span> Where the files go</a></li>
+  </ul></li>
+  <li><a href="#sec-lifecycle-rebuild" id="toc-sec-lifecycle-rebuild" class="nav-link" data-scroll-target="#sec-lifecycle-rebuild"><span class="header-section-number">A.5</span> What does and does not need a build</a></li>
+  <li><a href="#sec-lifecycle-cache" id="toc-sec-lifecycle-cache" class="nav-link" data-scroll-target="#sec-lifecycle-cache"><span class="header-section-number">A.6</span> The model cache</a></li>
+  <li><a href="#sec-lifecycle-reload" id="toc-sec-lifecycle-reload" class="nav-link" data-scroll-target="#sec-lifecycle-reload"><span class="header-section-number">A.7</span> Using a model in a different R process</a></li>
+  <li><a href="#sec-lifecycle-summary" id="toc-sec-lifecycle-summary" class="nav-link" data-scroll-target="#sec-lifecycle-summary"><span class="header-section-number">A.8</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./lifecycle.html">Appendices</a></li><li class="breadcrumb-item"><a href="./lifecycle.html"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Model lifecycle</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-lifecycle" class="quarto-section-identifier">Appendix A — Model lifecycle</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>This appendix follows a model from the text you write to the object you pass to <code>mrgsim()</code>. Calling <code>mread()</code> (or <code>mcode()</code>) looks like a single step, but <code>mrgsolve</code> does quite a lot of work behind the scenes: it reads and parses your code, generates <code>C++</code>, compiles it, and loads the compiled code into R. Knowing what those steps are, and where the products end up, makes it easier to understand</p>
+<ul>
+<li>where the files that appear on disk come from</li>
+<li>why a model sometimes is (and sometimes isn’t) rebuilt</li>
+<li>what the model cache does</li>
+<li>what to do when a model has to be used in a different R process</li>
+<li>what is, and isn’t, a cheap operation on a model object</li>
+</ul>
+<p>This appendix is about everything that happens <em>before</em> the simulation starts. For what happens once <code>mrgsim()</code> is running, see <a href="sequence.html" class="quarto-xref"><span>Chapter 10</span></a>. For the mechanics of calling <code>mread()</code> and its relatives, see <a href="read-write.html" class="quarto-xref"><span>Chapter 4</span></a>.</p>
+<section id="sec-lifecycle-overview" class="level2" data-number="A.1">
+<h2 data-number="A.1" class="anchored" data-anchor-id="sec-lifecycle-overview"><span class="header-section-number">A.1</span> Overview</h2>
+<p>The path from model code to a simulation looks like this</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>What happens</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Read the model file (or the <code>code</code> string)</td>
+<td>model text</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Split the text into blocks</td>
+<td>list of blocks</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Evaluate <code>$SET</code> and <code>$ENV</code></td>
+<td>settings; the model environment</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Handle each block</td>
+<td>parameters, compartments, matrices, captures</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Create the model object</td>
+<td><code>mrgmod</code> object</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Generate <code>C++</code> source</td>
+<td><code>&lt;model&gt;-mread-source.cpp</code></td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Compile with <code>R CMD SHLIB</code></td>
+<td>shared object (<code>.so</code> or <code>.dll</code>)</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Rename and load the shared object</td>
+<td>functions available to R</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>Return the model object</td>
+<td>ready for <code>mrgsim()</code></td>
+</tr>
+</tbody>
+</table>
+<p>When you call <code>mread(..., compile = FALSE)</code>, the process stops after step 6: you get a model object with all of the information in it that you would normally have, but there is no compiled code to simulate with. We’ll use that feature throughout this appendix to look at the pieces.</p>
+<p>Here is the model we will follow.</p>
+<div class="cell" data-stem="lifecycle" data-annot="true">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// inline/lifecycle.cpp</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>$ENV</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>tvcl <span class="op">&lt;-</span> <span class="fl">1.2</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>$SET end <span class="op">=</span> <span class="dv">24</span><span class="op">,</span> delta <span class="op">=</span> <span class="dv">4</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>$PARAM CL <span class="op">=</span> tvcl<span class="op">,</span> V <span class="op">=</span> <span class="dv">20</span><span class="op">,</span> KA <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>$CMT GUT CENT</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>$PK</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>F_GUT <span class="op">=</span> <span class="fl">0.9</span><span class="op">;</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>$DES</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>dxdt_GUT <span class="op">=</span> <span class="op">-</span>KA <span class="op">*</span> GUT<span class="op">;</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>dxdt_CENT <span class="op">=</span> KA <span class="op">*</span> GUT <span class="op">-</span> <span class="op">(</span>CL<span class="op">/</span>V<span class="op">)</span> <span class="op">*</span> CENT<span class="op">;</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>$ERROR</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> CP <span class="op">=</span> CENT<span class="op">/</span>V<span class="op">;</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>$CAPTURE CP</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="sec-lifecycle-parse" class="level2" data-number="A.2">
+<h2 data-number="A.2" class="anchored" data-anchor-id="sec-lifecycle-parse"><span class="header-section-number">A.2</span> Steps 1 - 5: from text to model object</h2>
+<section id="blocks" class="level3" data-number="A.2.1">
+<h3 data-number="A.2.1" class="anchored" data-anchor-id="blocks"><span class="header-section-number">A.2.1</span> Blocks</h3>
+<p><code>mrgsolve</code> first reads the file and breaks it into blocks, using the <code>$</code> at the start of a line as a delimiter. Block names are then standardized: <code>$PK</code> is treated as <code>$MAIN</code>, <code>$DES</code> as <code>$ODE</code>, and <code>$ERROR</code> and <code>$POST</code> as <code>$TABLE</code>. Block names can also be abbreviated, as long as they are unambiguous.</p>
+<p>You can see how the model was read without compiling it</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mread</span>(<span class="st">"inline/lifecycle.cpp"</span>, <span class="at">compile =</span> <span class="cn">FALSE</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">blocks</span>(mod, PARAM, CMT)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. 
+. Model file: lifecycle.cpp 
+. 
+. $PARAM
+. CL = tvcl, V = 20, KA = 1
+. 
+. $CMT
+. GUT CENT</code></pre>
+</div>
+</div>
+<p>and you can always see the code that the model was created from</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">see</span>(mod)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. 
+. Model file:  lifecycle.cpp 
+. $ENV
+. tvcl &lt;- 1.2
+. 
+. $SET end = 24, delta = 4
+. 
+. $PARAM CL = tvcl, V = 20, KA = 1
+. 
+. $CMT GUT CENT
+. 
+. $PK
+. F_GUT = 0.9;
+. 
+. $DES
+. dxdt_GUT = -KA * GUT;
+. dxdt_CENT = KA * GUT - (CL/V) * CENT;
+. 
+. $ERROR
+. double CP = CENT/V;
+. 
+. $CAPTURE CP</code></pre>
+</div>
+</div>
+</section>
+<section id="set-and-env-come-first" class="level3" data-number="A.2.2">
+<h3 data-number="A.2.2" class="anchored" data-anchor-id="set-and-env-come-first"><span class="header-section-number">A.2.2</span> <code>$SET</code> and <code>$ENV</code> come first</h3>
+<p>Two blocks are handled before the rest, because they influence how everything else is read.</p>
+<p><code>$SET</code> holds model settings. Those settings are applied to the model object once it is created. Then any arguments that you passed to <code>mread()</code> are applied on top. So <code>end</code> is <code>24</code> because of <code>$SET</code></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>mod<span class="sc">@</span>end</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. [1] 24</code></pre>
+</div>
+</div>
+<p>but if we ask for something else when we read the model, that wins</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mread</span>(<span class="st">"inline/lifecycle.cpp"</span>, <span class="at">compile =</span> <span class="cn">FALSE</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>, <span class="at">end =</span> <span class="dv">48</span>)<span class="sc">@</span>end</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. [1] 48</code></pre>
+</div>
+</div>
+<p><code>$ENV</code> is R code that is evaluated (in the project directory) to create the model environment. This happens before any of the other blocks are handled, so the other blocks can use the objects created there. That is why <code>CL</code> in <code>$PARAM</code> can be defined in terms of <code>tvcl</code></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">param</span>(mod)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. 
+.  Model parameters (N=3):
+.  name value . name value
+.  CL   1.2   | V    20   
+.  KA   1     | .    .</code></pre>
+</div>
+</div>
+<p>The model environment becomes part of the model object; see <a href="environment.html" class="quarto-xref"><span>Chapter 13</span></a> for more about how to use it.</p>
+</section>
+<section id="handling-the-blocks" class="level3" data-number="A.2.3">
+<h3 data-number="A.2.3" class="anchored" data-anchor-id="handling-the-blocks"><span class="header-section-number">A.2.3</span> Handling the blocks</h3>
+<p>Then, <code>mrgsolve</code> handles each of the blocks. This is where the model information is gathered: the parameter list from <code>$PARAM</code>, the compartments and initial conditions from <code>$CMT</code> and <code>$INIT</code>, the matrices from <code>$OMEGA</code> and <code>$SIGMA</code>, the names to capture from <code>$CAPTURE</code>, and so on. Code blocks that will become <code>C++</code> (<code>$MAIN</code>, <code>$ODE</code>, <code>$TABLE</code>, <code>$GLOBAL</code>, <code>$PREAMBLE</code>, <code>$EVENT</code>) are collected, to be written in step 6. Plugins add or change code at this point too: <code>nm-vars</code> and <code>autodec</code> rewrite or add to the code, and <code>mrgx</code> sets up access to the model environment.</p>
+<p>At the end of step 5, we have a model object, which is a collection of the information that was collected</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>mod</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. 
+. 
+. --------------  source: lifecycle.cpp  --------------
+. 
+.   project: /Users/kyleb/git...-guide/inline
+.   shared object: lifecycle.cpp-so-114944eac18e &lt;not loaded&gt;
+. 
+.   time:          start: 0 end: 24 delta: 4
+.                  add: &lt;none&gt;
+.   compartments:  GUT CENT [2]
+.   parameters:    CL V KA [3]
+.   captures:      CP [1]
+.   omega:         0x0 
+.   sigma:         0x0 
+. 
+.   lsoda:         rtol: 1e-08 atol: 1e-08 itol: 1 (scalar)
+. ------------------------------------------------------</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-lifecycle-source" class="level2" data-number="A.3">
+<h2 data-number="A.3" class="anchored" data-anchor-id="sec-lifecycle-source"><span class="header-section-number">A.3</span> Step 6: generate the <code>C++</code> source</h2>
+<p>Now <code>mrgsolve</code> writes a <code>C++</code> file from the information that it has. The file is stored with the model object</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>mod<span class="sc">@</span>shlib<span class="sc">$</span>source <span class="sc">|&gt;</span> <span class="fu">basename</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. [1] "lifecycle_cpp-mread-source.cpp"</code></pre>
+</div>
+</div>
+<p>and, as long as the model was read, you can look at it. First, there is a header section: includes, plugin code, global variables, and a set of <code>#define</code>s that give the model’s functions their names</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>. // DEFS:
+. #define __INITFUN___ _model_lifecycle__cpp_main__
+. #define __ODEFUN___ _model_lifecycle__cpp_ode__
+. #define __TABLECODE___ _model_lifecycle__cpp_table__
+. #define __EVENTFUN___ _model_lifecycle__cpp_event__
+. #define __CONFIGFUN___ _model_lifecycle__cpp_config__
+. #define __REGISTERFUN___ R_init_lifecycle_cpp
+. #define _nEQ 2
+. #define _nPAR 3</code></pre>
+</div>
+</div>
+<p>The model function names are built from the model name. This is how R is able to find the right code when you simulate. The five functions are the same five that are called during a simulation (<a href="sequence.html" class="quarto-xref"><span>Chapter 10</span></a>)</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>mod<span class="sc">@</span>funs</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>.                             main                              ode 
+.   "_model_lifecycle__cpp_main__"    "_model_lifecycle__cpp_ode__" 
+.                            table                            event 
+.  "_model_lifecycle__cpp_table__"  "_model_lifecycle__cpp_event__" 
+.                           config 
+. "_model_lifecycle__cpp_config__"</code></pre>
+</div>
+</div>
+<p>After the header is the code for the five functions. Each one is bracketed by <code>__BEGIN_&lt;name&gt;__</code> and <code>__END_&lt;name&gt;__</code> markers, and <code>mrgsolve</code> writes a preamble of code to each that provides access to your parameters, compartments and so on. Here is the <code>$DES</code> code, which became the <code>ode</code> function</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>. __BEGIN_ode__
+. MRGSOLVE_WARN_UNUSED_VAR_NO
+. const double&amp; CL = _THETA_[0];
+. const double&amp; V = _THETA_[1];
+. const double&amp; KA = _THETA_[2];
+. const double&amp; GUT = _A_[0];
+. const double&amp; CENT = _A_[1];
+. double&amp; dxdt_GUT = _DADT_[0];
+. double&amp; dxdt_CENT = _DADT_[1];
+. const double&amp; GUT_0 = _A_0_[0];
+. const double&amp; CENT_0 = _A_0_[1];
+. constexpr int N_GUT = 1;
+. MRGSOLVE_WARN_UNUSED_VAR_YES
+. ////////////////////////////////////////////////////////////////////////////////
+. dxdt_GUT = -KA * GUT;
+. dxdt_CENT = KA * GUT - (CL/V) * CENT;
+. ////////////////////////////////////////////////////////////////////////////////
+. __END_ode__</code></pre>
+</div>
+</div>
+<p>Your code appears at the bottom; everything above it is aliasing: the parameters (<code>CL</code>, <code>V</code>, <code>KA</code>) are references into a parameter vector, the compartments (<code>GUT</code>, <code>CENT</code>) are references into the state vector, and the <code>dxdt_</code> variables point to the derivatives.</p>
+<p>The source file is only rewritten when its content is different from what is already on disk. The file is named for the model, with any <code>.</code> in the model name changed to <code>_</code>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This is a good place to look when something goes wrong. If the model fails to compile, the compiler error will refer to a line number in this file, and it is usually quick to find the problem if you look at the generated code around that line (see <a href="q-and-a.html" class="quarto-xref"><span>Chapter 16</span></a> for more help with failed builds).</p>
+</div>
+</div>
+</section>
+<section id="sec-lifecycle-compile" class="level2" data-number="A.4">
+<h2 data-number="A.4" class="anchored" data-anchor-id="sec-lifecycle-compile"><span class="header-section-number">A.4</span> Steps 7 and 8: compile and load</h2>
+<p><code>mrgsolve</code> calls <code>R CMD SHLIB</code> on the source file. This is the same tool that is used to compile <code>C++</code> code in R packages, and it uses the same compiler and settings. If this step fails, <code>mread()</code> shows the compiler output and stops. The result of a successful compilation is a shared object (<code>.so</code> on Mac and Linux, <code>.dll</code> on Windows).</p>
+<p>The shared object is then <strong>copied to a new name</strong> that includes a random string, and it is the copy that gets loaded into R.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mread</span>(<span class="st">"inline/lifecycle.cpp"</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>mod<span class="sc">@</span>package</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. [1] "lifecycle.cpp-so-114941b9d173f"</code></pre>
+</div>
+</div>
+<p>The reason for this is that R can’t reliably replace a shared object that it has already loaded. If you change your model and build it again, the new build has a different name and so is loaded as a separate library; any older ones are cleaned up. The name is saved in the model object (<code>mod@package</code>) so that the object knows which library has its code.</p>
+<p>Once the library is loaded, the model’s functions are available to R, and <code>mrgsim()</code> can find them. You can ask R if they are there</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">is.loaded</span>(mod<span class="sc">@</span>funs[[<span class="st">"main"</span>]], <span class="at">PACKAGE =</span> mod<span class="sc">@</span>package)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. [1] TRUE</code></pre>
+</div>
+</div>
+<section id="where-the-files-go" class="level3" data-number="A.4.1">
+<h3 data-number="A.4.1" class="anchored" data-anchor-id="where-the-files-go"><span class="header-section-number">A.4.1</span> Where the files go</h3>
+<p>All of these files are written to a directory called <code>soloc</code> (<em>shared object location</em>). By default, <code>soloc</code> is a temporary directory that R creates for your session. That is convenient (it’s cleaned up when the session ends), but it means the compiled model is lost when you close R. Setting <code>soloc</code> to a directory that is <em>not</em> temporary will keep the compiled code. The easiest way to do that for all of your models is with an option</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">mrgsolve.soloc =</span> <span class="st">"build"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>(this guide does that in the <code>setup.R</code> file; see the <code>build</code> directory in the source). You can also pass <code>soloc</code> to <code>mread()</code>.</p>
+<p>Inside <code>soloc</code>, <code>mrgsolve</code> creates one directory per model and per version of <code>mrgsolve</code> and platform. This keeps models built with different versions from interfering with each other</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">soloc</span>(mod) <span class="sc">|&gt;</span> <span class="fu">basename</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. [1] "lifecycle_cpp"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">soloc</span>(mod) <span class="sc">|&gt;</span> <span class="fu">dirname</span>() <span class="sc">|&gt;</span> <span class="fu">basename</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. [1] "mrgsolve-so-2.1.0.9000-aarch64-apple-darwin24.6.0"</code></pre>
+</div>
+</div>
+<p>and in that directory, we find the products of the build</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">list.files</span>(<span class="fu">soloc</span>(mod))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>.  [1] "lifecycle_cpp-mread-source.cpp"    "lifecycle_cpp-mread-source.o"     
+.  [3] "lifecycle_cpp-mread-source.so"     "lifecycle.cpp-so-10f864f3ced06.so"
+.  [5] "lifecycle.cpp-so-1107b5f09ce0f.so" "lifecycle.cpp-so-111f156388605.so"
+.  [7] "lifecycle.cpp-so-114166ff32dbd.so" "lifecycle.cpp-so-114941b9d173f.so"
+.  [9] "system4__stderr__lifecycle_cpp"    "system4__stdout__lifecycle_cpp"</code></pre>
+</div>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 66%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>lifecycle_cpp-mread-source.cpp</code></td>
+<td>the generated source (step 6)</td>
+</tr>
+<tr class="even">
+<td><code>lifecycle_cpp-mread-source.o</code></td>
+<td>the compiled object from <code>R CMD SHLIB</code></td>
+</tr>
+<tr class="odd">
+<td><code>lifecycle_cpp-mread-source.so</code></td>
+<td>the shared object that <code>R CMD SHLIB</code> created</td>
+</tr>
+<tr class="even">
+<td><code>lifecycle.cpp-so-&lt;random&gt;.so</code></td>
+<td>the renamed copy that is loaded into R (step 8)</td>
+</tr>
+<tr class="odd">
+<td><code>system4__stdout__lifecycle_cpp</code>, <code>system4__stderr__lifecycle_cpp</code></td>
+<td>what the compiler wrote, kept in case there is an error</td>
+</tr>
+</tbody>
+</table>
+<p>Here the model is read from the file <code>lifecycle.cpp</code>, so that is the model name and the <code>.</code> becomes <code>_</code> in names of the source and the compiled files.</p>
+<p>The model <em>project</em> (<code>project(mod)</code>) is a different thing: it is where the model file was found, and it is the directory from which <code>$ENV</code> code is evaluated and relative paths in the model are resolved. For models that are built from a string (using <code>mcode()</code>), the project is a temporary directory, unless you say otherwise.</p>
+</section>
+</section>
+<section id="sec-lifecycle-rebuild" class="level2" data-number="A.5">
+<h2 data-number="A.5" class="anchored" data-anchor-id="sec-lifecycle-rebuild"><span class="header-section-number">A.5</span> What does and does not need a build</h2>
+<p>Compiling is the slow part (several seconds), and everything else is quick. So it is useful to know what operations on a model object will need to build again and which won’t.</p>
+<p>The model object contains the <em>settings</em> and the information on <em>what to simulate</em>, while the compiled code only has the <em>equations</em>. Changing anything in the object that isn’t the equations doesn’t need a build</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>mod2 <span class="ot">&lt;-</span> <span class="fu">update</span>(mod, <span class="at">end =</span> <span class="dv">72</span>, <span class="at">delta =</span> <span class="dv">1</span>, <span class="at">atol =</span> <span class="fl">1e-10</span>, <span class="at">outvars =</span> <span class="st">"CP"</span>)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>mod3 <span class="ot">&lt;-</span> <span class="fu">param</span>(mod, <span class="at">CL =</span> <span class="dv">3</span>, <span class="at">V =</span> <span class="dv">30</span>)</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>mod4 <span class="ot">&lt;-</span> <span class="fu">init</span>(mod, <span class="at">CENT =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>All of these are fast and don’t touch the compiled code. They all use the same shared object</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">identical</span>(mod<span class="sc">@</span>package, mod2<span class="sc">@</span>package)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. [1] TRUE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">identical</span>(mod<span class="sc">@</span>package, mod3<span class="sc">@</span>package)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. [1] TRUE</code></pre>
+</div>
+</div>
+<p>This is why simulating a lot of variations on a model (different parameter values, different time grids, different dose regimens) is efficient.</p>
+<p>Changing the model <em>code</em>, on the other hand, has to be built. That includes</p>
+<ul>
+<li>Any change to the model file or code string</li>
+<li>Changing the plugins</li>
+<li>Changing the <code>$GLOBAL</code> code or something that is <code>$INCLUDE</code>d</li>
+<li>Asking for different variables to be captured by <code>mread()</code> with the <code>capture</code> argument, since it changes the code that writes the output</li>
+</ul>
+<p>If you change something that <code>mrgsolve</code> can’t see (such as a header file that you pull in with <code>$INCLUDE</code>), then it will not know to rebuild. Pass <code>preclean = TRUE</code> to <code>mread()</code> to force the model to be built from scratch (see <a href="specification.html#sec-block-include" class="quarto-xref"><span>Section 2.2.27</span></a>).</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The model object keeps a reference to the compiled code, but not the code itself. If you build the model again with a new change in the code, the old shared object is removed. An object made from the older build will not be able to simulate any more, even though it is still in your workspace; make the model object again from the model file.</p>
+</div>
+</div>
+</section>
+<section id="sec-lifecycle-cache" class="level2" data-number="A.6">
+<h2 data-number="A.6" class="anchored" data-anchor-id="sec-lifecycle-cache"><span class="header-section-number">A.6</span> The model cache</h2>
+<p>If you have a model that doesn’t change, it’s a waste to build it each time you start working. <code>mread_cache()</code> (and <code>mcode_cache()</code> for code in a string) saves the model object in <code>soloc</code> after it is built, and loads it from there next time.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>code <span class="ot">&lt;-</span> <span class="st">"</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="st">$PARAM CL = 1, V = 20</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="st">$CMT CENT</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a><span class="st">$ODE dxdt_CENT = -(CL/V) * CENT;</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a><span class="st">"</span></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mcode_cache</span>(<span class="st">"lifecycle-cache"</span>, code)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>. Building lifecycle-cache ... done.</code></pre>
+</div>
+</div>
+<p>The next time, the model is not built but loaded from the cache</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mcode_cache</span>(<span class="st">"lifecycle-cache"</span>, code)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>. Loading model from cache.</code></pre>
+</div>
+</div>
+<p>The cache is a file in the <code>soloc</code> directory</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">file.exists</span>(<span class="fu">file.path</span>(<span class="fu">soloc</span>(mod), <span class="st">"mrgmod_cache.RDS"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. [1] TRUE</code></pre>
+</div>
+</div>
+<p>and <code>mrgsolve</code> will use it only when it is <em>safe</em>: the model code has the same checksum (MD5) as the code that was saved, the shared object is still there, and the model doesn’t use <code>$INCLUDE</code>. If any of those checks fail, the model is built again, and the cache is replaced. For example, a change to the code is enough</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mcode_cache</span>(<span class="st">"lifecycle-cache"</span>, <span class="fu">paste</span>(code, <span class="st">"$CAPTURE CL"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>. Building lifecycle-cache ... done.</code></pre>
+</div>
+</div>
+<p>You can see the information that was used for this check in the model object</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unname</span>(mod<span class="sc">@</span>shlib<span class="sc">$</span>md5)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. [1] "32fda0b0a469f2fedd5e8f0b1f3f162a"</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Warning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Models that use <code>$INCLUDE</code> are never loaded from the cache since <code>mrgsolve</code> isn’t able to check whether an included file has changed. They are built each time.</p>
+</div>
+</div>
+</section>
+<section id="sec-lifecycle-reload" class="level2" data-number="A.7">
+<h2 data-number="A.7" class="anchored" data-anchor-id="sec-lifecycle-reload"><span class="header-section-number">A.7</span> Using a model in a different R process</h2>
+<p>A model object is a normal R object and it can be saved (with <code>saveRDS()</code>) and read back. But the compiled code isn’t <em>in</em> the object; it is in a file in <code>soloc</code>. When you start a new R process, the shared object isn’t loaded yet. That isn’t a problem if the process is able to get to the file. Here, we start a new R process, read in the model object, and run it. We don’t need to build it again</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(mod, <span class="st">"lifecycle-mod.RDS"</span>)</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>callr<span class="sc">::</span><span class="fu">r</span>(<span class="cf">function</span>(path) {</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">library</span>(mrgsolve)</span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>  mod <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(path)</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">mrgsim</span>(mod, <span class="at">end =</span> <span class="dv">2</span>)</span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>(out)</span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>}, <span class="at">args =</span> <span class="fu">list</span>(<span class="at">path =</span> <span class="st">"lifecycle-mod.RDS"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>.   ID time CENT CL
+. 1  1    0    0  0
+. 2  1    1    0  0
+. 3  1    2    0  0</code></pre>
+</div>
+</div>
+<p><code>mrgsim()</code> loads the shared object if it finds that it isn’t loaded yet. You can also do this yourself with <code>loadso()</code></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">loadso</span>(mod)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>This is most often needed when you run simulations in parallel, on workers that are not forked from your main session (like <code>future::multisession</code>). The worker needs to load the model from the shared object that you built in the main session. For that to work</p>
+<ul>
+<li>the model must be built into a <code>soloc</code> that the worker can see, and not the default temporary directory of the main session (that’s why a path such as <code>"build"</code> is useful)</li>
+<li>the worker must be using the same version of <code>mrgsolve</code> and the same R</li>
+<li>the shared object must still be there: don’t rebuild the model in the main session while the workers are working</li>
+</ul>
+<p>If the shared object can’t be found, you get an error that says the model dll doesn’t exist, or that there was a problem accessing the model shared object. When that happens, the usual fix is to build the model again and make sure that the worker is looking at the right directory.</p>
+</section>
+<section id="sec-lifecycle-summary" class="level2" data-number="A.8">
+<h2 data-number="A.8" class="anchored" data-anchor-id="sec-lifecycle-summary"><span class="header-section-number">A.8</span> Summary</h2>
+<ul>
+<li><code>mread()</code> reads the model, creates a model object, writes <code>C++</code> and builds it.</li>
+<li><code>$SET</code> and <code>$ENV</code> are handled first; the arguments to <code>mread()</code> are applied after <code>$SET</code>, and so take precedence.</li>
+<li>The files that are written go into <code>soloc</code>, which is temporary unless you say otherwise.</li>
+<li>The compiled code is loaded under a unique name, which is stored in the model object.</li>
+<li>Changing parameters, settings, time and the like is fast and uses the same compiled code. Changing the model code requires a new build.</li>
+<li><code>mread_cache()</code> skips the build when it is safe to do so.</li>
+<li>To use a compiled model in another R process, the shared object must be accessible and loaded (<code>loadso()</code> or <code>mrgsim()</code> will load it).</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./install.html" class="pagination-link" aria-label="Installation">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Installation</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./news.html" class="pagination-link" aria-label="News">
+        <span class="nav-page-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">News</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

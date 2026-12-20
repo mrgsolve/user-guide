@@ -30,6 +30,7 @@ book:
     - q-and-a.qmd
     - install.qmd
   appendices:
+    - lifecycle.qmd
     - news.qmd
 
 bibliography: references.bib
