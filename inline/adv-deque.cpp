@@ -1,8 +1,6 @@
 $PLUGIN mrgx
 
 $GLOBAL
-#include <deque>
-
 double emax(double cp, double emx, double ec50, double sig) {
   double x = pow(cp, sig);
   return emx * x / (pow(ec50, sig) + x);
@@ -21,22 +19,18 @@ hit_id.clear();
 hit_time.clear();
 hit_cp.clear();
 
-$PARAM CL = 1, V = 20, KA = 1, EMX = 100, EC50 = 1.5, SIG = 2, THRESH = 85
+$PARAM TVCL = 1, V = 20, KA = 1, EMX = 100, EC50 = 1.5, SIG = 2, THRESH = 85
 
 $OMEGA 0.3
 
-$CMT GUT CENT
+$PKMODEL advan = 2
 
 $MAIN
-double cl = CL * exp(ETA(1));
-
-$ODE
-dxdt_GUT = -KA * GUT;
-dxdt_CENT = KA * GUT - (cl/V) * CENT;
+double CL = TVCL * exp(ETA(1));
 
 $TABLE
-double CP = CENT / V;
-double RESP = emax(CP, EMX, EC50, SIG);
+capture CP = A2 / V;
+capture RESP = emax(CP, EMX, EC50, SIG);
 
 if(NEWIND <= 1) hit = false;
 
@@ -46,5 +40,3 @@ if(!hit && RESP >= THRESH) {
   hit_time.push_back(TIME);
   hit_cp.push_back(CP);
 }
-
-$CAPTURE CP RESP

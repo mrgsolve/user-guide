@@ -12,7 +12,8 @@ eng_mread <- function(options) {
   if(isTRUE(options$eval)) {
     stem <- options$stem
     file <- paste0(stem, ".cpp")
-    path <- file.path("inline", file)
+    outdir <- if(is.null(options$outdir)) "inline" else options$outdir
+    path <- file.path(outdir, file)
     writeLines(text = code, con = path)
     if(isTRUE(options$annot)) {
       annot <- paste0("// ", path)

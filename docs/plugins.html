@@ -232,26 +232,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./advanced.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Advanced model coding</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./mtime.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Modeled events</span></span></a>
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Modeled events</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./topics.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Topics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Topics</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./q-and-a.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Questions and answers</span></span></a>
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Questions and answers</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./install.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Installation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Installation</span></span></a>
   </div>
 </li>
         <li class="sidebar-item sidebar-item-section">
@@ -690,7 +696,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="event-object-type" class="level3" data-number="12.6.3">
 <h3 data-number="12.6.3" class="anchored" data-anchor-id="event-object-type"><span class="header-section-number">12.6.3</span> Event object type</h3>
-<p><a href="mtime.html" class="quarto-xref"><span>Chapter 14</span></a> introduces a C++ event object called <code>mrg::evdata</code>. The <code>evt</code> namespace provides an easier-to-remember <code>typedef</code> for that object called <code>evt::ev</code>. So if a function returns an event object, you can use <code>evt::ev</code> for that type. For example, to create an event object for a bolus dose</p>
+<p><a href="mtime.html" class="quarto-xref"><span>Chapter 15</span></a> introduces a C++ event object called <code>mrg::evdata</code>. The <code>evt</code> namespace provides an easier-to-remember <code>typedef</code> for that object called <code>evt::ev</code>. So if a function returns an event object, you can use <code>evt::ev</code> for that type. For example, to create an event object for a bolus dose</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>evt<span class="op">::</span>ev dose <span class="op">=</span> evt<span class="op">::</span>bolus<span class="op">(</span><span class="dv">100</span><span class="op">,</span> <span class="dv">1</span><span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -793,7 +799,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>evt<span class="op">::</span>ev dose <span class="op">=</span> evt<span class="op">::</span>infuse<span class="op">(</span><span class="dv">100</span><span class="op">,</span> <span class="fl">100.0</span><span class="op">/</span><span class="fl">2.0</span><span class="op">,</span> <span class="dv">2</span><span class="op">);</span> </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Note that we <em>don’t</em> pass in the <code>self</code> object here; just the dose amount, compartment, and rate for infusions. These functions also return and event object (type <code>evt::ev</code>) that you can work with. See <a href="mtime.html#sec-modeled-doses" class="quarto-xref"><span>Section 14.5</span></a> for documentation of those attributes.</p>
+<p>Note that we <em>don’t</em> pass in the <code>self</code> object here; just the dose amount, compartment, and rate for infusions. These functions also return and event object (type <code>evt::ev</code>) that you can work with. See <a href="mtime.html#sec-modeled-doses" class="quarto-xref"><span>Section 15.5</span></a> for documentation of those attributes.</p>
 <p>To send the event back to mrgsolve, you’ll have to push it with</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>self<span class="op">.</span>push<span class="op">(</span>dose<span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -836,7 +842,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="api-for-customizing-doses" class="level3" data-number="12.6.9">
 <h3 data-number="12.6.9" class="anchored" data-anchor-id="api-for-customizing-doses"><span class="header-section-number">12.6.9</span> API for customizing doses</h3>
-<p><a href="mtime.html#sec-modeled-doses" class="quarto-xref"><span>Section 14.5</span></a> shows you some low-level ways to customize the event object the <code>evt</code> namespace provides some API for making these changes.</p>
+<p><a href="mtime.html#sec-modeled-doses" class="quarto-xref"><span>Section 15.5</span></a> shows you some low-level ways to customize the event object the <code>evt</code> namespace provides some API for making these changes.</p>
 <section id="set-dose-interval" class="level4" data-number="12.6.9.1">
 <h4 data-number="12.6.9.1" class="anchored" data-anchor-id="set-dose-interval"><span class="header-section-number">12.6.9.1</span> Set dose interval</h4>
 <p>Use <code>evt::ii()</code> to set a dosing interval</p>
@@ -979,7 +985,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="class-to-implement-a-dosing-regimen" class="level3" data-number="12.6.10">
 <h3 data-number="12.6.10" class="anchored" data-anchor-id="class-to-implement-a-dosing-regimen"><span class="header-section-number">12.6.10</span> Class to implement a dosing regimen</h3>
-<p>The <code>evtools</code> namespace also includes a class for implementing “automatic” dosing in a regimen. The documentation presented here will be limited to a brief discussion of the constructor and member functions for this class. More is written in <a href="mtime.html" class="quarto-xref"><span>Chapter 14</span></a> about how you can use this class effectively.</p>
+<p>The <code>evtools</code> namespace also includes a class for implementing “automatic” dosing in a regimen. The documentation presented here will be limited to a brief discussion of the constructor and member functions for this class. More is written in <a href="mtime.html" class="quarto-xref"><span>Chapter 15</span></a> about how you can use this class effectively.</p>
 <ul>
 <li>The constructor <code>evt::regimen::regimen()</code> does not take any arguments, but it does call the <code>reset()</code> method.</li>
 <li><code>void init(self)</code> initializes the object; the argument is the <code>self</code> object (see <a href="specification.html#sec-self-object" class="quarto-xref"><span>Section 2.3.12</span></a>).</li>

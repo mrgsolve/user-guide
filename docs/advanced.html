@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>14&nbsp; Advanced model coding – mrgsolve user guide</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./mtime.html" rel="next">
+<link href="./environment.html" rel="prev">
+<link href="./images/MRG-Solve-Hex.png" rel="icon" type="image/png">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-fcea66d32851c3decd982b1877fc33de.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./advanced.html"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Advanced model coding</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">mrgsolve user guide</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./components.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Model components</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./specification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Model specification</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./nonmem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Working with NONMEM code</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./read-write.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Read and write models</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Input data sets</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./event.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Event objects</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./dose-events.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Dose events</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./matrix.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Model matrices</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./output.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Simulated output</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./sequence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Simulation sequence</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./steady-state.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Steady state</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./plugins.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Plugins</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./environment.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">The model environment</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./advanced.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Advanced model coding</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./mtime.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Modeled events</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./topics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Topics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./q-and-a.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Questions and answers</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./install.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Installation</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Appendices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lifecycle.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Model lifecycle</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./news.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">News</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#sec-adv-function" id="toc-sec-adv-function" class="nav-link active" data-scroll-target="#sec-adv-function"><span class="header-section-number">14.1</span> Write a function in <code>C++</code></a>
+  <ul class="collapse">
+  <li><a href="#sec-adv-global" id="toc-sec-adv-global" class="nav-link" data-scroll-target="#sec-adv-global"><span class="header-section-number">14.1.1</span> Where does the function go?</a></li>
+  <li><a href="#sec-adv-globalize" id="toc-sec-adv-globalize" class="nav-link" data-scroll-target="#sec-adv-globalize"><span class="header-section-number">14.1.2</span> What gets globalized, and what doesn’t</a></li>
+  </ul></li>
+  <li><a href="#sec-adv-containers" id="toc-sec-adv-containers" class="nav-link" data-scroll-target="#sec-adv-containers"><span class="header-section-number">14.2</span> Containers: vectors and deques</a></li>
+  <li><a href="#sec-adv-example" id="toc-sec-adv-example" class="nav-link" data-scroll-target="#sec-adv-example"><span class="header-section-number">14.3</span> Example: collecting information during a run</a></li>
+  <li><a href="#sec-adv-return" id="toc-sec-adv-return" class="nav-link" data-scroll-target="#sec-adv-return"><span class="header-section-number">14.4</span> Getting the results back to <code>R</code></a>
+  <ul class="collapse">
+  <li><a href="#sec-adv-wrap" id="toc-sec-adv-wrap" class="nav-link" data-scroll-target="#sec-adv-wrap"><span class="header-section-number">14.4.1</span> Wrap a container into an <code>R</code> vector</a></li>
+  <li><a href="#sec-adv-df" id="toc-sec-adv-df" class="nav-link" data-scroll-target="#sec-adv-df"><span class="header-section-number">14.4.2</span> Wrap several containers into a data frame</a></li>
+  <li><a href="#sec-adv-r-side" id="toc-sec-adv-r-side" class="nav-link" data-scroll-target="#sec-adv-r-side"><span class="header-section-number">14.4.3</span> Get the results on the <code>R</code> side</a></li>
+  </ul></li>
+  <li><a href="#sec-adv-include" id="toc-sec-adv-include" class="nav-link" data-scroll-target="#sec-adv-include"><span class="header-section-number">14.5</span> Keep the code in a header file</a></li>
+  <li><a href="#sec-adv-class" id="toc-sec-adv-class" class="nav-link" data-scroll-target="#sec-adv-class"><span class="header-section-number">14.6</span> Bundle it with a class</a>
+  <ul class="collapse">
+  <li><a href="#sec-adv-counter" id="toc-sec-adv-counter" class="nav-link" data-scroll-target="#sec-adv-counter"><span class="header-section-number">14.6.1</span> A very simple counter</a></li>
+  <li><a href="#sec-adv-class-next" id="toc-sec-adv-class-next" class="nav-link" data-scroll-target="#sec-adv-class-next"><span class="header-section-number">14.6.2</span> Next steps</a></li>
+  </ul></li>
+  <li><a href="#sec-adv-summary" id="toc-sec-adv-summary" class="nav-link" data-scroll-target="#sec-adv-summary"><span class="header-section-number">14.7</span> Summary</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-advanced" class="quarto-section-identifier"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Advanced model coding</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>This chapter isn’t about a feature of <code>mrgsolve</code>; it is about an approach. Because the model is compiled <code>C++</code>, you can bring in arbitrary <code>C++</code> code to help with the model. The code might support dynamic dosing, put some structure around a complicated calculation, or keep track of things that happen while the model is running that can’t be reported through the usual record-by-record capture system (<code>$CAPTURE</code>; see <a href="specification.html#sec-block-capture" class="quarto-xref"><span>Section 2.2.17</span></a>).</p>
+<p>You don’t need to be a <code>C++</code> programmer to do this. Everything in this chapter is a small, concrete pattern that you can copy and adapt. We start with a simple function, then work up to containers that collect information across the whole simulation run and hand it back to <code>R</code>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The chapter builds on the code blocks described in <a href="specification.html#sec-block-global" class="quarto-xref"><span>Section 2.2.21</span></a> and <a href="specification.html#sec-block-preamble" class="quarto-xref"><span>Section 2.2.15</span></a>, the run sequence in <a href="sequence.html" class="quarto-xref"><span>Chapter 10</span></a>, and the <code>mrgx</code> plugin (<a href="plugins.html#sec-plugin-mrgx" class="quarto-xref"><span>Section 12.9</span></a>); it also uses the model environment (<a href="environment.html" class="quarto-xref"><span>Chapter 13</span></a>) to move results out of the model.</p>
+</div>
+</div>
+<section id="sec-adv-function" class="level2" data-number="14.1">
+<h2 data-number="14.1" class="anchored" data-anchor-id="sec-adv-function"><span class="header-section-number">14.1</span> Write a function in <code>C++</code></h2>
+<p>Let’s start with a function we might use in many models: the sigmoidal <span class="math inline">\(E_{max}\)</span> equation</p>
+<p><span class="math display">\[
+E = \frac{E_{max} \cdot C^{\gamma}}{EC_{50}^{\gamma} + C^{\gamma}}
+\]</span></p>
+<p>In <code>C++</code>, we write this as a function that takes the concentration, the maximum effect, the concentration for half-maximal effect, and the sigmoidicity (the Hill coefficient), and returns a <code>double</code></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> emax<span class="op">(</span><span class="dt">double</span> cp<span class="op">,</span> <span class="dt">double</span> emx<span class="op">,</span> <span class="dt">double</span> ec50<span class="op">,</span> <span class="dt">double</span> sig<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">double</span> x <span class="op">=</span> pow<span class="op">(</span>cp<span class="op">,</span> sig<span class="op">);</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> emx <span class="op">*</span> x <span class="op">/</span> <span class="op">(</span>pow<span class="op">(</span>ec50<span class="op">,</span> sig<span class="op">)</span> <span class="op">+</span> x<span class="op">);</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Read it from the top: the function is named <code>emax</code>; it takes four arguments, each a <code>double</code>; and it returns a <code>double</code>. The body is ordinary arithmetic; <code>pow(x, y)</code> is <code>x</code> raised to the power <code>y</code>. Every statement ends in a semicolon.</p>
+<section id="sec-adv-global" class="level3" data-number="14.1.1">
+<h3 data-number="14.1.1" class="anchored" data-anchor-id="sec-adv-global"><span class="header-section-number">14.1.1</span> Where does the function go?</h3>
+<p>The function goes in <code>$GLOBAL</code>. The reason is how <code>mrgsolve</code> builds your model code. The code in <code>$MAIN</code>, <code>$ODE</code> and <code>$TABLE</code> is not written to the model file as it is; each block is placed <em>inside</em> a function body that <code>mrgsolve</code> writes for you. In <code>C++</code>, you can’t define a new named function inside the body of another function. The <code>$GLOBAL</code> block is different: its code is written to the model file outside of those functions, at the top level (the “global” scope). That makes <code>$GLOBAL</code> the right place to define anything that must exist before, and outside of, the model functions.</p>
+<p>Once defined in <code>$GLOBAL</code>, the function can be called from <code>$MAIN</code>, <code>$ODE</code>, <code>$TABLE</code> and the other code blocks</p>
+<div class="cell" data-stem="adv-emax" data-annot="true">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">// inline/adv-emax.cpp</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>$GLOBAL</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> emax<span class="op">(</span><span class="dt">double</span> cp<span class="op">,</span> <span class="dt">double</span> emx<span class="op">,</span> <span class="dt">double</span> ec50<span class="op">,</span> <span class="dt">double</span> sig<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">double</span> x <span class="op">=</span> pow<span class="op">(</span>cp<span class="op">,</span> sig<span class="op">);</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> emx <span class="op">*</span> x <span class="op">/</span> <span class="op">(</span>pow<span class="op">(</span>ec50<span class="op">,</span> sig<span class="op">)</span> <span class="op">+</span> x<span class="op">);</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>$PARAM CL <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> V <span class="op">=</span> <span class="dv">20</span><span class="op">,</span> KA <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> EMX <span class="op">=</span> <span class="dv">100</span><span class="op">,</span> EC50 <span class="op">=</span> <span class="fl">1.5</span><span class="op">,</span> SIG <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>$PKMODEL advan <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>$TABLE</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>capture CP <span class="op">=</span> A2 <span class="op">/</span> V<span class="op">;</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>capture RESP <span class="op">=</span> emax<span class="op">(</span>CP<span class="op">,</span> EMX<span class="op">,</span> EC50<span class="op">,</span> SIG<span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The model is a one-compartment model with first-order absorption, written with <code>$PKMODEL advan = 2</code> (the <code>ADVAN2</code> closed-form solution) so we don’t have to write any differential equations. The compartments are <code>A1</code> (the depot) and <code>A2</code> (the central compartment), so the concentration is <code>A2 / V</code>. Putting <code>capture</code> in front of a declaration (<code>capture CP = ...;</code>) creates the variable and adds it to the simulated output, so we don’t need a separate <code>$CAPTURE</code> block.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mread</span>(<span class="st">"inline/adv-emax.cpp"</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>mod <span class="sc">%&gt;%</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">100</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mrgsim</span>(<span class="at">end =</span> <span class="dv">12</span>, <span class="at">delta =</span> <span class="dv">2</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>.   ID time           A1       A2       CP     RESP
+. 1  1    0 0.000000e+00  0.00000 0.000000  0.00000
+. 2  1    0 1.000000e+02  0.00000 0.000000  0.00000
+. 3  1    2 1.353353e+01 81.00022 4.050011 87.93733
+. 4  1    4 1.831564e+00 84.25422 4.212711 88.74828
+. 5  1    6 2.478752e-01 77.71994 3.885997 87.03243
+. 6  1    8 3.354626e-02 70.52469 3.526235 84.67754
+. 7  1   10 4.539993e-03 63.84055 3.192028 81.91179
+. 8  1   12 6.144212e-04 57.76900 2.888450 78.75985</code></pre>
+</div>
+</div>
+</section>
+<section id="sec-adv-globalize" class="level3" data-number="14.1.2">
+<h3 data-number="14.1.2" class="anchored" data-anchor-id="sec-adv-globalize"><span class="header-section-number">14.1.2</span> What gets globalized, and what doesn’t</h3>
+<p>You have probably noticed that variables created in model blocks can be used in other blocks. In <code>$TABLE</code> above, we created <code>CP</code> and <code>RESP</code>; they are <code>double</code> variables (<code>capture</code> is a <code>double</code> that also goes into the output) and we could use them later in a different block. This works because <code>mrgsolve</code> finds the <code>double</code>, <code>int</code> and <code>bool</code> variables that you declare in your model code and <em>globalizes</em> them: the declaration is moved to the global scope so the variable is visible everywhere in the model.</p>
+<p><code>mrgsolve</code> only does this for those three types. It does not do it for anything else: functions, vectors, matrices and other <code>C++</code> objects. If you need one of those, you have to declare it yourself in <code>$GLOBAL</code>. The declaration in <code>$GLOBAL</code> is what makes the object visible to all of the model blocks. The same rule applies to the function above.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>It is fine to declare <code>double</code>, <code>int</code> and <code>bool</code> variables in <code>$GLOBAL</code> too, and you should do that when you want control over how they are initialized. For example, <code>bool hit = false;</code> in <code>$GLOBAL</code> sets the value once, when the model is loaded.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-adv-containers" class="level2" data-number="14.2">
+<h2 data-number="14.2" class="anchored" data-anchor-id="sec-adv-containers"><span class="header-section-number">14.2</span> Containers: vectors and deques</h2>
+<p>The functions in the last section calculate something from their arguments and forget everything when they return. Sometimes you want the model to <em>remember</em> something: a history of values, or a list of things that happened. For that we need a container.</p>
+<p><code>C++</code> has several containers in its standard library. Two that are useful here are</p>
+<ul>
+<li><code>std::vector&lt;T&gt;</code>: a resizable array that holds values of type <code>T</code></li>
+<li><code>std::deque&lt;T&gt;</code> (pronounced “deck”, for double-ended queue): very much like a vector, but you can add and remove values at both ends</li>
+</ul>
+<p>Declare them with the type of the values they will hold in angle brackets</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>std<span class="op">::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> times<span class="op">;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>std<span class="op">::</span>deque<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> ids<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Most of what you will do with either one is the same</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>times<span class="op">.</span>push_back<span class="op">(</span><span class="fl">2.5</span><span class="op">);</span>   <span class="co">// add a value to the end</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>times<span class="op">.</span>size<span class="op">();</span>           <span class="co">// how many values are in there</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>times<span class="op">[</span><span class="dv">0</span><span class="op">];</span>               <span class="co">// the first value (index starts at 0)</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>times<span class="op">.</span>clear<span class="op">();</span>          <span class="co">// remove everything</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>A deque additionally has <code>push_front()</code> and <code>pop_front()</code> to work with the front of the container. For recording what happens as a simulation goes along, <code>push_back()</code> is the one you will use most, and a vector would do just as well. The deque earns its keep when you want to use it as a queue, say to hold a list of future doses and take them off the front as they come due. We use <code>std::deque</code> below so the same pattern works for that.</p>
+<p>Declare the container in <code>$GLOBAL</code>, as with the function, because <code>mrgsolve</code> won’t globalize it for us.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A container that is declared in <code>$GLOBAL</code> is a single object that is shared by every <code>ID</code> in the simulation run. That is exactly what we want when we collect information across the problem, but it also means you have to take care of resetting it, and that it isn’t suitable for simulations that run in parallel from the same model object.</p>
+</div>
+</div>
+</section>
+<section id="sec-adv-example" class="level2" data-number="14.3">
+<h2 data-number="14.3" class="anchored" data-anchor-id="sec-adv-example"><span class="header-section-number">14.3</span> Example: collecting information during a run</h2>
+<p>Here is a small PK / PD problem. We have a drug with first-order absorption and an <span class="math inline">\(E_{max}\)</span> response, and individuals who vary in clearance. We want to know, for each individual, <strong>when the response first reaches 85% of the maximum effect</strong> and what the concentration was at that moment. This is a statement about an event that happens once per individual and might not happen at all. It doesn’t have a natural spot in the record-by-record output.</p>
+<p>The plan is</p>
+<ol type="1">
+<li>Declare the containers in <code>$GLOBAL</code>, along with a flag that keeps track of whether we have seen the response in the current individual</li>
+<li>Empty the containers in <code>$PREAMBLE</code> so that every run starts fresh</li>
+<li>In <code>$TABLE</code>, reset the flag when we start a new individual, and when the response crosses the threshold for the first time, push information into the containers</li>
+</ol>
+<div class="cell" data-stem="adv-deque" data-annot="true">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">// inline/adv-deque.cpp</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>$PLUGIN mrgx</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>$GLOBAL</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> emax<span class="op">(</span><span class="dt">double</span> cp<span class="op">,</span> <span class="dt">double</span> emx<span class="op">,</span> <span class="dt">double</span> ec50<span class="op">,</span> <span class="dt">double</span> sig<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">double</span> x <span class="op">=</span> pow<span class="op">(</span>cp<span class="op">,</span> sig<span class="op">);</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> emx <span class="op">*</span> x <span class="op">/</span> <span class="op">(</span>pow<span class="op">(</span>ec50<span class="op">,</span> sig<span class="op">)</span> <span class="op">+</span> x<span class="op">);</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="co">// One entry for each individual who reaches the threshold</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>std<span class="op">::</span>deque<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> hit_id<span class="op">;</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>std<span class="op">::</span>deque<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> hit_time<span class="op">;</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>std<span class="op">::</span>deque<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> hit_cp<span class="op">;</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="co">// Have we seen the response in the current individual?</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> hit <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>$PREAMBLE</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>hit_id<span class="op">.</span>clear<span class="op">();</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>hit_time<span class="op">.</span>clear<span class="op">();</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>hit_cp<span class="op">.</span>clear<span class="op">();</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>$PARAM TVCL <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> V <span class="op">=</span> <span class="dv">20</span><span class="op">,</span> KA <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> EMX <span class="op">=</span> <span class="dv">100</span><span class="op">,</span> EC50 <span class="op">=</span> <span class="fl">1.5</span><span class="op">,</span> SIG <span class="op">=</span> <span class="dv">2</span><span class="op">,</span> THRESH <span class="op">=</span> <span class="dv">85</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>$OMEGA <span class="fl">0.3</span></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>$PKMODEL advan <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>$MAIN</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> CL <span class="op">=</span> TVCL <span class="op">*</span> exp<span class="op">(</span>ETA<span class="op">(</span><span class="dv">1</span><span class="op">));</span></span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>$TABLE</span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>capture CP <span class="op">=</span> A2 <span class="op">/</span> V<span class="op">;</span></span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>capture RESP <span class="op">=</span> emax<span class="op">(</span>CP<span class="op">,</span> EMX<span class="op">,</span> EC50<span class="op">,</span> SIG<span class="op">);</span></span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span><span class="op">(</span>NEWIND <span class="op">&lt;=</span> <span class="dv">1</span><span class="op">)</span> hit <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span><span class="op">(!</span>hit <span class="op">&amp;&amp;</span> RESP <span class="op">&gt;=</span> THRESH<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a>  hit <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a>  hit_id<span class="op">.</span>push_back<span class="op">(</span>ID<span class="op">);</span></span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a>  hit_time<span class="op">.</span>push_back<span class="op">(</span>TIME<span class="op">);</span></span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>  hit_cp<span class="op">.</span>push_back<span class="op">(</span>CP<span class="op">);</span></span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>A few details about this model</p>
+<ul>
+<li><code>$PREAMBLE</code> is called once at the start of the run, so the <code>clear()</code> calls give us empty containers every time we call <code>mrgsim()</code>. Without them, the results from one run would be stacked on the results from the previous run.</li>
+<li><code>NEWIND</code> is 0 for the very first record of the problem and 1 for the first record of every other ID (it is greater than 1 for the later records in an individual), so <code>NEWIND &lt;= 1</code> is how we detect that a new individual has started.</li>
+<li><code>ID</code> and <code>TIME</code> are the current individual and the current time. Both are available in <code>$TABLE</code>. See <a href="sequence.html" class="quarto-xref"><span>Chapter 10</span></a> for what is available where.</li>
+</ul>
+<p>Now run the model for several individuals</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mread</span>(<span class="st">"inline/adv-deque.cpp"</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1234</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  mod <span class="sc">%&gt;%</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">100</span>, <span class="at">ID =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mrgsim</span>(<span class="at">end =</span> <span class="dv">24</span>, <span class="at">delta =</span> <span class="fl">0.5</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>out</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. Model:  adv-deque_cpp 
+. Dim:    400 x 6 
+. Time:   0 to 24 
+. ID:     8 
+.     ID time      A1    A2    CP  RESP
+. 1:   1  0.0   0.000  0.00 0.000  0.00
+. 2:   1  0.0 100.000  0.00 0.000  0.00
+. 3:   1  0.5  60.653 39.02 1.951 62.85
+. 4:   1  1.0  36.788 62.09 3.104 81.07
+. 5:   1  1.5  22.313 75.49 3.774 86.36
+. 6:   1  2.0  13.534 83.03 4.152 88.45
+. 7:   1  2.5   8.208 87.04 4.352 89.38
+. 8:   1  3.0   4.979 88.90 4.445 89.78</code></pre>
+</div>
+</div>
+<p>The simulated output is the usual output; it tells us nothing about when the threshold was reached. That information is in the containers, which are only visible inside <code>C++</code> for now. The next section shows how to get it out.</p>
+</section>
+<section id="sec-adv-return" class="level2" data-number="14.4">
+<h2 data-number="14.4" class="anchored" data-anchor-id="sec-adv-return"><span class="header-section-number">14.4</span> Getting the results back to <code>R</code></h2>
+<p>There are two things to think about when getting information out of the model: how to convert the <code>C++</code> container into an <code>R</code> object, and where to put it so you can find it later.</p>
+<p>If the thing you want to report is a single number for every record, you don’t need any of this: calculate it in <code>$TABLE</code> and declare it with <code>capture</code>. What follows is for the information that doesn’t have that shape: it has a different length than the simulated output (one value per individual that hit the threshold, rather than one per record), or it only occurs sometimes.</p>
+<section id="sec-adv-wrap" class="level3" data-number="14.4.1">
+<h3 data-number="14.4.1" class="anchored" data-anchor-id="sec-adv-wrap"><span class="header-section-number">14.4.1</span> Wrap a container into an <code>R</code> vector</h3>
+<p><code>Rcpp::wrap()</code> converts a <code>C++</code> object into an <code>R</code> object. A <code>std::deque&lt;double&gt;</code> becomes a numeric vector. We send it to the model environment with <code>mrgx::assign()</code> (see <a href="environment.html#sec-env-model" class="quarto-xref"><span>Section 13.5</span></a>). Do this on the last record of the problem, using the <code>FINAL_ROW</code> variable, so that it happens once</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>$TABLE</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span><span class="op">(</span>FINAL_ROW<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  mrgx<span class="op">::</span>assign<span class="op">(</span><span class="st">"hit_time"</span><span class="op">,</span> Rcpp<span class="op">::</span>wrap<span class="op">(</span>hit_time<span class="op">),</span> self<span class="op">);</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>mrgx::assign()</code> takes the name to use in the environment, the <code>R</code> object, and <code>self</code> so it knows which model it is working with.</p>
+</section>
+<section id="sec-adv-df" class="level3" data-number="14.4.2">
+<h3 data-number="14.4.2" class="anchored" data-anchor-id="sec-adv-df"><span class="header-section-number">14.4.2</span> Wrap several containers into a data frame</h3>
+<p>When you have several containers that are the same length and go together, you can bundle them into a data frame and assign that one object into the environment. We use <code>Rcpp::DataFrame::create()</code> and name each column with <code>Rcpp::Named()</code></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>$TABLE</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span><span class="op">(</span>FINAL_ROW<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  Rcpp<span class="op">::</span>DataFrame hits <span class="op">=</span> Rcpp<span class="op">::</span>DataFrame<span class="op">::</span>create<span class="op">(</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    Rcpp<span class="op">::</span>Named<span class="op">(</span><span class="st">"ID"</span><span class="op">)</span> <span class="op">=</span> Rcpp<span class="op">::</span>wrap<span class="op">(</span>hit_id<span class="op">),</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    Rcpp<span class="op">::</span>Named<span class="op">(</span><span class="st">"time"</span><span class="op">)</span> <span class="op">=</span> Rcpp<span class="op">::</span>wrap<span class="op">(</span>hit_time<span class="op">),</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    Rcpp<span class="op">::</span>Named<span class="op">(</span><span class="st">"cp"</span><span class="op">)</span> <span class="op">=</span> Rcpp<span class="op">::</span>wrap<span class="op">(</span>hit_cp<span class="op">)</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="op">);</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  mrgx<span class="op">::</span>assign<span class="op">(</span><span class="st">"hits"</span><span class="op">,</span> hits<span class="op">,</span> self<span class="op">);</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Putting that together with the model from above</p>
+<div class="cell" data-stem="adv-deque-df" data-annot="true">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">// inline/adv-deque-df.cpp</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>$PLUGIN mrgx</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>$GLOBAL</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> emax<span class="op">(</span><span class="dt">double</span> cp<span class="op">,</span> <span class="dt">double</span> emx<span class="op">,</span> <span class="dt">double</span> ec50<span class="op">,</span> <span class="dt">double</span> sig<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">double</span> x <span class="op">=</span> pow<span class="op">(</span>cp<span class="op">,</span> sig<span class="op">);</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> emx <span class="op">*</span> x <span class="op">/</span> <span class="op">(</span>pow<span class="op">(</span>ec50<span class="op">,</span> sig<span class="op">)</span> <span class="op">+</span> x<span class="op">);</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>std<span class="op">::</span>deque<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> hit_id<span class="op">;</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>std<span class="op">::</span>deque<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> hit_time<span class="op">;</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>std<span class="op">::</span>deque<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> hit_cp<span class="op">;</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> hit <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>$PREAMBLE</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>hit_id<span class="op">.</span>clear<span class="op">();</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>hit_time<span class="op">.</span>clear<span class="op">();</span></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>hit_cp<span class="op">.</span>clear<span class="op">();</span></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>$PARAM TVCL <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> V <span class="op">=</span> <span class="dv">20</span><span class="op">,</span> KA <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> EMX <span class="op">=</span> <span class="dv">100</span><span class="op">,</span> EC50 <span class="op">=</span> <span class="fl">1.5</span><span class="op">,</span> SIG <span class="op">=</span> <span class="dv">2</span><span class="op">,</span> THRESH <span class="op">=</span> <span class="dv">85</span></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>$OMEGA <span class="fl">0.3</span></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>$PKMODEL advan <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>$MAIN</span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> CL <span class="op">=</span> TVCL <span class="op">*</span> exp<span class="op">(</span>ETA<span class="op">(</span><span class="dv">1</span><span class="op">));</span></span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>$TABLE</span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>capture CP <span class="op">=</span> A2 <span class="op">/</span> V<span class="op">;</span></span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>capture RESP <span class="op">=</span> emax<span class="op">(</span>CP<span class="op">,</span> EMX<span class="op">,</span> EC50<span class="op">,</span> SIG<span class="op">);</span></span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span><span class="op">(</span>NEWIND <span class="op">&lt;=</span> <span class="dv">1</span><span class="op">)</span> hit <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span><span class="op">(!</span>hit <span class="op">&amp;&amp;</span> RESP <span class="op">&gt;=</span> THRESH<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>  hit <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a>  hit_id<span class="op">.</span>push_back<span class="op">(</span>ID<span class="op">);</span></span>
+<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a>  hit_time<span class="op">.</span>push_back<span class="op">(</span>TIME<span class="op">);</span></span>
+<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a>  hit_cp<span class="op">.</span>push_back<span class="op">(</span>CP<span class="op">);</span></span>
+<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-43"><a href="#cb12-43" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span><span class="op">(</span>FINAL_ROW<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-44"><a href="#cb12-44" aria-hidden="true" tabindex="-1"></a>  Rcpp<span class="op">::</span>DataFrame hits <span class="op">=</span> Rcpp<span class="op">::</span>DataFrame<span class="op">::</span>create<span class="op">(</span></span>
+<span id="cb12-45"><a href="#cb12-45" aria-hidden="true" tabindex="-1"></a>    Rcpp<span class="op">::</span>Named<span class="op">(</span><span class="st">"ID"</span><span class="op">)</span> <span class="op">=</span> Rcpp<span class="op">::</span>wrap<span class="op">(</span>hit_id<span class="op">),</span></span>
+<span id="cb12-46"><a href="#cb12-46" aria-hidden="true" tabindex="-1"></a>    Rcpp<span class="op">::</span>Named<span class="op">(</span><span class="st">"time"</span><span class="op">)</span> <span class="op">=</span> Rcpp<span class="op">::</span>wrap<span class="op">(</span>hit_time<span class="op">),</span></span>
+<span id="cb12-47"><a href="#cb12-47" aria-hidden="true" tabindex="-1"></a>    Rcpp<span class="op">::</span>Named<span class="op">(</span><span class="st">"cp"</span><span class="op">)</span> <span class="op">=</span> Rcpp<span class="op">::</span>wrap<span class="op">(</span>hit_cp<span class="op">)</span></span>
+<span id="cb12-48"><a href="#cb12-48" aria-hidden="true" tabindex="-1"></a>  <span class="op">);</span></span>
+<span id="cb12-49"><a href="#cb12-49" aria-hidden="true" tabindex="-1"></a>  mrgx<span class="op">::</span>assign<span class="op">(</span><span class="st">"hits"</span><span class="op">,</span> hits<span class="op">,</span> self<span class="op">);</span></span>
+<span id="cb12-50"><a href="#cb12-50" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="sec-adv-r-side" class="level3" data-number="14.4.3">
+<h3 data-number="14.4.3" class="anchored" data-anchor-id="sec-adv-r-side"><span class="header-section-number">14.4.3</span> Get the results on the <code>R</code> side</h3>
+<p>Run the simulation as usual. The data frame doesn’t show up in the output</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mread</span>(<span class="st">"inline/adv-deque-df.cpp"</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1234</span>)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  mod <span class="sc">%&gt;%</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">100</span>, <span class="at">ID =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mrgsim</span>(<span class="at">end =</span> <span class="dv">24</span>, <span class="at">delta =</span> <span class="fl">0.5</span>)</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(out)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>.   ID time        A1       A2       CP     RESP
+. 1  1  0.0   0.00000  0.00000 0.000000  0.00000
+. 2  1  0.0 100.00000  0.00000 0.000000  0.00000
+. 3  1  0.5  60.65307 39.01873 1.950936 62.84770
+. 4  1  1.0  36.78794 62.08514 3.104257 81.07082
+. 5  1  1.5  22.31302 75.48521 3.774260 86.35954
+. 6  1  2.0  13.53353 83.03141 4.151571 88.45298</code></pre>
+</div>
+</div>
+<p>but it is in the model environment, and you can get it from either the simulated output or the model with <code>env_get()</code></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">env_ls</span>(mod)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>.   object      class
+. 1   hits data.frame</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">env_get</span>(out, <span class="st">"hits"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>.   ID time       cp
+. 1  1  1.5 3.774260
+. 2  2  1.5 3.680620
+. 3  3  2.0 3.760430
+. 4  4  2.0 3.707068
+. 5  5  1.5 3.595072
+. 6  6  1.5 3.670717
+. 7  8  1.5 3.690902</code></pre>
+</div>
+</div>
+<p>Individuals that never reached the threshold have no row. You can see this by comparing with the number of individuals in the run, or by checking which IDs are missing</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">setdiff</span>(<span class="fu">unique</span>(out<span class="sc">$</span>ID), <span class="fu">env_get</span>(out, <span class="st">"hits"</span>)<span class="sc">$</span>ID)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. [1] 7</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Warning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>As we saw in <a href="environment.html#sec-env-write" class="quarto-xref"><span>Section 13.5.2</span></a>, the environment holds the result of the most recent run, not necessarily the run that generated the output object you are looking at. Pull out what you need right after you simulate.</p>
+</div>
+</div>
+<p>Since the result is an ordinary data frame, you can join it to the simulated data or to your input data set to do more with it</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>hits <span class="ot">&lt;-</span> <span class="fu">env_get</span>(out, <span class="st">"hits"</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>out <span class="sc">%&gt;%</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(time <span class="sc">==</span> <span class="dv">12</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(hits, <span class="at">by =</span> <span class="st">"ID"</span>, <span class="at">suffix =</span> <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"_hit"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(ID, time, CP, RESP, time_hit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. # A tibble: 8 × 5
+.      ID  time    CP  RESP time_hit
+.   &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;
+. 1     1    12 3.56   84.9      1.5
+. 2     2    12 2.64   75.6      1.5
+. 3     3    12 1.54   51.4      2  
+. 4     4    12 1.37   45.4      2  
+. 5     5    12 2.00   63.9      1.5
+. 6     6    12 2.56   74.4      1.5
+. 7     7    12 0.902  26.6     NA  
+. 8     8    12 2.73   76.8      1.5</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-adv-include" class="level2" data-number="14.5">
+<h2 data-number="14.5" class="anchored" data-anchor-id="sec-adv-include"><span class="header-section-number">14.5</span> Keep the code in a header file</h2>
+<p>The model is starting to have a lot of <code>C++</code> in it, and the code in <code>$GLOBAL</code> is the same for every model that wants to use <code>emax()</code>. A better arrangement is to put that code in a header file and bring it into the model with <code>$INCLUDE</code> (<a href="specification.html#sec-block-include" class="quarto-xref"><span>Section 2.2.27</span></a>). Here is a file called <code>emax.h</code> that is in the same directory as the model file</p>
+<div class="cell">
+<pre class="mrgsolvecode cell-code"><code>// advanced/emax.h
+#ifndef EMAX_H
+#define EMAX_H
+
+#include &lt;cmath&gt;
+
+inline double emax(double cp, double emx, double ec50, double sig) {
+  double x = std::pow(cp, sig);
+  return emx * x / (std::pow(ec50, sig) + x);
+}
+
+#endif</code></pre>
+</div>
+<p>and the model includes it</p>
+<div class="cell" data-stem="adv-include" data-outdir="advanced" data-annot="true">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co">// advanced/adv-include.cpp</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>$INCLUDE emax<span class="op">.</span>h</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>$PARAM CL <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> V <span class="op">=</span> <span class="dv">20</span><span class="op">,</span> KA <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> EMX <span class="op">=</span> <span class="dv">100</span><span class="op">,</span> EC50 <span class="op">=</span> <span class="fl">1.5</span><span class="op">,</span> SIG <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>$PKMODEL advan <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>$TABLE</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>capture CP <span class="op">=</span> A2 <span class="op">/</span> V<span class="op">;</span></span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>capture RESP <span class="op">=</span> emax<span class="op">(</span>CP<span class="op">,</span> EMX<span class="op">,</span> EC50<span class="op">,</span> SIG<span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mread</span>(<span class="st">"advanced/adv-include.cpp"</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>mod <span class="sc">%&gt;%</span> <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">100</span>) <span class="sc">%&gt;%</span> <span class="fu">mrgsim</span>(<span class="at">end =</span> <span class="dv">12</span>, <span class="at">delta =</span> <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. Model:  adv-include_cpp 
+. Dim:    5 x 6 
+. Time:   0 to 12 
+. ID:     1 
+.     ID time        A1    A2    CP  RESP
+. 1:   1    0 0.000e+00  0.00 0.000  0.00
+. 2:   1    0 1.000e+02  0.00 0.000  0.00
+. 3:   1    4 1.832e+00 84.25 4.213 88.75
+. 4:   1    8 3.355e-02 70.52 3.526 84.68
+. 5:   1   12 6.144e-04 57.77 2.888 78.76</code></pre>
+</div>
+</div>
+<p>There are good reasons to work this way</p>
+<ul>
+<li><strong>Reuse</strong>: the same header goes into every model that needs the function; you fix a bug or make an improvement once</li>
+<li><strong>Readability</strong>: the model file stays focused on the pharmacology; the mechanics are somewhere else</li>
+<li><strong>Tooling</strong>: in a <code>.h</code> file your editor gives you <code>C++</code> syntax highlighting, indentation and checking, which it can’t do for a block inside a model file</li>
+<li><strong>Testing</strong>: you can compile and test the header on its own, outside of <code>mrgsolve</code></li>
+<li><strong>Version control</strong>: the code has its own history, and a diff of the header is easy to read</li>
+</ul>
+<p><code>mrgsolve</code> also notices when a header listed in <code>$INCLUDE</code> changes (it keeps a checksum of the file) and rebuilds the model the next time you call <code>mread()</code>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Header files have to be under the model <code>project</code> directory and are listed without quotes. See <a href="specification.html#sec-block-include" class="quarto-xref"><span>Section 2.2.27</span></a> for the full list of requirements.</p>
+</div>
+</div>
+<p>Declarations that need a model’s attention at run time still have a job to do in the model file, and in this chapter that is <code>$PREAMBLE</code>, which initializes the containers, and <code>$TABLE</code>, which fills them and sends them to <code>R</code>. If we want to move <em>those</em> into a header too, we need something that bundles the data and the code that works on it. That is what the next section is about.</p>
+</section>
+<section id="sec-adv-class" class="level2" data-number="14.6">
+<h2 data-number="14.6" class="anchored" data-anchor-id="sec-adv-class"><span class="header-section-number">14.6</span> Bundle it with a class</h2>
+<p>The model above has several pieces that all belong together: three containers, a flag, code in <code>$PREAMBLE</code> to empty them and code in <code>$TABLE</code> to fill them. A <code>C++</code> class lets us bundle the data and the code that works on it into one object. The design we use has two parts</p>
+<ol type="1">
+<li>The object is declared <strong>once</strong>, in <code>$GLOBAL</code></li>
+<li>The object has a <code>reset()</code> method that we call at the start of every new individual, to make it as if we are starting over with a brand new object</li>
+</ol>
+<p>Because the one object lives for the whole simulation run, the <code>reset()</code> call is what keeps one individual’s bookkeeping from leaking into the next.</p>
+<section id="sec-adv-counter" class="level3" data-number="14.6.1">
+<h3 data-number="14.6.1" class="anchored" data-anchor-id="sec-adv-counter"><span class="header-section-number">14.6.1</span> A very simple counter</h3>
+<p>To see the design, start with something very small: count the number of records for which the concentration is above a threshold. The class goes in a header file, <code>counter.h</code>, which sits next to the model file (see <a href="#sec-adv-include" class="quarto-xref"><span>Section 14.5</span></a>)</p>
+<div class="cell">
+<pre class="mrgsolvecode cell-code"><code>// advanced/counter.h
+#ifndef COUNTER_H
+#define COUNTER_H
+
+class counter {
+public:
+  int n;
+
+  counter() { reset(); }
+
+  void reset() {
+    n = 0;
+  }
+
+  void update(double cp, double thresh) {
+    if(cp &gt; thresh) n++;
+  }
+};
+
+#endif</code></pre>
+</div>
+<p>The model brings the header in with <code>$INCLUDE</code>, declares the one object in <code>$GLOBAL</code>, and calls the methods from <code>$TABLE</code></p>
+<div class="cell" data-stem="adv-class" data-outdir="advanced" data-annot="true">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co">// advanced/adv-class.cpp</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>$INCLUDE counter<span class="op">.</span>h</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>$GLOBAL</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>counter cnt<span class="op">;</span></span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>$PARAM CL <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> V <span class="op">=</span> <span class="dv">20</span><span class="op">,</span> KA <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> THRESH <span class="op">=</span> <span class="dv">3</span></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>$PKMODEL advan <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>$MAIN</span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span><span class="op">(</span>NEWIND <span class="op">&lt;=</span> <span class="dv">1</span><span class="op">)</span> cnt<span class="op">.</span>reset<span class="op">();</span></span>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a>$TABLE</span>
+<span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a>capture CP <span class="op">=</span> A2 <span class="op">/</span> V<span class="op">;</span></span>
+<span id="cb28-17"><a href="#cb28-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-18"><a href="#cb28-18" aria-hidden="true" tabindex="-1"></a>cnt<span class="op">.</span>update<span class="op">(</span>CP<span class="op">,</span> THRESH<span class="op">);</span></span>
+<span id="cb28-19"><a href="#cb28-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-20"><a href="#cb28-20" aria-hidden="true" tabindex="-1"></a>capture N_ABOVE <span class="op">=</span> cnt<span class="op">.</span>n<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The pieces of the class</p>
+<ul>
+<li><code>class counter { ... };</code> defines a new type called <code>counter</code>. Note the semicolon after the closing brace.</li>
+<li><code>public:</code> means that code outside of the class (our <code>$TABLE</code>) can use the members that follow</li>
+<li><code>int n;</code> is the data the object holds</li>
+<li><code>counter() { reset(); }</code> is the <em>constructor</em>. It runs when the object is created, here when the model is loaded, and it simply calls <code>reset()</code> so the object always starts in a known state.</li>
+<li><code>reset()</code> puts the data back to its starting values. Anything the object keeps track of gets initialized here, and only here.</li>
+<li><code>update()</code> does the work for one record</li>
+</ul>
+<p>The header only defines the class (the blueprint). The line <code>counter cnt;</code> in <code>$GLOBAL</code> creates the one object. It is in <code>$GLOBAL</code>, so it is visible to all of the model blocks, just like the containers earlier.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A <code>struct</code> is the same thing as a class, except that its members are public unless you say otherwise. If you prefer, write <code>struct counter { ... };</code> and leave out <code>public:</code>.</p>
+</div>
+</div>
+<p>In <code>$MAIN</code>, <code>NEWIND &lt;= 1</code> is true for the first record of the problem and for the first record of every individual after that, so <code>cnt.reset()</code> is called once at the start of each <code>ID</code>. <code>$MAIN</code> is called before <code>$TABLE</code> on every record, so the object is ready when <code>update()</code> runs in <code>$TABLE</code>; there we call <code>update()</code> on every record and copy the current count into <code>N_ABOVE</code>. Declaring it with <code>capture</code> is all we need to do to see it in the output; no <code>mrgx</code> or environment is involved because we are reporting one number for every record.</p>
+<p>Here is a data set with three individuals who differ in clearance</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mread</span>(<span class="st">"advanced/adv-class.cpp"</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">ID =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">time =</span> <span class="dv">0</span>, <span class="at">amt =</span> <span class="dv">100</span>, <span class="at">evid =</span> <span class="dv">1</span>, <span class="at">cmt =</span> <span class="dv">1</span>)</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>data<span class="sc">$</span>CL <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">mrgsim</span>(mod, data, <span class="at">end =</span> <span class="dv">12</span>, <span class="at">delta =</span> <span class="dv">2</span>)</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a><span class="fu">as.data.frame</span>(out) <span class="sc">%&gt;%</span> <span class="fu">filter</span>(time <span class="sc">&gt;</span> <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>.    ID time           A1       A2       CP N_ABOVE
+. 1   1    2 1.353353e+01 83.68145 4.184073       1
+. 2   1    4 1.831564e+00 90.92531 4.546266       2
+. 3   1    6 2.478752e-01 88.02351 4.401176       3
+. 4   1    8 3.354626e-02 83.93798 4.196899       4
+. 5   1   10 4.539993e-03 79.87235 3.993617       5
+. 6   1   12 6.144212e-04 75.98073 3.799036       6
+. 7   2    2 1.353353e+01 81.00022 4.050011       1
+. 8   2    4 1.831564e+00 84.25422 4.212711       2
+. 9   2    6 2.478752e-01 77.71994 3.885997       3
+. 10  2    8 3.354626e-02 70.52469 3.526235       4
+. 11  2   10 4.539993e-03 63.84055 3.192028       5
+. 12  2   12 6.144212e-04 57.76900 2.888450       5
+. 13  3    2 1.353353e+01 75.93283 3.796641       1
+. 14  3    4 1.831564e+00 72.44493 3.622247       2
+. 15  3    6 2.478752e-01 60.70365 3.035183       3
+. 16  3    8 3.354626e-02 49.88817 2.494408       3
+. 17  3   10 4.539993e-03 40.87045 2.043522       3
+. 18  3   12 6.144212e-04 33.46534 1.673267       3</code></pre>
+</div>
+</div>
+<p>The count starts over at the first record of every individual. The individual with the lowest clearance (<code>ID</code> 1) spends the most records above the threshold and the individual with the highest clearance (<code>ID</code> 3) the fewest.</p>
+<p>If we leave out the reset, the same object is simply carried from one individual into the next</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Copy the model and header to a scratch directory, minus the reset</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>tmp <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"noreset"</span>)</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(tmp, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="fu">file.copy</span>(<span class="st">"advanced/counter.h"</span>, tmp, <span class="at">overwrite =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. [1] TRUE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>code <span class="ot">&lt;-</span> <span class="fu">readLines</span>(<span class="st">"advanced/adv-class.cpp"</span>)</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>code <span class="ot">&lt;-</span> code[<span class="sc">!</span><span class="fu">grepl</span>(<span class="st">"cnt.reset()"</span>, code, <span class="at">fixed =</span> <span class="cn">TRUE</span>)]</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>mod_noreset <span class="ot">&lt;-</span> <span class="fu">mread</span>(<span class="st">"adv-class-noreset"</span>, tmp, <span class="at">code =</span> <span class="fu">paste</span>(code, <span class="at">collapse =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>), <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a><span class="fu">mrgsim</span>(mod_noreset, data, <span class="at">end =</span> <span class="dv">12</span>, <span class="at">delta =</span> <span class="dv">2</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>() <span class="sc">%&gt;%</span> </span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(time <span class="sc">==</span> <span class="dv">12</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>.   ID time           A1       A2       CP N_ABOVE
+. 1  1   12 0.0006144212 75.98073 3.799036       6
+. 2  2   12 0.0006144212 57.76900 2.888450      11
+. 3  3   12 0.0006144212 33.46534 1.673267      14</code></pre>
+</div>
+</div>
+<p>The counts accumulate across individuals, which is the mistake <code>reset()</code> is there to prevent.</p>
+</section>
+<section id="sec-adv-class-next" class="level3" data-number="14.6.2">
+<h3 data-number="14.6.2" class="anchored" data-anchor-id="sec-adv-class-next"><span class="header-section-number">14.6.2</span> Next steps</h3>
+<p><em>To be written.</em> From here we will</p>
+<ul>
+<li>Replace the counter with the <code>hit</code> containers from the earlier example, so that <code>reset()</code> empties the deques for the individual and <code>update()</code> does the threshold test</li>
+<li>Add a method that returns the <code>Rcpp::DataFrame</code> for <code>R</code>, and call it from <code>$TABLE</code> on <code>FINAL_ROW</code></li>
+</ul>
+</section>
+</section>
+<section id="sec-adv-summary" class="level2" data-number="14.7">
+<h2 data-number="14.7" class="anchored" data-anchor-id="sec-adv-summary"><span class="header-section-number">14.7</span> Summary</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 38%">
+<col style="width: 27%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Where</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Define a function</td>
+<td><code>$GLOBAL</code></td>
+<td><code>double f(double x) { ... }</code></td>
+</tr>
+<tr class="even">
+<td>Declare a container</td>
+<td><code>$GLOBAL</code></td>
+<td><code>std::deque&lt;double&gt; x;</code></td>
+</tr>
+<tr class="odd">
+<td>Make it empty at the start of the run</td>
+<td><code>$PREAMBLE</code></td>
+<td><code>x.clear();</code></td>
+</tr>
+<tr class="even">
+<td>Add to it as the run progresses</td>
+<td><code>$MAIN</code>, <code>$TABLE</code></td>
+<td><code>x.push_back(value);</code></td>
+</tr>
+<tr class="odd">
+<td>Convert to an <code>R</code> vector</td>
+<td><code>$TABLE</code></td>
+<td><code>Rcpp::wrap(x)</code></td>
+</tr>
+<tr class="even">
+<td>Send to the model environment</td>
+<td><code>$TABLE</code> (<code>FINAL_ROW</code>)</td>
+<td><code>mrgx::assign("name", obj, self)</code></td>
+</tr>
+<tr class="odd">
+<td>Get it in <code>R</code></td>
+<td><code>R</code></td>
+<td><code>env_get(out, "name")</code></td>
+</tr>
+<tr class="even">
+<td>Report one value per record</td>
+<td><code>$TABLE</code></td>
+<td>declare with <code>capture</code></td>
+</tr>
+<tr class="odd">
+<td>Keep the <code>C++</code> out of the model file</td>
+<td>model file</td>
+<td><code>$INCLUDE file.h</code></td>
+</tr>
+</tbody>
+</table>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./environment.html" class="pagination-link" aria-label="The model environment">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">The model environment</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./mtime.html" class="pagination-link" aria-label="Modeled events">
+        <span class="nav-page-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Modeled events</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

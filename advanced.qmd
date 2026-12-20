@@ -71,18 +71,20 @@ double emax(double cp, double emx, double ec50, double sig) {
 
 $PARAM CL = 1, V = 20, KA = 1, EMX = 100, EC50 = 1.5, SIG = 2
 
-$CMT GUT CENT
-
-$ODE
-dxdt_GUT = -KA * GUT;
-dxdt_CENT = KA * GUT - (CL/V) * CENT;
+$PKMODEL advan = 2
 
 $TABLE
-double CP = CENT / V;
-double RESP = emax(CP, EMX, EC50, SIG);
-
-$CAPTURE CP RESP
+capture CP = A2 / V;
+capture RESP = emax(CP, EMX, EC50, SIG);
 ```
+
+The model is a one-compartment model with first-order absorption, written with
+`$PKMODEL advan = 2` (the `ADVAN2` closed-form solution) so we don't have to
+write any differential equations. The compartments are `A1` (the depot) and
+`A2` (the central compartment), so the concentration is `A2 / V`.
+Putting `capture` in front of a declaration (`capture CP = ...;`) creates
+the variable and adds it to the simulated output, so we don't need a separate
+`$CAPTURE` block.
 
 ```{r}
 mod <- mread("inline/adv-emax.cpp", quiet = TRUE)
@@ -96,8 +98,9 @@ mod %>%
 ### What gets globalized, and what doesn't {#sec-adv-globalize}
 
 You have probably noticed that variables created in model blocks can be used
-in other blocks. In `$TABLE` above, we created `CP` and `RESP`; they are plain
-`double` variables and we could use them later in a different block. This works
+in other blocks. In `$TABLE` above, we created `CP` and `RESP`; they are
+`double` variables (`capture` is a `double` that also goes into the output) and
+we could use them later in a different block. This works
 because `mrgsolve` finds the `double`, `int` and `bool` variables that you
 declare in your model code and _globalizes_ them: the declaration is moved
 to the global scope so the variable is visible everywhere in the model.
@@ -152,8 +155,8 @@ The deque earns its keep when you want to use it as a queue, say to hold
 a list of future doses and take them off the front as they come due. We use
 `std::deque` below so the same pattern works for that.
 
-To use a deque you have to include its header with `#include <deque>`; this is
-also a `$GLOBAL` job.
+Declare the container in `$GLOBAL`, as with the function, because `mrgsolve`
+won't globalize it for us.
 
 ::: {.callout-note}
 A container that is declared in `$GLOBAL` is a single object that is shared by
@@ -185,8 +188,6 @@ The plan is
 $PLUGIN mrgx
 
 $GLOBAL
-#include <deque>
-
 double emax(double cp, double emx, double ec50, double sig) {
   double x = pow(cp, sig);
   return emx * x / (pow(ec50, sig) + x);
@@ -205,22 +206,18 @@ hit_id.clear();
 hit_time.clear();
 hit_cp.clear();
 
-$PARAM CL = 1, V = 20, KA = 1, EMX = 100, EC50 = 1.5, SIG = 2, THRESH = 85
+$PARAM TVCL = 1, V = 20, KA = 1, EMX = 100, EC50 = 1.5, SIG = 2, THRESH = 85
 
 $OMEGA 0.3
 
-$CMT GUT CENT
+$PKMODEL advan = 2
 
 $MAIN
-double cl = CL * exp(ETA(1));
-
-$ODE
-dxdt_GUT = -KA * GUT;
-dxdt_CENT = KA * GUT - (cl/V) * CENT;
+double CL = TVCL * exp(ETA(1));
 
 $TABLE
-double CP = CENT / V;
-double RESP = emax(CP, EMX, EC50, SIG);
+capture CP = A2 / V;
+capture RESP = emax(CP, EMX, EC50, SIG);
 
 if(NEWIND <= 1) hit = false;
 
@@ -230,8 +227,6 @@ if(!hit && RESP >= THRESH) {
   hit_time.push_back(TIME);
   hit_cp.push_back(CP);
 }
-
-$CAPTURE CP RESP
 ```
 
 A few details about this model
@@ -272,7 +267,7 @@ how to convert the `C++` container into an `R` object, and where to put it so
 you can find it later.
 
 If the thing you want to report is a single number for every record, you don't
-need any of this: calculate it in `$TABLE` and add it to `$CAPTURE`. What
+need any of this: calculate it in `$TABLE` and declare it with `capture`. What
 follows is for the information that doesn't have that shape: it has a
 different length than the simulated output (one value per individual that
 hit the threshold, rather than one per record), or it only occurs
@@ -320,8 +315,6 @@ Putting that together with the model from above
 $PLUGIN mrgx
 
 $GLOBAL
-#include <deque>
-
 double emax(double cp, double emx, double ec50, double sig) {
   double x = pow(cp, sig);
   return emx * x / (pow(ec50, sig) + x);
@@ -337,22 +330,18 @@ hit_id.clear();
 hit_time.clear();
 hit_cp.clear();
 
-$PARAM CL = 1, V = 20, KA = 1, EMX = 100, EC50 = 1.5, SIG = 2, THRESH = 85
+$PARAM TVCL = 1, V = 20, KA = 1, EMX = 100, EC50 = 1.5, SIG = 2, THRESH = 85
 
 $OMEGA 0.3
 
-$CMT GUT CENT
+$PKMODEL advan = 2
 
 $MAIN
-double cl = CL * exp(ETA(1));
-
-$ODE
-dxdt_GUT = -KA * GUT;
-dxdt_CENT = KA * GUT - (cl/V) * CENT;
+double CL = TVCL * exp(ETA(1));
 
 $TABLE
-double CP = CENT / V;
-double RESP = emax(CP, EMX, EC50, SIG);
+capture CP = A2 / V;
+capture RESP = emax(CP, EMX, EC50, SIG);
 
 if(NEWIND <= 1) hit = false;
 
@@ -371,8 +360,6 @@ if(FINAL_ROW) {
   );
   mrgx::assign("hits", hits, self);
 }
-
-$CAPTURE CP RESP
 ```
 
 ### Get the results on the `R` side {#sec-adv-r-side}
@@ -436,8 +423,8 @@ to put that code in a header file and bring it into the model with `$INCLUDE`
 (@sec-block-include). Here is a file called `emax.h` that is in the same
 directory as the model file
 
-```{cat, engine.opts = list(file = "inline/emax.h"), class.source = "mrgsolvecode"}
-// inline/emax.h
+```{cat, engine.opts = list(file = "advanced/emax.h"), class.source = "mrgsolvecode"}
+// advanced/emax.h
 #ifndef EMAX_H
 #define EMAX_H
 
@@ -453,26 +440,20 @@ inline double emax(double cp, double emx, double ec50, double sig) {
 
 and the model includes it
 
-```{mread, stem = "adv-include", annot = TRUE}
+```{mread, stem = "adv-include", outdir = "advanced", annot = TRUE}
 $INCLUDE emax.h
 
 $PARAM CL = 1, V = 20, KA = 1, EMX = 100, EC50 = 1.5, SIG = 2
 
-$CMT GUT CENT
-
-$ODE
-dxdt_GUT = -KA * GUT;
-dxdt_CENT = KA * GUT - (CL/V) * CENT;
+$PKMODEL advan = 2
 
 $TABLE
-double CP = CENT / V;
-double RESP = emax(CP, EMX, EC50, SIG);
-
-$CAPTURE CP RESP
+capture CP = A2 / V;
+capture RESP = emax(CP, EMX, EC50, SIG);
 ```
 
 ```{r}
-mod <- mread("inline/adv-include.cpp", quiet = TRUE)
+mod <- mread("advanced/adv-include.cpp", quiet = TRUE)
 
 mod %>% ev(amt = 100) %>% mrgsim(end = 12, delta = 4)
 ```
@@ -504,26 +485,166 @@ the containers, and `$TABLE`, which fills them and sends them to `R`. If we want
 to move _those_ into a header too, we need something that bundles the data and
 the code that works on it. That is what the next section is about.
 
-## Bundle it with a `struct` {#sec-adv-struct}
+## Bundle it with a class {#sec-adv-class}
 
-_To be written._ The outline:
+The model above has several pieces that all belong together: three containers,
+a flag, code in `$PREAMBLE` to empty them and code in `$TABLE` to fill them. A
+`C++` class lets us bundle the data and the code that works on it into one
+object. The design we use has two parts
 
-- Define a `struct` in the header that owns the containers and has methods to
-  `init()` (called from `$PREAMBLE`), `update()` (called from `$TABLE`) and
-  `result()` (returns the `Rcpp::DataFrame` for `R`)
-- The model then holds a single global object and the model blocks are
-  reduced to one-line calls into it
+1. The object is declared __once__, in `$GLOBAL`
+1. The object has a `reset()` method that we call at the start of every new
+   individual, to make it as if we are starting over with a brand new object
+
+Because the one object lives for the whole simulation run, the `reset()` call is
+what keeps one individual's bookkeeping from leaking into the next.
+
+### A very simple counter {#sec-adv-counter}
+
+To see the design, start with something very small: count the number of
+records for which the concentration is above a threshold. The class goes in a
+header file, `counter.h`, which sits next to the model file (see
+@sec-adv-include)
+
+```{cat, engine.opts = list(file = "advanced/counter.h"), class.source = "mrgsolvecode"}
+// advanced/counter.h
+#ifndef COUNTER_H
+#define COUNTER_H
+
+class counter {
+public:
+  int n;
+
+  counter() { reset(); }
+
+  void reset() {
+    n = 0;
+  }
+
+  void update(double cp, double thresh) {
+    if(cp > thresh) n++;
+  }
+};
+
+#endif
+```
+
+The model brings the header in with `$INCLUDE`, declares the one object in
+`$GLOBAL`, and calls the methods from `$TABLE`
+
+```{mread, stem = "adv-class", outdir = "advanced", annot = TRUE}
+$INCLUDE counter.h
+
+$GLOBAL
+counter cnt;
+
+$PARAM CL = 1, V = 20, KA = 1, THRESH = 3
+
+$PKMODEL advan = 2
+
+$MAIN
+if(NEWIND <= 1) cnt.reset();
+
+$TABLE
+capture CP = A2 / V;
+
+cnt.update(CP, THRESH);
+
+capture N_ABOVE = cnt.n;
+```
+
+The pieces of the class
+
+- `class counter { ... };` defines a new type called `counter`. Note the
+  semicolon after the closing brace.
+- `public:` means that code outside of the class (our `$TABLE`) can use the
+  members that follow
+- `int n;` is the data the object holds
+- `counter() { reset(); }` is the _constructor_. It runs when the object is
+  created, here when the model is loaded, and it simply calls `reset()` so
+  the object always starts in a known state.
+- `reset()` puts the data back to its starting values. Anything the object
+  keeps track of gets initialized here, and only here.
+- `update()` does the work for one record
+
+The header only defines the class (the blueprint). The line `counter cnt;` in
+`$GLOBAL` creates the one object. It is in `$GLOBAL`, so it is visible to all of
+the model blocks, just like the containers earlier.
+
+::: {.callout-note}
+A `struct` is the same thing as a class, except that its members are public
+unless you say otherwise. If you prefer, write `struct counter { ... };` and
+leave out `public:`.
+:::
+
+In `$MAIN`, `NEWIND <= 1` is true for the first record of the problem and for
+the first record of every individual after that, so `cnt.reset()` is called
+once at the start of each `ID`. `$MAIN` is called before `$TABLE` on every
+record, so the object is ready when `update()` runs in `$TABLE`; there we call
+`update()` on every record and copy the current count into `N_ABOVE`. Declaring it
+with `capture` is all we need to do to see it in the output; no `mrgx` or environment is involved because we are reporting one
+number for every record.
+
+Here is a data set with three individuals who differ in clearance
+
+```{r}
+mod <- mread("advanced/adv-class.cpp", quiet = TRUE)
+
+data <- expand.grid(ID = 1:3, time = 0, amt = 100, evid = 1, cmt = 1)
+
+data$CL <- c(0.5, 1, 2)
+
+out <- mrgsim(mod, data, end = 12, delta = 2)
+
+as.data.frame(out) %>% filter(time > 0)
+```
+
+The count starts over at the first record of every individual. The individual
+with the lowest clearance (`ID` 1) spends the most records above the threshold
+and the individual with the highest clearance (`ID` 3) the fewest.
+
+If we leave out the reset, the same object is simply carried from one
+individual into the next
+
+```{r}
+# Copy the model and header to a scratch directory, minus the reset
+tmp <- file.path(tempdir(), "noreset")
+dir.create(tmp, showWarnings = FALSE)
+file.copy("advanced/counter.h", tmp, overwrite = TRUE)
+
+code <- readLines("advanced/adv-class.cpp")
+code <- code[!grepl("cnt.reset()", code, fixed = TRUE)]
+
+mod_noreset <- mread("adv-class-noreset", tmp, code = paste(code, collapse = "\n"), quiet = TRUE)
+
+mrgsim(mod_noreset, data, end = 12, delta = 2) %>% 
+  as.data.frame() %>% 
+  filter(time == 12)
+```
+
+The counts accumulate across individuals, which is the mistake `reset()` is
+there to prevent.
+
+### Next steps {#sec-adv-class-next}
+
+_To be written._ From here we will
+
+- Replace the counter with the `hit` containers from the earlier example, so
+  that `reset()` empties the deques for the individual and `update()` does the
+  threshold test
+- Add a method that returns the `Rcpp::DataFrame` for `R`, and call it from
+  `$TABLE` on `FINAL_ROW`
 
 ## Summary {#sec-adv-summary}
 
 | Task | Where | How |
 |------|-------|-----|
 | Define a function | `$GLOBAL` | `double f(double x) { ... }` |
-| Declare a container | `$GLOBAL` | `std::deque<double> x;` (and `#include <deque>`) |
+| Declare a container | `$GLOBAL` | `std::deque<double> x;` |
 | Make it empty at the start of the run | `$PREAMBLE` | `x.clear();` |
 | Add to it as the run progresses | `$MAIN`, `$TABLE` | `x.push_back(value);` |
 | Convert to an `R` vector | `$TABLE` | `Rcpp::wrap(x)` |
 | Send to the model environment | `$TABLE` (`FINAL_ROW`) | `mrgx::assign("name", obj, self)` |
 | Get it in `R` | `R` | `env_get(out, "name")` |
-| Report one value per record | `$TABLE` | just use `$CAPTURE` |
+| Report one value per record | `$TABLE` | declare with `capture` |
 | Keep the `C++` out of the model file | model file | `$INCLUDE file.h` |

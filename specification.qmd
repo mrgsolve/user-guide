@@ -984,7 +984,7 @@ Here, we set the simulation `end` time to 240, set the time difference between
 two adjacent time points to 0.25 time units, and request only the `RESP`
 compartment in the simulated output.
 
-### `$GLOBAL`
+### `$GLOBAL` {#sec-block-global}
 
 __Syntax__: C++  
 __Multiple allowed__: no
@@ -1446,7 +1446,7 @@ We can create a mrgsolve control stream that will import `THETA`, `OMEGA` and
 ```{mread, stem = "nmxml-1", annot = TRUE}
 $NMXML
 run = 1005
-project = path
+project = system.file("nonmem", package = "mrgsolve")
 root = "cppfile"
 
 olabels = c("ECL", "EVC", "EKA")

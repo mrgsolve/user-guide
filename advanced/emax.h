@@ -1,4 +1,4 @@
-// inline/emax.h
+// advanced/emax.h
 #ifndef EMAX_H
 #define EMAX_H
 

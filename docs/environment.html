@@ -68,7 +68,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./mtime.html" rel="next">
+<link href="./advanced.html" rel="next">
 <link href="./plugins.html" rel="prev">
 <link href="./images/MRG-Solve-Hex.png" rel="icon" type="image/png">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
@@ -232,26 +232,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./advanced.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Advanced model coding</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./mtime.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Modeled events</span></span></a>
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Modeled events</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./topics.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Topics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Topics</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./q-and-a.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Questions and answers</span></span></a>
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Questions and answers</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./install.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Installation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Installation</span></span></a>
   </div>
 </li>
         <li class="sidebar-item sidebar-item-section">
@@ -305,7 +311,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#sec-env-model" id="toc-sec-env-model" class="nav-link" data-scroll-target="#sec-env-model"><span class="header-section-number">13.5</span> Interacting with the environment from the model</a>
   <ul class="collapse">
   <li><a href="#reading-from-the-environment" id="toc-reading-from-the-environment" class="nav-link" data-scroll-target="#reading-from-the-environment"><span class="header-section-number">13.5.1</span> Reading from the environment</a></li>
-  <li><a href="#writing-to-the-environment" id="toc-writing-to-the-environment" class="nav-link" data-scroll-target="#writing-to-the-environment"><span class="header-section-number">13.5.2</span> Writing to the environment</a></li>
+  <li><a href="#sec-env-write" id="toc-sec-env-write" class="nav-link" data-scroll-target="#sec-env-write"><span class="header-section-number">13.5.2</span> Writing to the environment</a></li>
   </ul></li>
   <li><a href="#sec-env-together" id="toc-sec-env-together" class="nav-link" data-scroll-target="#sec-env-together"><span class="header-section-number">13.6</span> Putting it together</a></li>
   <li><a href="#sec-env-summary" id="toc-sec-env-summary" class="nav-link" data-scroll-target="#sec-env-summary"><span class="header-section-number">13.7</span> Summary</a></li>
@@ -384,7 +390,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">env_get_env</span>(mod)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>. &lt;environment: 0xa38943ab8&gt;</code></pre>
+<pre><code>. &lt;environment: 0x8b42117a8&gt;</code></pre>
 </div>
 </div>
 <p><code>env_get_env()</code> returns the environment itself, which is the same as <code>mod@envir</code>. Use <code>env_get()</code> to pull a single object out by name; it works like <code>base::get()</code>, so you get an error if the name is not found.</p>
@@ -556,13 +562,13 @@ Note
 <span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="fu">env_get</span>(mod, <span class="st">"draws"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>. [1]  1.19637690  0.11456167 -0.09478101</code></pre>
+<pre><code>. [1] -0.7968972 -0.4380058 -2.3440422</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">env_eval</span>(mod)</span>
 <span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a><span class="fu">env_get</span>(mod, <span class="st">"draws"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>. [1] -0.3136873 -1.4039706 -0.3471471</code></pre>
+<pre><code>. [1]  0.5245550  0.5642517 -0.1891379</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">env_eval</span>(mod, <span class="at">seed =</span> <span class="dv">123</span>)</span>
 <span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -767,8 +773,8 @@ Tip
 </div>
 </div>
 </section>
-<section id="writing-to-the-environment" class="level3" data-number="13.5.2">
-<h3 data-number="13.5.2" class="anchored" data-anchor-id="writing-to-the-environment"><span class="header-section-number">13.5.2</span> Writing to the environment</h3>
+<section id="sec-env-write" class="level3" data-number="13.5.2">
+<h3 data-number="13.5.2" class="anchored" data-anchor-id="sec-env-write"><span class="header-section-number">13.5.2</span> Writing to the environment</h3>
 <p>Use <code>mrgx::assign()</code> to send an object from the model to the environment. A convenient place to do this is on the last row of the simulation, using the <code>FINAL_ROW</code> variable. In this example, we record the final value of <code>CENT</code> and the largest value that the model saw along the way</p>
 <div class="cell" data-stem="env-write" data-annot="true">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb71"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="co">// inline/env-write.cpp</span></span>
@@ -1420,8 +1426,8 @@ Tip
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./mtime.html" class="pagination-link" aria-label="Modeled events">
-        <span class="nav-page-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Modeled events</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./advanced.html" class="pagination-link" aria-label="Advanced model coding">
+        <span class="nav-page-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Advanced model coding</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

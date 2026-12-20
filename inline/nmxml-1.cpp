@@ -1,6 +1,6 @@
 $NMXML
 run = 1005
-project = path
+project = system.file("nonmem", package = "mrgsolve")
 root = "cppfile"
 
 olabels = c("ECL", "EVC", "EKA")

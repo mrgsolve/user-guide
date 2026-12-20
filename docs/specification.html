@@ -261,26 +261,32 @@ window.Quarto = {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./advanced.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Advanced model coding</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./mtime.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Modeled events</span></span></a>
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Modeled events</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./topics.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Topics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Topics</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./q-and-a.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Questions and answers</span></span></a>
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Questions and answers</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./install.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Installation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Installation</span></span></a>
   </div>
 </li>
         <li class="sidebar-item sidebar-item-section">
@@ -344,7 +350,7 @@ window.Quarto = {
   <li><a href="#sec-block-omega" id="toc-sec-block-omega" class="nav-link" data-scroll-target="#sec-block-omega"><span class="header-section-number">2.2.18</span> <code>$OMEGA</code> &nbsp;</a></li>
   <li><a href="#sec-block-sigma" id="toc-sec-block-sigma" class="nav-link" data-scroll-target="#sec-block-sigma"><span class="header-section-number">2.2.19</span> <code>$SIGMA</code> &nbsp;</a></li>
   <li><a href="#sec-block-set" id="toc-sec-block-set" class="nav-link" data-scroll-target="#sec-block-set"><span class="header-section-number">2.2.20</span> <code>$SET</code></a></li>
-  <li><a href="#global" id="toc-global" class="nav-link" data-scroll-target="#global"><span class="header-section-number">2.2.21</span> <code>$GLOBAL</code></a></li>
+  <li><a href="#sec-block-global" id="toc-sec-block-global" class="nav-link" data-scroll-target="#sec-block-global"><span class="header-section-number">2.2.21</span> <code>$GLOBAL</code></a></li>
   <li><a href="#sec-block-pkmodel" id="toc-sec-block-pkmodel" class="nav-link" data-scroll-target="#sec-block-pkmodel"><span class="header-section-number">2.2.22</span> <code>$PKMODEL</code> &nbsp;</a></li>
   <li><a href="#sec-block-plugin" id="toc-sec-block-plugin" class="nav-link" data-scroll-target="#sec-block-plugin"><span class="header-section-number">2.2.23</span> <code>$PLUGIN</code> &nbsp;</a></li>
   <li><a href="#sec-block-theta" id="toc-sec-block-theta" class="nav-link" data-scroll-target="#sec-block-theta"><span class="header-section-number">2.2.24</span> <code>$THETA</code> &nbsp;</a></li>
@@ -600,7 +606,7 @@ window.Quarto = {
 <strong>Multiple allowed</strong>: yes<br>
 <strong>Options</strong>: <code>@annotated</code>, <code>@covariates</code></p>
 <p>Use this block to make notes about the model. There are no restrictions on the text that gets entered here. mrgsolve does not routinely process the text in any way, except when rendering the model as a document. Frequently, we write the text here in markdown format so that it will render nicely in the model document. But this is completely optional.</p>
-<p>See the annotated model in <a href="topics.html#sec-topic-annotated" class="quarto-xref"><span>Section 15.1</span></a> for an example.</p>
+<p>See the annotated model in <a href="topics.html#sec-topic-annotated" class="quarto-xref"><span>Section 16.1</span></a> for an example.</p>
 </section>
 <section id="sec-block-param" class="level3" data-number="2.2.4">
 <h3 data-number="2.2.4" class="anchored" data-anchor-id="sec-block-param"><span class="header-section-number">2.2.4</span> <code>$PARAM</code> &nbsp;</h3>
@@ -1059,8 +1065,8 @@ Tip
 </div>
 <p>Here, we set the simulation <code>end</code> time to 240, set the time difference between two adjacent time points to 0.25 time units, and request only the <code>RESP</code> compartment in the simulated output.</p>
 </section>
-<section id="global" class="level3" data-number="2.2.21">
-<h3 data-number="2.2.21" class="anchored" data-anchor-id="global"><span class="header-section-number">2.2.21</span> <code>$GLOBAL</code></h3>
+<section id="sec-block-global" class="level3" data-number="2.2.21">
+<h3 data-number="2.2.21" class="anchored" data-anchor-id="sec-block-global"><span class="header-section-number">2.2.21</span> <code>$GLOBAL</code></h3>
 <p><strong>Syntax</strong>: C++<br>
 <strong>Multiple allowed</strong>: no</p>
 <p>The <code>$GLOBAL</code> block is for writing <code>C++</code> code that is outside of <code>$MAIN</code>, <code>$ODE</code>, and <code>$TABLE</code>.</p>
@@ -1392,7 +1398,7 @@ This makes sure the ratio between the two is taken first, before any other opera
 <span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a> </span>
 <span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a>$NMXML</span>
 <span id="cb77-4"><a href="#cb77-4" aria-hidden="true" tabindex="-1"></a>run <span class="op">=</span> <span class="dv">1005</span></span>
-<span id="cb77-5"><a href="#cb77-5" aria-hidden="true" tabindex="-1"></a>project <span class="op">=</span> path</span>
+<span id="cb77-5"><a href="#cb77-5" aria-hidden="true" tabindex="-1"></a>project <span class="op">=</span> system<span class="op">.</span>file<span class="op">(</span><span class="st">"nonmem"</span><span class="op">,</span> package <span class="op">=</span> <span class="st">"mrgsolve"</span><span class="op">)</span></span>
 <span id="cb77-6"><a href="#cb77-6" aria-hidden="true" tabindex="-1"></a>root <span class="op">=</span> <span class="st">"cppfile"</span></span>
 <span id="cb77-7"><a href="#cb77-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb77-8"><a href="#cb77-8" aria-hidden="true" tabindex="-1"></a>olabels <span class="op">=</span> c<span class="op">(</span><span class="st">"ECL"</span><span class="op">,</span> <span class="st">"EVC"</span><span class="op">,</span> <span class="st">"EKA"</span><span class="op">)</span></span>
@@ -1427,7 +1433,7 @@ This makes sure the ratio between the two is taken first, before any other opera
 . ---------------  source: nmxml-1.cpp  ---------------
 . 
 .   project: /Users/kyleb/git...-guide/inline
-.   shared object: nmxml-1.cpp-so-f91740fa844f &lt;not loaded&gt;
+.   shared object: nmxml-1.cpp-so-1591537fafbca &lt;not loaded&gt;
 . 
 .   time:          start: 0 end: 96 delta: 4
 .                  add: &lt;none&gt;
@@ -1438,7 +1444,7 @@ This makes sure the ratio between the two is taken first, before any other opera
 .   omega:         3x3 
 .   sigma:         2x2 
 . 
-.   solver:        rtol: 1e-08 atol: 1e-08 itol: 1 (scalar)
+.   lsoda:         rtol: 1e-08 atol: 1e-08 itol: 1 (scalar)
 . ------------------------------------------------------</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb80"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a><span class="fu">param</span>(mod)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -2080,27 +2086,28 @@ The infusion duration is only set via <code>D_CMT</code> when <code>rate</code> 
 <span id="cb124-37"><a href="#cb124-37" aria-hidden="true" tabindex="-1"></a>CHECK_MODELED_INFUSIONS</span>
 <span id="cb124-38"><a href="#cb124-38" aria-hidden="true" tabindex="-1"></a>FINAL_ROW</span>
 <span id="cb124-39"><a href="#cb124-39" aria-hidden="true" tabindex="-1"></a>FINAL_IROW</span>
-<span id="cb124-40"><a href="#cb124-40" aria-hidden="true" tabindex="-1"></a>AMT</span>
-<span id="cb124-41"><a href="#cb124-41" aria-hidden="true" tabindex="-1"></a>CMT</span>
-<span id="cb124-42"><a href="#cb124-42" aria-hidden="true" tabindex="-1"></a>II</span>
-<span id="cb124-43"><a href="#cb124-43" aria-hidden="true" tabindex="-1"></a>SS</span>
-<span id="cb124-44"><a href="#cb124-44" aria-hidden="true" tabindex="-1"></a>ADDL</span>
-<span id="cb124-45"><a href="#cb124-45" aria-hidden="true" tabindex="-1"></a>RATE</span>
-<span id="cb124-46"><a href="#cb124-46" aria-hidden="true" tabindex="-1"></a>THETA</span>
-<span id="cb124-47"><a href="#cb124-47" aria-hidden="true" tabindex="-1"></a>pred_CL</span>
-<span id="cb124-48"><a href="#cb124-48" aria-hidden="true" tabindex="-1"></a>pred_VC</span>
-<span id="cb124-49"><a href="#cb124-49" aria-hidden="true" tabindex="-1"></a>pred_V</span>
-<span id="cb124-50"><a href="#cb124-50" aria-hidden="true" tabindex="-1"></a>pred_V2</span>
-<span id="cb124-51"><a href="#cb124-51" aria-hidden="true" tabindex="-1"></a>pred_KA</span>
-<span id="cb124-52"><a href="#cb124-52" aria-hidden="true" tabindex="-1"></a>pred_Q</span>
-<span id="cb124-53"><a href="#cb124-53" aria-hidden="true" tabindex="-1"></a>pred_VP</span>
-<span id="cb124-54"><a href="#cb124-54" aria-hidden="true" tabindex="-1"></a>pred_V3</span>
-<span id="cb124-55"><a href="#cb124-55" aria-hidden="true" tabindex="-1"></a>double</span>
-<span id="cb124-56"><a href="#cb124-56" aria-hidden="true" tabindex="-1"></a>int</span>
-<span id="cb124-57"><a href="#cb124-57" aria-hidden="true" tabindex="-1"></a>bool</span>
-<span id="cb124-58"><a href="#cb124-58" aria-hidden="true" tabindex="-1"></a>capture</span>
-<span id="cb124-59"><a href="#cb124-59" aria-hidden="true" tabindex="-1"></a>until</span>
-<span id="cb124-60"><a href="#cb124-60" aria-hidden="true" tabindex="-1"></a>now</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb124-40"><a href="#cb124-40" aria-hidden="true" tabindex="-1"></a>FINAL_ITIME</span>
+<span id="cb124-41"><a href="#cb124-41" aria-hidden="true" tabindex="-1"></a>AMT</span>
+<span id="cb124-42"><a href="#cb124-42" aria-hidden="true" tabindex="-1"></a>CMT</span>
+<span id="cb124-43"><a href="#cb124-43" aria-hidden="true" tabindex="-1"></a>II</span>
+<span id="cb124-44"><a href="#cb124-44" aria-hidden="true" tabindex="-1"></a>SS</span>
+<span id="cb124-45"><a href="#cb124-45" aria-hidden="true" tabindex="-1"></a>ADDL</span>
+<span id="cb124-46"><a href="#cb124-46" aria-hidden="true" tabindex="-1"></a>RATE</span>
+<span id="cb124-47"><a href="#cb124-47" aria-hidden="true" tabindex="-1"></a>THETA</span>
+<span id="cb124-48"><a href="#cb124-48" aria-hidden="true" tabindex="-1"></a>pred_CL</span>
+<span id="cb124-49"><a href="#cb124-49" aria-hidden="true" tabindex="-1"></a>pred_VC</span>
+<span id="cb124-50"><a href="#cb124-50" aria-hidden="true" tabindex="-1"></a>pred_V</span>
+<span id="cb124-51"><a href="#cb124-51" aria-hidden="true" tabindex="-1"></a>pred_V2</span>
+<span id="cb124-52"><a href="#cb124-52" aria-hidden="true" tabindex="-1"></a>pred_KA</span>
+<span id="cb124-53"><a href="#cb124-53" aria-hidden="true" tabindex="-1"></a>pred_Q</span>
+<span id="cb124-54"><a href="#cb124-54" aria-hidden="true" tabindex="-1"></a>pred_VP</span>
+<span id="cb124-55"><a href="#cb124-55" aria-hidden="true" tabindex="-1"></a>pred_V3</span>
+<span id="cb124-56"><a href="#cb124-56" aria-hidden="true" tabindex="-1"></a>double</span>
+<span id="cb124-57"><a href="#cb124-57" aria-hidden="true" tabindex="-1"></a>int</span>
+<span id="cb124-58"><a href="#cb124-58" aria-hidden="true" tabindex="-1"></a>bool</span>
+<span id="cb124-59"><a href="#cb124-59" aria-hidden="true" tabindex="-1"></a>capture</span>
+<span id="cb124-60"><a href="#cb124-60" aria-hidden="true" tabindex="-1"></a>until</span>
+<span id="cb124-61"><a href="#cb124-61" aria-hidden="true" tabindex="-1"></a>now</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Other reserved words depend on the compartment names in your model. For example, if you have a compartment called <code>CENT</code> in the model, then the following will be reserved</p>
 <div class="cell">
