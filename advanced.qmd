@@ -689,15 +689,155 @@ real advantages that grow as the bookkeeping gets more involved
   `$INCLUDE`, and you can create more than one object from the same class (say,
   one counter per threshold), each with its own independent data.
 
-### Next steps {#sec-adv-class-next}
+### Wrap the accumulation in a class {#sec-adv-class-hits}
 
-_To be written._ From here we will
+Now we can do what we promised: take the `hit` flag and the three deques from
+@sec-adv-example and put them in a class. There is one new idea. The earlier
+model got `ID` and `TIME` from the model blocks and passed the values to
+`push_back()`. Inside a class method, those aren't automatically in scope. What
+_is_ available in every model block is `self`, the object that holds the
+current state of the problem (the current `ID`, `TIME`, and so on). We give
+the class a spot to keep it
 
-- Replace the counter with the `hit` containers from the earlier example, so
-  that `reset()` empties the deques for the individual and `update()` does the
-  threshold test
-- Add a method that returns the `Rcpp::DataFrame` for `R`, and call it from
-  `$TABLE` on `FINAL_ROW`
+- `init()` takes `self` as an argument and stores a __pointer__ to it in a
+  member, `Self`. It is called once at the start of the run, from `$PREAMBLE`,
+  and it also empties the containers.
+- `reset()` takes no arguments; it is called at the start of every individual
+  and puts the per-individual state back to its starting value.
+- `update()` uses that pointer to look up the current time and ID when it
+  needs them, so we only have to pass in the things that the model computes
+
+The header
+
+```{mread, stem = "hit_tracker", ext = "h", outdir = "advanced", annot = TRUE}
+#ifndef HIT_TRACKER_H
+#define HIT_TRACKER_H
+
+class hit_tracker {
+public:
+  // Pointer to the model's `self` object; set in init()
+  databox* Self;
+
+  bool hit;
+  std::deque<double> id;
+  std::deque<double> time;
+  std::deque<double> cp;
+
+  hit_tracker() : Self(nullptr) { reset(); }
+
+  // Start of the run: store `self` and empty the containers
+  void init(databox& self_) {
+    Self = &self_;
+    id.clear();
+    time.clear();
+    cp.clear();
+    reset();
+  }
+
+  // Start of a new individual: forget what we have seen
+  void reset() { hit = false; }
+
+  // Record the first time the response reaches the threshold
+  void update(double conc, double resp, double thresh) {
+    if(hit || resp < thresh) return;
+    hit = true;
+    id.push_back(Self->id);
+    time.push_back(Self->time);
+    cp.push_back(conc);
+  }
+
+  Rcpp::DataFrame df() {
+    return Rcpp::DataFrame::create(
+      Rcpp::Named("ID") = Rcpp::wrap(id),
+      Rcpp::Named("time") = Rcpp::wrap(time),
+      Rcpp::Named("cp") = Rcpp::wrap(cp)
+    );
+  }
+
+  // Send the data frame to the model environment
+  void assign(const std::string& name) {
+    mrgx::assign(name, df(), *Self);
+  }
+};
+
+#endif
+```
+
+`databox` is the type of `self`, so `databox& self_` in `init()` is a
+reference to the model's `self`, and `databox* Self` is a pointer to the same
+object. We store the address with `&self_`, and reach `ID` and `TIME` with
+`Self->id` and `Self->time`.
+
+The `assign()` method calls `df()` and sends the result to the model
+environment with `mrgx::assign()`. It uses the stored pointer (`*Self`) for the
+model argument, so the `$TABLE` code doesn't have to pass `self` again.
+
+The model is now very short. Notice that `emax()` comes in from `emax.h` and
+that the containers, the flag and the data frame code are all gone
+
+```{mread, stem = "adv-hit-tracker", outdir = "advanced", annot = TRUE}
+$PLUGIN mrgx
+
+$INCLUDE emax.h, hit_tracker.h
+
+$GLOBAL
+hit_tracker hits;
+
+$PREAMBLE
+hits.init(self);
+
+$PARAM TVCL = 1, V = 20, KA = 1, EMX = 100, EC50 = 1.5, SIG = 2, THRESH = 85
+
+$OMEGA 0.3
+
+$PKMODEL advan = 2
+
+$MAIN
+double CL = TVCL * exp(ETA(1));
+
+if(NEWIND <= 1) hits.reset();
+
+$TABLE
+capture CP = A2 / V;
+capture RESP = emax(CP, EMX, EC50, SIG);
+
+hits.update(CP, RESP, THRESH);
+
+if(FINAL_ROW) hits.assign("hits");
+```
+
+The resetting logic now lives in two methods with distinct jobs. `$PREAMBLE`
+calls `init()` once per run, so one run doesn't stack on the last. `reset()` is
+called for every new individual and only resets the per-individual state: the
+`hit` flag.
+We don't empty the deques there because that would throw away the hits we
+collected from the individuals before.
+
+::: {.callout-note}
+The stored pointer is only valid while the model object it came from is alive.
+That is fine here, because we store it with `init(self)` at the start of
+the run and only use it during the run. Don't use it after the run is
+over.
+:::
+
+Run it the same way as before
+
+```{r}
+mod <- mread("advanced/adv-hit-tracker.cpp", quiet = TRUE)
+
+set.seed(1234)
+
+out <-
+  mod %>%
+  ev(amt = 100, ID = 1:8) %>%
+  mrgsim(end = 24, delta = 0.5)
+
+env_get(out, "hits")
+```
+
+This is the same information we collected with the global containers, but
+the model file only has to say when to `reset()`, when to `update()` and when to
+hand the results to `R`.
 
 ## Summary {#sec-adv-summary}
 
@@ -705,10 +845,11 @@ _To be written._ From here we will
 |------|-------|-----|
 | Define a function | `$GLOBAL` | `double f(double x) { ... }` |
 | Declare a container | `$GLOBAL` | `std::deque<double> x;` |
-| Make it empty at the start of the run | `$PREAMBLE` | `x.clear();` |
+| Make it empty at the start of the run | `$PREAMBLE` | `x.clear();` (or `obj.init(self);`) |
 | Add to it as the run progresses | `$MAIN`, `$TABLE` | `x.push_back(value);` |
 | Convert to an `R` vector | `$TABLE` | `Rcpp::wrap(x)` |
 | Send to the model environment | `$TABLE` (`FINAL_ROW`) | `mrgx::assign("name", obj, self)` |
 | Get it in `R` | `R` | `env_get(out, "name")` |
 | Report one value per record | `$TABLE` | declare with `capture` |
 | Keep the `C++` out of the model file | model file | `$INCLUDE file.h` |
+| Give a class access to `self` | `$PREAMBLE` | `obj.init(self);` with `databox* Self` stored in the class |

@@ -340,7 +340,7 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#sec-adv-counter" id="toc-sec-adv-counter" class="nav-link" data-scroll-target="#sec-adv-counter"><span class="header-section-number">14.6.1</span> A very simple counter</a></li>
   <li><a href="#sec-adv-class-why" id="toc-sec-adv-class-why" class="nav-link" data-scroll-target="#sec-adv-class-why"><span class="header-section-number">14.6.2</span> Why use a class?</a></li>
-  <li><a href="#sec-adv-class-next" id="toc-sec-adv-class-next" class="nav-link" data-scroll-target="#sec-adv-class-next"><span class="header-section-number">14.6.3</span> Next steps</a></li>
+  <li><a href="#sec-adv-class-hits" id="toc-sec-adv-class-hits" class="nav-link" data-scroll-target="#sec-adv-class-hits"><span class="header-section-number">14.6.3</span> Wrap the accumulation in a class</a></li>
   </ul></li>
   <li><a href="#sec-adv-summary" id="toc-sec-adv-summary" class="nav-link" data-scroll-target="#sec-adv-summary"><span class="header-section-number">14.7</span> Summary</a></li>
   </ul>
@@ -1003,13 +1003,143 @@ Note
 <li><strong>You can reuse it.</strong> The same header can be used by other models with <code>$INCLUDE</code>, and you can create more than one object from the same class (say, one counter per threshold), each with its own independent data.</li>
 </ul>
 </section>
-<section id="sec-adv-class-next" class="level3" data-number="14.6.3">
-<h3 data-number="14.6.3" class="anchored" data-anchor-id="sec-adv-class-next"><span class="header-section-number">14.6.3</span> Next steps</h3>
-<p><em>To be written.</em> From here we will</p>
+<section id="sec-adv-class-hits" class="level3" data-number="14.6.3">
+<h3 data-number="14.6.3" class="anchored" data-anchor-id="sec-adv-class-hits"><span class="header-section-number">14.6.3</span> Wrap the accumulation in a class</h3>
+<p>Now we can do what we promised: take the <code>hit</code> flag and the three deques from <a href="#sec-adv-example" class="quarto-xref"><span>Section 14.3</span></a> and put them in a class. There is one new idea. The earlier model got <code>ID</code> and <code>TIME</code> from the model blocks and passed the values to <code>push_back()</code>. Inside a class method, those aren’t automatically in scope. What <em>is</em> available in every model block is <code>self</code>, the object that holds the current state of the problem (the current <code>ID</code>, <code>TIME</code>, and so on). We give the class a spot to keep it</p>
 <ul>
-<li>Replace the counter with the <code>hit</code> containers from the earlier example, so that <code>reset()</code> empties the deques for the individual and <code>update()</code> does the threshold test</li>
-<li>Add a method that returns the <code>Rcpp::DataFrame</code> for <code>R</code>, and call it from <code>$TABLE</code> on <code>FINAL_ROW</code></li>
+<li><code>init()</code> takes <code>self</code> as an argument and stores a <strong>pointer</strong> to it in a member, <code>Self</code>. It is called once at the start of the run, from <code>$PREAMBLE</code>, and it also empties the containers.</li>
+<li><code>reset()</code> takes no arguments; it is called at the start of every individual and puts the per-individual state back to its starting value.</li>
+<li><code>update()</code> uses that pointer to look up the current time and ID when it needs them, so we only have to pass in the things that the model computes</li>
 </ul>
+<p>The header</p>
+<div class="cell" data-stem="hit_tracker" data-ext="h" data-outdir="advanced" data-annot="true">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="co">// advanced/hit_tracker.h</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#ifndef HIT_TRACKER_H</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#define HIT_TRACKER_H</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>class hit_tracker <span class="op">{</span></span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>public<span class="op">:</span></span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Pointer to the model's `self` object; set in init()</span></span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a>  databox<span class="op">*</span> Self<span class="op">;</span></span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">bool</span> hit<span class="op">;</span></span>
+<span id="cb36-12"><a href="#cb36-12" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>deque<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> id<span class="op">;</span></span>
+<span id="cb36-13"><a href="#cb36-13" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>deque<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> time<span class="op">;</span></span>
+<span id="cb36-14"><a href="#cb36-14" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>deque<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> cp<span class="op">;</span></span>
+<span id="cb36-15"><a href="#cb36-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-16"><a href="#cb36-16" aria-hidden="true" tabindex="-1"></a>  hit_tracker<span class="op">()</span> <span class="op">:</span> Self<span class="op">(</span><span class="kw">nullptr</span><span class="op">)</span> <span class="op">{</span> reset<span class="op">();</span> <span class="op">}</span></span>
+<span id="cb36-17"><a href="#cb36-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-18"><a href="#cb36-18" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Start of the run: store `self` and empty the containers</span></span>
+<span id="cb36-19"><a href="#cb36-19" aria-hidden="true" tabindex="-1"></a>  <span class="dt">void</span> init<span class="op">(</span>databox<span class="op">&amp;</span> self_<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb36-20"><a href="#cb36-20" aria-hidden="true" tabindex="-1"></a>    Self <span class="op">=</span> <span class="op">&amp;</span>self_<span class="op">;</span></span>
+<span id="cb36-21"><a href="#cb36-21" aria-hidden="true" tabindex="-1"></a>    id<span class="op">.</span>clear<span class="op">();</span></span>
+<span id="cb36-22"><a href="#cb36-22" aria-hidden="true" tabindex="-1"></a>    time<span class="op">.</span>clear<span class="op">();</span></span>
+<span id="cb36-23"><a href="#cb36-23" aria-hidden="true" tabindex="-1"></a>    cp<span class="op">.</span>clear<span class="op">();</span></span>
+<span id="cb36-24"><a href="#cb36-24" aria-hidden="true" tabindex="-1"></a>    reset<span class="op">();</span></span>
+<span id="cb36-25"><a href="#cb36-25" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb36-26"><a href="#cb36-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-27"><a href="#cb36-27" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Start of a new individual: forget what we have seen</span></span>
+<span id="cb36-28"><a href="#cb36-28" aria-hidden="true" tabindex="-1"></a>  <span class="dt">void</span> reset<span class="op">()</span> <span class="op">{</span> hit <span class="op">=</span> <span class="kw">false</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb36-29"><a href="#cb36-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-30"><a href="#cb36-30" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Record the first time the response reaches the threshold</span></span>
+<span id="cb36-31"><a href="#cb36-31" aria-hidden="true" tabindex="-1"></a>  <span class="dt">void</span> update<span class="op">(</span><span class="dt">double</span> conc<span class="op">,</span> <span class="dt">double</span> resp<span class="op">,</span> <span class="dt">double</span> thresh<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb36-32"><a href="#cb36-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span><span class="op">(</span>hit <span class="op">||</span> resp <span class="op">&lt;</span> thresh<span class="op">)</span> <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb36-33"><a href="#cb36-33" aria-hidden="true" tabindex="-1"></a>    hit <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb36-34"><a href="#cb36-34" aria-hidden="true" tabindex="-1"></a>    id<span class="op">.</span>push_back<span class="op">(</span>Self<span class="op">-&gt;</span>id<span class="op">);</span></span>
+<span id="cb36-35"><a href="#cb36-35" aria-hidden="true" tabindex="-1"></a>    time<span class="op">.</span>push_back<span class="op">(</span>Self<span class="op">-&gt;</span>time<span class="op">);</span></span>
+<span id="cb36-36"><a href="#cb36-36" aria-hidden="true" tabindex="-1"></a>    cp<span class="op">.</span>push_back<span class="op">(</span>conc<span class="op">);</span></span>
+<span id="cb36-37"><a href="#cb36-37" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb36-38"><a href="#cb36-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-39"><a href="#cb36-39" aria-hidden="true" tabindex="-1"></a>  Rcpp<span class="op">::</span>DataFrame df<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb36-40"><a href="#cb36-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Rcpp<span class="op">::</span>DataFrame<span class="op">::</span>create<span class="op">(</span></span>
+<span id="cb36-41"><a href="#cb36-41" aria-hidden="true" tabindex="-1"></a>      Rcpp<span class="op">::</span>Named<span class="op">(</span><span class="st">"ID"</span><span class="op">)</span> <span class="op">=</span> Rcpp<span class="op">::</span>wrap<span class="op">(</span>id<span class="op">),</span></span>
+<span id="cb36-42"><a href="#cb36-42" aria-hidden="true" tabindex="-1"></a>      Rcpp<span class="op">::</span>Named<span class="op">(</span><span class="st">"time"</span><span class="op">)</span> <span class="op">=</span> Rcpp<span class="op">::</span>wrap<span class="op">(</span>time<span class="op">),</span></span>
+<span id="cb36-43"><a href="#cb36-43" aria-hidden="true" tabindex="-1"></a>      Rcpp<span class="op">::</span>Named<span class="op">(</span><span class="st">"cp"</span><span class="op">)</span> <span class="op">=</span> Rcpp<span class="op">::</span>wrap<span class="op">(</span>cp<span class="op">)</span></span>
+<span id="cb36-44"><a href="#cb36-44" aria-hidden="true" tabindex="-1"></a>    <span class="op">);</span></span>
+<span id="cb36-45"><a href="#cb36-45" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb36-46"><a href="#cb36-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-47"><a href="#cb36-47" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Send the data frame to the model environment</span></span>
+<span id="cb36-48"><a href="#cb36-48" aria-hidden="true" tabindex="-1"></a>  <span class="dt">void</span> assign<span class="op">(</span><span class="dt">const</span> std<span class="op">::</span>string<span class="op">&amp;</span> name<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb36-49"><a href="#cb36-49" aria-hidden="true" tabindex="-1"></a>    mrgx<span class="op">::</span>assign<span class="op">(</span>name<span class="op">,</span> df<span class="op">(),</span> <span class="op">*</span>Self<span class="op">);</span></span>
+<span id="cb36-50"><a href="#cb36-50" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb36-51"><a href="#cb36-51" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb36-52"><a href="#cb36-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-53"><a href="#cb36-53" aria-hidden="true" tabindex="-1"></a><span class="pp">#endif</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>databox</code> is the type of <code>self</code>, so <code>databox&amp; self_</code> in <code>init()</code> is a reference to the model’s <code>self</code>, and <code>databox* Self</code> is a pointer to the same object. We store the address with <code>&amp;self_</code>, and reach <code>ID</code> and <code>TIME</code> with <code>Self-&gt;id</code> and <code>Self-&gt;time</code>.</p>
+<p>The <code>assign()</code> method calls <code>df()</code> and sends the result to the model environment with <code>mrgx::assign()</code>. It uses the stored pointer (<code>*Self</code>) for the model argument, so the <code>$TABLE</code> code doesn’t have to pass <code>self</code> again.</p>
+<p>The model is now very short. Notice that <code>emax()</code> comes in from <code>emax.h</code> and that the containers, the flag and the data frame code are all gone</p>
+<div class="cell" data-stem="adv-hit-tracker" data-outdir="advanced" data-annot="true">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co">// advanced/adv-hit-tracker.cpp</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a> </span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>$PLUGIN mrgx</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>$INCLUDE emax<span class="op">.</span>h<span class="op">,</span> hit_tracker<span class="op">.</span>h</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>$GLOBAL</span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a>hit_tracker hits<span class="op">;</span></span>
+<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-10"><a href="#cb37-10" aria-hidden="true" tabindex="-1"></a>$PREAMBLE</span>
+<span id="cb37-11"><a href="#cb37-11" aria-hidden="true" tabindex="-1"></a>hits<span class="op">.</span>init<span class="op">(</span>self<span class="op">);</span></span>
+<span id="cb37-12"><a href="#cb37-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-13"><a href="#cb37-13" aria-hidden="true" tabindex="-1"></a>$PARAM TVCL <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> V <span class="op">=</span> <span class="dv">20</span><span class="op">,</span> KA <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> EMX <span class="op">=</span> <span class="dv">100</span><span class="op">,</span> EC50 <span class="op">=</span> <span class="fl">1.5</span><span class="op">,</span> SIG <span class="op">=</span> <span class="dv">2</span><span class="op">,</span> THRESH <span class="op">=</span> <span class="dv">85</span></span>
+<span id="cb37-14"><a href="#cb37-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-15"><a href="#cb37-15" aria-hidden="true" tabindex="-1"></a>$OMEGA <span class="fl">0.3</span></span>
+<span id="cb37-16"><a href="#cb37-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-17"><a href="#cb37-17" aria-hidden="true" tabindex="-1"></a>$PKMODEL advan <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb37-18"><a href="#cb37-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-19"><a href="#cb37-19" aria-hidden="true" tabindex="-1"></a>$MAIN</span>
+<span id="cb37-20"><a href="#cb37-20" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> CL <span class="op">=</span> TVCL <span class="op">*</span> exp<span class="op">(</span>ETA<span class="op">(</span><span class="dv">1</span><span class="op">));</span></span>
+<span id="cb37-21"><a href="#cb37-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-22"><a href="#cb37-22" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span><span class="op">(</span>NEWIND <span class="op">&lt;=</span> <span class="dv">1</span><span class="op">)</span> hits<span class="op">.</span>reset<span class="op">();</span></span>
+<span id="cb37-23"><a href="#cb37-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-24"><a href="#cb37-24" aria-hidden="true" tabindex="-1"></a>$TABLE</span>
+<span id="cb37-25"><a href="#cb37-25" aria-hidden="true" tabindex="-1"></a>capture CP <span class="op">=</span> A2 <span class="op">/</span> V<span class="op">;</span></span>
+<span id="cb37-26"><a href="#cb37-26" aria-hidden="true" tabindex="-1"></a>capture RESP <span class="op">=</span> emax<span class="op">(</span>CP<span class="op">,</span> EMX<span class="op">,</span> EC50<span class="op">,</span> SIG<span class="op">);</span></span>
+<span id="cb37-27"><a href="#cb37-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-28"><a href="#cb37-28" aria-hidden="true" tabindex="-1"></a>hits<span class="op">.</span>update<span class="op">(</span>CP<span class="op">,</span> RESP<span class="op">,</span> THRESH<span class="op">);</span></span>
+<span id="cb37-29"><a href="#cb37-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-30"><a href="#cb37-30" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span><span class="op">(</span>FINAL_ROW<span class="op">)</span> hits<span class="op">.</span>assign<span class="op">(</span><span class="st">"hits"</span><span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The resetting logic now lives in two methods with distinct jobs. <code>$PREAMBLE</code> calls <code>init()</code> once per run, so one run doesn’t stack on the last. <code>reset()</code> is called for every new individual and only resets the per-individual state: the <code>hit</code> flag. We don’t empty the deques there because that would throw away the hits we collected from the individuals before.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The stored pointer is only valid while the model object it came from is alive. That is fine here, because we store it with <code>init(self)</code> at the start of the run and only use it during the run. Don’t use it after the run is over.</p>
+</div>
+</div>
+<p>Run it the same way as before</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mread</span>(<span class="st">"advanced/adv-hit-tracker.cpp"</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1234</span>)</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span></span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>  mod <span class="sc">%&gt;%</span></span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">100</span>, <span class="at">ID =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mrgsim</span>(<span class="at">end =</span> <span class="dv">24</span>, <span class="at">delta =</span> <span class="fl">0.5</span>)</span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a><span class="fu">env_get</span>(out, <span class="st">"hits"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>.   ID time       cp
+. 1  1  1.5 3.774260
+. 2  2  1.5 3.680620
+. 3  3  2.0 3.760430
+. 4  4  2.0 3.707068
+. 5  5  1.5 3.595072
+. 6  6  1.5 3.670717
+. 7  8  1.5 3.690902</code></pre>
+</div>
+</div>
+<p>This is the same information we collected with the global containers, but the model file only has to say when to <code>reset()</code>, when to <code>update()</code> and when to hand the results to <code>R</code>.</p>
 </section>
 </section>
 <section id="sec-adv-summary" class="level2" data-number="14.7">
@@ -1041,7 +1171,7 @@ Note
 <tr class="odd">
 <td>Make it empty at the start of the run</td>
 <td><code>$PREAMBLE</code></td>
-<td><code>x.clear();</code></td>
+<td><code>x.clear();</code> (or <code>obj.init(self);</code>)</td>
 </tr>
 <tr class="even">
 <td>Add to it as the run progresses</td>
@@ -1072,6 +1202,11 @@ Note
 <td>Keep the <code>C++</code> out of the model file</td>
 <td>model file</td>
 <td><code>$INCLUDE file.h</code></td>
+</tr>
+<tr class="even">
+<td>Give a class access to <code>self</code></td>
+<td><code>$PREAMBLE</code></td>
+<td><code>obj.init(self);</code> with <code>databox* Self</code> stored in the class</td>
 </tr>
 </tbody>
 </table>
