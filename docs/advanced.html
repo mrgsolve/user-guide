@@ -368,7 +368,7 @@ window.Quarto = {
 </header>
 
 
-<p>This chapter isn’t about a feature of <code>mrgsolve</code>; it is about an approach. Because the model is compiled <code>C++</code>, you can bring in arbitrary <code>C++</code> code to help with the model. The code might support dynamic dosing, put some structure around a complicated calculation, or keep track of things that happen while the model is running that can’t be reported through the usual record-by-record capture system (<code>$CAPTURE</code>; see <a href="specification.html#sec-block-capture" class="quarto-xref"><span>Section 2.2.17</span></a>).</p>
+<p>This chapter isn’t about a feature of <code>mrgsolve</code>; it is about an approach. Because the model is compiled <code>C++</code>, you can bring in arbitrary <code>C++</code> code to help with the model. The code might support dynamic dosing, put some structure around a complicated calculation, or keep track of things that happen while the model is running that can’t be reported through the usual record-by-record capture system (<code>$CAPTURE</code>; see <a href="specification.html#sec-block-capture" class="quarto-xref"><span>Section 2.2.18</span></a>).</p>
 <p>You don’t need to be a <code>C++</code> programmer to do this. Everything in this chapter is a small, concrete pattern that you can copy and adapt. We start with a simple function, then work up to containers that collect information across the whole simulation run and hand it back to <code>R</code>.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -380,7 +380,7 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The chapter builds on the code blocks described in <a href="specification.html#sec-block-global" class="quarto-xref"><span>Section 2.2.21</span></a> and <a href="specification.html#sec-block-preamble" class="quarto-xref"><span>Section 2.2.15</span></a>, the run sequence in <a href="sequence.html" class="quarto-xref"><span>Chapter 10</span></a>, and the <code>mrgx</code> plugin (<a href="plugins.html#sec-plugin-mrgx" class="quarto-xref"><span>Section 12.9</span></a>); it also uses the model environment (<a href="environment.html" class="quarto-xref"><span>Chapter 13</span></a>) to move results out of the model.</p>
+<p>The chapter builds on the code blocks described in <a href="specification.html#sec-block-global" class="quarto-xref"><span>Section 2.2.22</span></a> and <a href="specification.html#sec-block-preamble" class="quarto-xref"><span>Section 2.2.16</span></a>, the run sequence in <a href="sequence.html" class="quarto-xref"><span>Chapter 10</span></a>, and the <code>mrgx</code> plugin (<a href="plugins.html#sec-plugin-mrgx" class="quarto-xref"><span>Section 12.9</span></a>); it also uses the model environment (<a href="environment.html" class="quarto-xref"><span>Chapter 13</span></a>) to move results out of the model.</p>
 </div>
 </div>
 <section id="sec-adv-function" class="level2" data-number="14.1">
@@ -758,7 +758,7 @@ Warning
 </section>
 <section id="sec-adv-include" class="level2" data-number="14.5">
 <h2 data-number="14.5" class="anchored" data-anchor-id="sec-adv-include"><span class="header-section-number">14.5</span> Keep the code in a header file</h2>
-<p>The model is starting to have a lot of <code>C++</code> in it, and the code in <code>$GLOBAL</code> is the same for every model that wants to use <code>emax()</code>. A better arrangement is to put that code in a header file and bring it into the model with <code>$INCLUDE</code> (<a href="specification.html#sec-block-include" class="quarto-xref"><span>Section 2.2.27</span></a>). Here is a file called <code>emax.h</code> that is in the same directory as the model file</p>
+<p>The model is starting to have a lot of <code>C++</code> in it, and the code in <code>$GLOBAL</code> is the same for every model that wants to use <code>emax()</code>. A better arrangement is to put that code in a header file and bring it into the model with <code>$INCLUDE</code> (<a href="specification.html#sec-block-include" class="quarto-xref"><span>Section 2.2.28</span></a>). Here is a file called <code>emax.h</code> that is in the same directory as the model file</p>
 <div class="cell" data-stem="emax" data-ext="h" data-outdir="advanced" data-annot="true">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">// advanced/emax.h</span></span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a> </span>
@@ -822,7 +822,7 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Header files have to be under the model <code>project</code> directory and are listed without quotes. See <a href="specification.html#sec-block-include" class="quarto-xref"><span>Section 2.2.27</span></a> for the full list of requirements.</p>
+<p>Header files have to be under the model <code>project</code> directory and are listed without quotes. See <a href="specification.html#sec-block-include" class="quarto-xref"><span>Section 2.2.28</span></a> for the full list of requirements.</p>
 </div>
 </div>
 <p>Declarations that need a model’s attention at run time still have a job to do in the model file, and in this chapter that is <code>$PREAMBLE</code>, which initializes the containers, and <code>$TABLE</code>, which fills them and sends them to <code>R</code>. If we want to move <em>those</em> into a header too, we need something that bundles the data and the code that works on it. That is what the next section is about.</p>

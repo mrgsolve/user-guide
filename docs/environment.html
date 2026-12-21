@@ -405,7 +405,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="sec-env-block" class="level2" data-number="13.2">
 <h2 data-number="13.2" class="anchored" data-anchor-id="sec-env-block"><span class="header-section-number">13.2</span> Writing code into the environment: <code>$ENV</code></h2>
-<p>The <code>$ENV</code> block is plain R code, written just as you would in a stand-alone script. See <a href="specification.html#sec-block-env" class="quarto-xref"><span>Section 2.2.28</span></a> for the block syntax. A few things are worth knowing about how the code is evaluated.</p>
+<p>The <code>$ENV</code> block is plain R code, written just as you would in a stand-alone script. See <a href="specification.html#sec-block-env" class="quarto-xref"><span>Section 2.2.29</span></a> for the block syntax. A few things are worth knowing about how the code is evaluated.</p>
 <section id="working-directory" class="level3" data-number="13.2.1">
 <h3 data-number="13.2.1" class="anchored" data-anchor-id="working-directory"><span class="header-section-number">13.2.1</span> Working directory</h3>
 <p>The code is evaluated with the working directory set to the model project directory (the <code>project</code> argument to <code>mread()</code>), and the original working directory is restored when the evaluation is finished. This means that you can use relative paths in <code>$ENV</code> to read files that live next to the model file.</p>

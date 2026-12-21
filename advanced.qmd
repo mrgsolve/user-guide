@@ -275,10 +275,10 @@ sometimes.
 
 ### Wrap a container into an `R` vector {#sec-adv-wrap}
 
-`Rcpp::wrap()` converts a `C++` object into an `R` object. A `std::deque<double>`
-becomes a numeric vector. We send it to the model environment with
-`mrgx::assign()` (see @sec-env-model). Do this on the last record of the
-problem, using the `FINAL_ROW` variable, so that it happens once
+`Rcpp::wrap()` converts a `C++` object into an `R` object. A
+`std::deque<double>` becomes a numeric vector. We send it to the model
+environment with `mrgx::assign()` (see @sec-env-model). Do this on the last
+record of the problem, using the `FINAL_ROW` variable, so that it happens once
 
 ```{c, eval = FALSE}
 $TABLE
@@ -533,11 +533,12 @@ we increment the counter when the concentration is above the threshold and copy
 the current count into `N_ABOVE` so it shows up in the output.
 
 This works, and for one counter it is perfectly reasonable. The weak point is
-that the variable, the code that resets it and the code that updates it are
-all separate pieces scattered through the model. If you add a second or third
+that the variable, the code that resets it and the code that updates it are all
+separate pieces scattered through the model. If you add a second or third
 quantity to track, each one needs its own variable, its own reset line and its
-own update logic, and forgetting any one of them is easy to do and can be hard to
-notice. Bundling the data together with the code that works on it avoids this.
+own update logic, and forgetting any one of them is easy to do and can be hard
+to notice. Bundling the data together with the code that works on it avoids
+this.
 
 Now the same counter, written as an object. The class goes in a header file,
 `counter.h`, which sits next to the model file (see @sec-adv-include)
@@ -613,12 +614,12 @@ leave out `public:`.
 :::
 
 In `$MAIN`, `NEWIND <= 1` is true for the first record of the problem and for
-the first record of every individual after that, so `cnt.reset()` is called
-once at the start of each `ID`. `$MAIN` is called before `$TABLE` on every
-record, so the object is ready when `update()` runs in `$TABLE`; there we call
-`update()` on every record and copy the current count into `N_ABOVE`. Declaring it
-with `capture` is all we need to do to see it in the output; no `mrgx` or environment is involved because we are reporting one
-number for every record.
+the first record of every individual after that, so `cnt.reset()` is called once
+at the start of each `ID`. `$MAIN` is called before `$TABLE` on every record, so
+the object is ready when `update()` runs in `$TABLE`; there we call `update()`
+on every record and copy the current count into `N_ABOVE`. Declaring it with
+`capture` is all we need to do to see it in the output; no `mrgx` or environment
+is involved because we are reporting one number for every record.
 
 Here is a data set with three individuals who differ in clearance
 

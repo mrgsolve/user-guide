@@ -1,1 +1,7 @@
 \pagestyle{mystyle}
+% Running header: "Chapter N: title" (or "Appendix N: title"). This is set after
+% \pagestyle so that fancyhdr's default (upper case, "Chapter N.") doesn't
+% replace it.
+\makeatletter
+\def\chaptermark#1{\markboth{\@chapapp\ \thechapter: #1}{}}
+\makeatother

@@ -73,8 +73,8 @@ $CAPTURE CP
 
 `mrgsolve` first reads the file and breaks it into blocks, using the `$` at the
 start of a line as a delimiter. Block names are then standardized: `$PK` is
-treated as `$MAIN`, `$DES` as `$ODE`, and `$ERROR` and `$POST` as `$TABLE`. Block
-names can also be abbreviated, as long as they are unambiguous.
+treated as `$MAIN`, `$DES` as `$ODE`, and `$ERROR` and `$POST` as `$TABLE`.
+Block names can also be abbreviated, as long as they are unambiguous.
 
 You can see how the model was read without compiling it
 
@@ -287,9 +287,9 @@ Compiling is the slow part (several seconds), and everything else is quick. So
 it is useful to know what operations on a model object will need to build again
 and which won't.
 
-The model object contains the _settings_ and the information on _what to simulate_,
-while the compiled code only has the _equations_. Changing anything in the
-object that isn't the equations doesn't need a build
+The model object contains the _settings_ and the information on _what to
+simulate_, while the compiled code only has the _equations_. Changing anything
+in the object that isn't the equations doesn't need a build
 
 ```{r}
 mod2 <- update(mod, end = 72, delta = 1, atol = 1e-10, outvars = "CP")

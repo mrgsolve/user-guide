@@ -521,7 +521,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 . --------------  source: lifecycle.cpp  --------------
 . 
 .   project: /Users/kyleb/git...-guide/inline
-.   shared object: lifecycle.cpp-so-114944eac18e &lt;not loaded&gt;
+.   shared object: lifecycle.cpp-so-9222448ea92e &lt;not loaded&gt;
 . 
 .   time:          start: 0 end: 24 delta: 4
 .                  add: &lt;none&gt;
@@ -531,7 +531,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 .   omega:         0x0 
 .   sigma:         0x0 
 . 
-.   lsoda:         rtol: 1e-08 atol: 1e-08 itol: 1 (scalar)
+.   solver:        rtol: 1e-08 atol: 1e-08 itol: 1 (scalar)
 . ------------------------------------------------------</code></pre>
 </div>
 </div>
@@ -620,7 +620,7 @@ Tip
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>mod<span class="sc">@</span>package</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>. [1] "lifecycle.cpp-so-114941b9d173f"</code></pre>
+<pre><code>. [1] "lifecycle.cpp-so-9222788c2fc7"</code></pre>
 </div>
 </div>
 <p>The reason for this is that R can’t reliably replace a shared object that it has already loaded. If you change your model and build it again, the new build has a different name and so is loaded as a separate library; any older ones are cleaned up. The name is saved in the model object (<code>mod@package</code>) so that the object knows which library has its code.</p>
@@ -657,7 +657,8 @@ Tip
 .  [3] "lifecycle_cpp-mread-source.so"     "lifecycle.cpp-so-10f864f3ced06.so"
 .  [5] "lifecycle.cpp-so-1107b5f09ce0f.so" "lifecycle.cpp-so-111f156388605.so"
 .  [7] "lifecycle.cpp-so-114166ff32dbd.so" "lifecycle.cpp-so-114941b9d173f.so"
-.  [9] "system4__stderr__lifecycle_cpp"    "system4__stdout__lifecycle_cpp"</code></pre>
+.  [9] "lifecycle.cpp-so-1165e7132f9fd.so" "lifecycle.cpp-so-9222788c2fc7.so" 
+. [11] "system4__stderr__lifecycle_cpp"    "system4__stdout__lifecycle_cpp"</code></pre>
 </div>
 </div>
 <table class="caption-top table">
@@ -728,7 +729,7 @@ Tip
 <li>Changing the <code>$GLOBAL</code> code or something that is <code>$INCLUDE</code>d</li>
 <li>Asking for different variables to be captured by <code>mread()</code> with the <code>capture</code> argument, since it changes the code that writes the output</li>
 </ul>
-<p>If you change something that <code>mrgsolve</code> can’t see (such as a header file that you pull in with <code>$INCLUDE</code>), then it will not know to rebuild. Pass <code>preclean = TRUE</code> to <code>mread()</code> to force the model to be built from scratch (see <a href="specification.html#sec-block-include" class="quarto-xref"><span>Section 2.2.27</span></a>).</p>
+<p>If you change something that <code>mrgsolve</code> can’t see (such as a header file that you pull in with <code>$INCLUDE</code>), then it will not know to rebuild. Pass <code>preclean = TRUE</code> to <code>mread()</code> to force the model to be built from scratch (see <a href="specification.html#sec-block-include" class="quarto-xref"><span>Section 2.2.28</span></a>).</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">

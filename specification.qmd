@@ -276,7 +276,7 @@ type of object that should be returned when this syntax is invoked.
 
 __Syntax__: text  
 __Multiple allowed__: yes  
-__Options__: `@annotated`, `@covariates`
+__Options__: none
 
 Use this block to make notes about the model. There are no restrictions on the
 text that gets entered here. mrgsolve does not routinely process the text
@@ -290,7 +290,8 @@ See the annotated model in @sec-topic-annotated for an example.
 
 __Syntax__: R  
 __Multiple allowed__: yes  
-__Options__: `@annotated`, `@covariates`, `@tag`, `@input`, `@object`, `@as_object`
+__Options__: `@annotated`, `@covariates`, `@tag`, `@input`, `@object`,
+`@as_object`
 
 Define the parameter list in the current model. Parameters are names associated
 with values that can be used throughout the model. A value must be given
@@ -429,7 +430,8 @@ Notes:
 
 __Syntax__: text  
 __Multiple allowed__: yes  
-__Options__: `@annotated`, `@object`, `@as_object`
+__Options__: `@annotated`, `@object`, `@as_object`, `@number` and `@prefix`
+(`$CMT` only)
 
 Declare the names of all compartments in the model.
 
@@ -469,7 +471,52 @@ The `@object` and `@as_object` options should name or return a named list of
 compartments and initial values when used in `$INIT` and a character vector
 of compartment names when used in `$CMT`.
 
+The `@number` and `@prefix` options are available in `$CMT` (but not `$INIT`).
+Use `@number` to create a series of systematically named compartments without
+typing each name; the compartments are named with a prefix followed by the
+compartment number. The default prefix is `A`. For example
+
+```{c, eval=FALSE}
+$CMT @number 3
+```
+
+creates compartments `A1`, `A2` and `A3`, and
+
+```{c, eval=FALSE}
+$CMT @number 2 @prefix X
+```
+
+creates compartments `X1` and `X2`.
+
 See `?init` in the `R` help system after loading mrgsolve.
+
+### `$CMTN` \ {#sec-block-cmtn}
+
+__Syntax__: text  
+__Multiple allowed__: no
+
+List the names of compartments for which mrgsolve should create a variable
+with the compartment number. For compartment `CMT` listed in `$CMTN`, the
+variable `N_CMT` is available in your model code and it has the value of the
+compartment number (counting from 1). This can be useful when you need to test
+or set `CMT` or `self.cmt`:
+
+```{c, eval = FALSE}
+$CMT GUT CENT PERIPH
+
+$CMTN CENT
+
+$MAIN
+if(self.cmt == N_CENT) {
+  // ... 
+}
+```
+
+Here, `N_CENT` is 2. Compartments that you do not list in `$CMTN` will not get
+an `N_` variable unless the compartment is listed in a `F_`, `R_`, `D_`
+or `ALAG_` expression in `$MAIN`. To get the number variable for _all_
+compartments, invoke the `N_CMT` plugin (@sec-block-plugin) rather than listing
+compartments in `$CMTN`.
 
 ### `$MAIN`  \ {#sec-block-main}
 
@@ -521,8 +568,8 @@ This is an alias for `$MAIN`.
 ### `$ODE` \ {#sec-block-ode}
 
 __Syntax__: C++  
-__Multiple allowed__: yes
-__Options__: `@param`
+__Multiple allowed__: yes  
+__Options__: `@param`, `@audit`, `@code`
 
 Use `$ODE` to define model differential equations. For all compartments assign
 the value of the differential equation to `dxdt_CMT` where `CMT` is the name
@@ -557,10 +604,10 @@ For example:
 
 ```{c,eval=FALSE}
 $CMT CENT RESP
-$PARAM VC = 100, KE = 0.2, KOUT = 2, KIN = 100
+$PARAM VC = 100, KE = 0.2, KOUT = 2, KIN = 100, IMAX = 1
 $ODE
 double CP = CENT/VC;
-double INH = CP/(IMAX+CP)
+double INH = CP/(IMAX+CP);
 
 dxdt_CENT = -KE*CENT;
 dxdt_RESP =  KIN*(1 - INH) - RESP*KOUT;
@@ -572,7 +619,11 @@ If the model needs to refer to the current time, use the `SOLVERTIME` variable.
 Notes:
 
 * `$ODE` is written in `C++` syntax; every line must end in `;`
-* There may be only one `$ODE` block in a model
+* Multiple `$ODE` blocks are allowed
+* `ETA(n)` may not be used in `$ODE`; mrgsolve will issue an error. Derive
+  the value you need in `$MAIN` and refer to that variable in `$ODE`
+* mrgsolve audits `$ODE` and warns when a compartment has no `dxdt_`
+  expression; use `@!audit` to turn the check off
 
 ### `$DES` \ {#sec-block-des}
 
@@ -622,13 +673,15 @@ that same record. For example
 
 ```{r}
 #| eval: false
+$PLUGIN evtools
+
 $EVENT 
 if(NEWIND > 1) return;
 
 evt::ev dose = evt::bolus(250, 2);
 evt::ii(dose, 12);
 evt::ss(dose, 1); 
-evt::addl(dose, 9)
+evt::addl(dose, 9);
 
 self.push(dose);
 ```
@@ -707,8 +760,8 @@ Notes:
 * `$PREAMBLE` is written in `C++` syntax; every line must end in `;`
 * There may be only one `$PREAMBLE` block in a model
 * Like `$MAIN`, `$ODE` and `$TABLE`, `double`, `int` and `bool` variables
-  initialized in `$PREAMBLE` are actually initialized for global (within the
-  model file)
+  declared in `$PREAMBLE` are made global within the model file, so they can be
+  used in the other code blocks (see @sec-new-variables)
 
 See also: @sec-section-sequence and @sec-block-plugin.
 
@@ -727,7 +780,7 @@ For example:
 [ PARAM ] TVE0 = 100, AUC50 = 100, IMAX = 40, AUC = 0
 
 [ PRED ]
-double E0 = EVE0*exp(ETA(1));
+double E0 = TVE0*exp(ETA(1));
 
 double RESP = E0 - IMAX*AUC/(AUC50+AUC);
 ```
@@ -774,7 +827,7 @@ double CL = THETA1*(WT/70)**0.75*exp(ETA(1));
 
 $OMEGA 1
 
-$CAPTURE WEIGHT = WT TVCL = THETA2 CL  ETA(1)
+$CAPTURE WEIGHT = WT TVCL = THETA1 CL  ETA(1)
 ```
 
 In this example, the names of the captured data items will be
@@ -849,7 +902,8 @@ as.list(mod)$cpp_variables
 
 __Syntax__: text  
 __Multiple allowed__: yes  
-__Options__: `@annotated`, `@block`, `@correlation`, `@labels`, `@name`, `@object`, `@as_object`
+__Options__: `@annotated`, `@block`, `@correlation`, `@labels`, `@name`,
+`@prefix`, `@object`, `@as_object`
 
 See `?modMATRIX` for more details about options for this block.
 
@@ -912,6 +966,18 @@ $OMEGA @block @labels ETA_CL ETA_V
 The number of labels should match the number of rows (or columns) in the
 matrix.
 
+Use `@prefix` to add a prefix to every label in the matrix; this is handy when
+the labels would otherwise be repeated across matrices or you want a naming
+convention without typing it for every label. For example
+
+```{c, eval = FALSE}
+$OMEGA @labels CL V @prefix E
+0.1 0.2
+```
+
+creates the labels `ECL` and `EV`. The prefix is also applied to the names
+in an annotated block (see below).
+
 Annotated example (diagonal matrix):
 
 ```{c, eval=FALSE}
@@ -929,6 +995,22 @@ ECL: 0.09 : ETA on clearance
 EVC: 0.001 0.19 : ETA on volume
 EKA: 0.001 0.001 0.45 : ETA on absorption rate constant
 ```
+
+With an annotated matrix, you can also enter the names and descriptions
+separately from the values. Write only the name and description (with one `:`)
+on the annotated lines, then give the values after those lines in the usual way.
+There must be one name for every row of the matrix. For example
+
+```{c, eval=FALSE}
+$OMEGA @annotated @block
+ECL: ETA on clearance
+EVC: ETA on volume
+0.1 
+0.01 0.2
+```
+
+This is useful when the matrix is large or when it is easier to maintain the
+values in a separate layout.
 
 The `@object` and `@as_object` options should name or return a square numeric
 matrix. If `rownames` are included in the matrix, then they will be used to
@@ -949,7 +1031,8 @@ with meaningful values after the model is loaded (@sec-matrix-chapter).
 
 __Syntax__: text  
 __Multiple allowed__: yes  
-__Options__: `@annotated`, `@block`, `@correlation`, `@labels`, `@name`, `@object`, `@as_object`
+__Options__: `@annotated`, `@block`, `@correlation`, `@labels`, `@name`,
+`@prefix`, `@object`, `@as_object`
 
 See `?modMATRIX` for more details about options for this block.
 
@@ -981,7 +1064,7 @@ For example:
 ```
 
 Here, we set the simulation `end` time to 240, set the time difference between
-two adjacent time points to 0.25 time units, and request only the `RESP`
+two adjacent time points to 0.5 time units, and request only the `RESP`
 compartment in the simulated output.
 
 ### `$GLOBAL` {#sec-block-global}
@@ -1211,6 +1294,8 @@ The following plugins make additional mrgsolve-specific functionality available
 - `mrgx`: extra `C++` functions (see below)
 - `tad`: track time after dose in your model
 - `N_CMT`: get the number of a compartment
+- `evtools`: functions and classes for creating doses and other events inside
+  your model (@sec-plugin-evtools); used in `$EVENT` (@sec-block-event)
 
 The following plugins give you a different model specification experience
 
@@ -1218,6 +1303,12 @@ The following plugins give you a different model specification experience
   declare them as `double`s
 - `nm-vars`: a NONMEM look and feel for compartmental models; use `F1`,
   `A(1)` and `DADT(1)` rather than `F_GUT`, `GUT` and `dxdt_GUT`
+- `semicolons`: mrgsolve will add missing semicolons to the end of statements
+  so you can write code without them, as in a NONMEM control stream; this
+  only works when the `nm-vars` plugin is also invoked
+  (@sec-plugin-semicolons)
+- `nm-like`: a composite that invokes `nm-vars`, `autodec` and `semicolons`
+  together for the most NONMEM-like experience (@sec-plugin-nm-like)
 
 The following plugin lets you customize how your model is compiled
 
@@ -1248,6 +1339,17 @@ Functions provided by `mrgx`:
         `.GlobalEnv`
   -  `T get<T>(std::string <objectname>, databox& self)`
       - This gets an object of any Rcpp-representable type (`T`) from `$ENV`
+  -  `void assign(std::string <name>, T value, databox& self)`
+      - This assigns an object of any Rcpp-representable type (`T`) into the
+        `$ENV` environment; users can retrieve the object after the simulation
+        with `env_get()`
+      - Example: `mrgx::assign("vec", vec, self);`
+  -  `Rcpp::Environment get_envir(databox& self)`
+      - Returns the model environment (the one created from `$ENV`) as an
+        `Rcpp::Environment`
+  -  `T readRDS(std::string <filename>)`
+      - Reads an `RDS` file and returns the object it contains
+      - Example: `Rcpp::List x = mrgx::readRDS<Rcpp::List>(file);`
   -  `double rnorm(double mean, double sd, double min, double max)`
       - Simulate one variate from a normal distribution that is between `min`
         and `max`
@@ -1793,6 +1895,51 @@ See also `env_ls()` to list the names of variables in the model environment,
 `env_update()` to change the values of objects in the model environment,
 or `env_eval` to re-evaluate the model environment code.
 
+### `$YAML` \ {#sec-block-yaml}
+
+__Syntax__: YAML  
+__Multiple allowed__: no
+
+Use `$YAML` to define parameters, compartments, initial conditions and captured
+items, with annotations, in `YAML` format. This requires the `yaml` package.
+The top-level keys that are recognized are `param`, `cmt`, `init` and
+`capture`. For `param` and `init`, give each item a `value` along with an
+(optional) `descr` and `unit`. For `cmt` and `capture`, give a `descr` and
+`unit` (these are optional). For example
+
+```{c, eval = FALSE}
+$YAML
+param:
+  CL:
+    value: 1
+    descr: Clearance
+    unit: L/h
+  V:
+    value: 20
+    descr: Volume of distribution
+    unit: L
+cmt:
+  CENT:
+    descr: Central compartment
+    unit: mg
+capture:
+  CP:
+    descr: Plasma concentration
+    unit: mg/L
+
+$ODE
+dxdt_CENT = -(CL/V) * CENT;
+
+$TABLE
+capture CP = CENT/V;
+```
+
+The annotations are saved with the model, like the annotations from `@annotated`
+blocks. Compartments and captured items can also be given as a simple list of
+names (for example `cmt: [GUT, CENT]`). Note that you may see a warning that
+no `$INIT` or `$CMT` block was found; compartments declared in `$YAML` are
+still created.
+
 ## Variables and macros {#sec-variables-macros}
 
 This section describes some macros and internal variables that can be used in
@@ -1832,7 +1979,7 @@ Only provided when the `nm-vars` plugin is invoked; see `SOLVERTIME`.
 
 ### `EVID`
 
-`EVID` is an event id indicator. mrgsolve recognized the following event IDs:
+`EVID` is an event id indicator. mrgsolve recognizes the following event IDs:
 
 * 0 = an observation record
 * 1 = a bolus or infusion dose
@@ -1842,6 +1989,28 @@ Only provided when the `nm-vars` plugin is invoked; see `SOLVERTIME`.
 * 8 = replace
 
 `EVID` is an alias for `self.evid`.
+
+__EVID greater than or equal to 100__
+
+Event IDs of 100 or greater are not interpreted by mrgsolve. A record with
+`EVID` in this range does not change the state of the system and, unlike the
+event IDs listed above (all less than 100), it does __not__ cause the ODE solver
+to reset. These records function like observation records (`EVID=0`) except that
+the value of `EVID` is retained in the record. They can be used to flag
+or track particular records without introducing a discontinuity in the
+solution. Starting with mrgsolve 1.6.0, this is also true for the `EVID` you
+assign to a modeled event with `self.mevent()` (@sec-self.mevent): use a value
+of 100 or greater when you want to mark a time point without resetting the
+solver.
+
+__Internal event IDs (5 and 9)__
+
+mrgsolve uses `EVID` 5 and 9 internally to manage infusions. When an infusion
+starts, mrgsolve processes the infusion-on event as `EVID=5`; when the infusion
+ends, mrgsolve inserts a record with `EVID=9` to turn the infusion off. Users
+should not write these values into data sets or event objects. You can detect
+the end of an infusion in your model code with `END_OF_INFUSION`
+(@sec-spec-end-of-infusion), which is `true` when `EVID` is 9.
 
 ### `CMT`
 
@@ -1958,6 +2127,9 @@ A partial list of members are documented in the following sections.
 - `self.idn`
 - `self.rown`
 - `self.nrow`
+- `self.irown`
+- `self.inrow`
+- `self.itlast` (`FINAL_ITIME`)
 - `self.envir` (see note below)
 
 This information is provided for transparency and is not exhaustive.
@@ -1981,7 +2153,7 @@ $TABLE
 
 double DV = CENT/VC + EPS(1);
 
-if(self.cmt==3) DV = RESPOSE + EPS(2);
+if(self.cmt==3) DV = RESPONSE + EPS(2);
 
 ```
 
@@ -2025,7 +2197,7 @@ The total number of rows in the output data set.
 
 ### `self.rown`
 
-The current row number. Numbers start at 0 and increase by one to `self.rown-1`.
+The current row number. Numbers start at 0 and increase by one to `self.nrow-1`.
 So if you want to test for the last row in the output data set, you would write:
 
 ```{c, eval = FALSE}
@@ -2035,6 +2207,53 @@ if(self.rown == (self.nrow-1)) {
   // do something ....
 }
 ```
+
+### `self.irown`
+
+The current row number for the current individual. Numbers start at 0 and
+increase by one to `self.inrow-1`. This is the individual-level analog of
+`self.rown`.
+
+### `self.inrow`
+
+The number of rows in the output data set for the current individual. This is
+the individual-level analog of `self.nrow`.
+
+The row counters (`self.rown`, `self.nrow`, `self.irown` and `self.inrow`) only
+advance when the system advances to an output record; other records
+(for example, dosing records that are not also output records) do not change
+the counters.
+
+### `self.itlast` / `FINAL_ITIME`
+
+The time of the last output record for the current individual. `FINAL_ITIME`
+is an alias for `self.itlast`.
+
+### `FINAL_ROW` and `FINAL_IROW`
+
+These are `bool` macros that indicate that mrgsolve is processing the final
+output record for the whole problem (`FINAL_ROW`) or for the current individual
+(`FINAL_IROW`). They are equivalent to
+
+```{c, eval = FALSE}
+self.rown == (self.nrow-1)
+
+self.irown == (self.inrow-1)
+```
+
+For example, to save something in the model environment at the end of the
+problem
+
+```{c, eval = FALSE}
+$PLUGIN mrgx
+
+$TABLE
+if(FINAL_ROW) {
+  mrgx::assign("last_time", TIME, self);
+}
+```
+
+`FINAL_ROW`, `FINAL_IROW` and `FINAL_ITIME` are reserved words.
 
 ### `self.envir`
 
@@ -2097,7 +2316,7 @@ if(TIME >= mt1) KA = 2.1;
 
 ```
 
-### `self.mevent(<time>, <evid>)`
+### `self.mevent(<time>, <evid>)` \ {#sec-self.mevent}
 
 Related to `self.mtime()` (@sec-self.mtime), except you can set a
 specific `EVID` for this intervention and you track the change time via `EVID`
@@ -2136,7 +2355,7 @@ This might be called when some condition is reached in the current individual
 that indicates either that the rest of the outputs are inconsequential or there
 was a problem with this particular individual.
 
-See also `self.stop_id()` and `self.stop()`.
+See also `self.stop_id_cf()` and `self.stop()`.
 
 ### `self.stop_id_cf()`
 
@@ -2149,7 +2368,7 @@ This might be called when some condition is reached in the current individual
 that indicates either that the rest of the outputs are inconsequential or there
 was a problem with this particular individual.
 
-See also `self.stop_id_cf()` and `self.stop()`.
+See also `self.stop_id()` and `self.stop()`.
 
 ### `THETA(n)`
 
@@ -2245,10 +2464,10 @@ See: @sec-block-table and also @sec-block-capture.
 ### `END_OF_INFUSION` \ {#sec-spec-end-of-infusion}
 
 This is a boolean variable indicating if the current record
-terminates an infusion.
+terminates an infusion. It is `true` when `EVID` is 9, the internal event ID
+that mrgsolve uses to turn an infusion off.
 
-```{c}
-/*| eval: false */
+```{c, eval=FALSE}
 $ERROR
 
 if(END_OF_INFUSION) {
@@ -2446,7 +2665,7 @@ you need to write a for-loop
 
 ```{c,eval=FALSE}
 $TABLE 
-for(local_int i = 0; i < 9; ++i) {}. 
+for(local_int i = 0; i < 9; ++i) {
   // do something with i
 }
 ```
@@ -2610,12 +2829,12 @@ capture CP = CENT/VC;
 This model can also be written without differential equations
 
 ```{c, eval=FALSE}
-[ PARAM ] CL = 1, VC = 30, KA = 1.3
+[ PARAM ] CL = 1, V = 30, KA = 1.3
 
-[ PKMODEL ] cmt = "CMT GUT CENT", depot = TRUE
+[ PKMODEL ] cmt = "GUT CENT", depot = TRUE
 
 $TABLE
-capture CP = CENT/VC;
+capture CP = CENT/V;
 
 ```
 
@@ -2680,7 +2899,7 @@ $CMT GUT CENT
 
 $MAIN
 
-double IOV = IOV1
+double IOV = IOV1;
 if(OCC==2) IOV = IOV2;
 
 double CLi = exp(log(TVCL) + 0.75*log(WT/70) + ECL + IOV);

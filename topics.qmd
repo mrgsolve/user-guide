@@ -399,6 +399,7 @@ head(exidata)
 
 Notice that there are several columns in `exidata` that match up with the names
 in the parameter list
+
 ```{r}
 names(exidata)
 
@@ -439,6 +440,7 @@ out
 ```
 
 This is how we do time-varying parameters:
+
 ```{r}
 data <- 
   data_frame(CL=seq(1,5)) %>%
@@ -512,6 +514,7 @@ The data set always gets the last word.
 ### Updating the base parameter list {#sec-topic-parameter-update-base}
 
 From the previous section
+
 ```{r}
 param(mod)
 ```
@@ -551,6 +554,7 @@ ignored.
 
 A warning will be issued if an update is attempted, but no matching names are
 found
+
 ```{r,eval=FALSE}
 mod %>% param(ZIP = 1, CODE = 2) %>% param()
 ```
@@ -585,6 +589,7 @@ sampling designs from elementary building blocks.
 
 __Make a day 1 sampling with intensive sampling around the peak and sparser
 otherwise__
+
 ```{r}
 peak1 <- tgrid(1, 4, 0.1)
 sparse1 <- tgrid(0, 24, 4)
@@ -592,17 +597,20 @@ sparse1 <- tgrid(0, 24, 4)
 
 __Use the `c` operator to combine simpler designs into more complicated
 designs__
+
 ```{r}
 day1 <- c(peak1, sparse1)
 ```
 
 Check this by calling `stime`
+
 ```{r}
 stime(day1)
 ```
 
 Pass this object in to `mrgsim` as `tgrid`. It will override the default
 `start/end/delta/add` sequence.
+
 ```{r topic-tgrid-1}
 #| fig-height: 4
 mod %>% 
@@ -662,6 +670,7 @@ mod %>%
 
 Now, define two time grid objects: `des1` runs from 0 to 24 and `des2` runs from
 0 to 96, both every hour.
+
 ```{r}
 
 des1 <- tgrid(0, 24, 1)
@@ -771,6 +780,7 @@ if(a == 2) {
 ```
 
 This is the equivalent of `x <- ifelse(c == 4, 8, 10)` in R
+
 ```{c,eval=FALSE}
 double x = c == 4 ? 8 : 10;
 ```
