@@ -1,5 +1,5 @@
 
-# Dose events {#dose-events-chapter}
+# Dose events {#sec-dose-events}
 
 ```{r, include = FALSE}
 source("setup.R")

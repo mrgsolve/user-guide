@@ -37,15 +37,19 @@ pretty clear in the pdfbook).
 - @sec-model-components tells you about what is in the mrgsolve model
   object (like parameters, compartments, C++ functions and the like)
 - @sec-model-specification tells you about model specification. There
-  are two main sections to this chapter: @sec-code-blocks) lists
-  the different model code blocks and @sec-variables-macros) lists
+  are two main sections to this chapter: @sec-code-blocks lists
+  the different model code blocks and @sec-variables-macros lists
   the different variables that you can get (or set) in the different code blocks
+- @sec-nonmem describes features that make it easier to move code between
+  NONMEM and mrgsolve and the tools that convert NONMEM code to mrgsolve code
 - @sec-read-write shows some brief examples for how to read in model files as
-  well as new functionality with mrgsolve 1.5.1 that lets you _write_ a model
+  well as functionality (added in mrgsolve 1.5.0) that lets you _write_ a model
   back to file
 - @sec-data-set-chapter shows you how to format input data sets
 - @sec-event-chapter shows you how to create and work with simple
   data set objects called `event` objects
+- @sec-dose-events shows how to implement bolus and infusion doses, including
+  bioavailability, lag time and steady-state infusions
 - @sec-matrix-chapter shows how to work with model matrices
 - @sec-simulated-output tells you about the simulated output object
   and how you can work with it
