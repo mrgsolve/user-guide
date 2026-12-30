@@ -4,17 +4,17 @@ source("setup.R")
 
 # Advanced model coding {#sec-advanced}
 
-This chapter isn't about a feature of `mrgsolve`; it is about an approach.
-Because the model is compiled `C++`, you can bring in arbitrary `C++` code to
-help with the model. The code might support dynamic dosing, put some structure
-around a complicated calculation, or keep track of things that happen while the
-model is running that can't be reported through the usual record-by-record
-capture system (`$CAPTURE`; see @sec-block-capture).
+This chapter describes an approach to model coding rather than a single feature
+of `mrgsolve`. Because the model is compiled `C++`, arbitrary `C++` code can be
+included in the model. This code can support dynamic dosing, organize a
+complicated calculation, or track information during a simulation run that
+cannot be reported through the record-by-record capture system (`$CAPTURE`; see
+@sec-block-capture).
 
-You don't need to be a `C++` programmer to do this. Everything in this chapter
-is a small, concrete pattern that you can copy and adapt. We start with a
-simple function, then work up to containers that collect information across
-the whole simulation run and hand it back to `R`.
+Advanced knowledge of `C++` is not required. Each section presents a small,
+self-contained pattern that can be copied and adapted. The chapter begins with a
+simple function and progresses to containers that collect information across the
+simulation run and return it to `R`.
 
 ::: {.callout-note}
 The chapter builds on the code blocks described in @sec-block-global and
@@ -25,14 +25,14 @@ plugin (@sec-plugin-mrgx); it also uses the model environment
 
 ## Write a function in `C++` {#sec-adv-function}
 
-Let's start with a function we might use in many models: the sigmoidal
-$E_{max}$ equation
+As a first example, consider a function that is useful in many models: the
+sigmoidal $E_{max}$ equation
 
 $$
 E = \frac{E_{max} \cdot C^{\gamma}}{EC_{50}^{\gamma} + C^{\gamma}}
 $$
 
-In `C++`, we write this as a function that takes the concentration, the
+In `C++`, this is written as a function that takes the concentration, the
 maximum effect, the concentration for half-maximal effect, and the sigmoidicity
 (the Hill coefficient), and returns a `double`
 
@@ -43,24 +43,23 @@ double emax(double cp, double emx, double ec50, double sig) {
 }
 ```
 
-Read it from the top: the function is named `emax`; it takes four arguments,
-each a `double`; and it returns a `double`. The body is ordinary arithmetic;
-`pow(x, y)` is `x` raised to the power `y`. Every statement ends in a
-semicolon.
+The function is named `emax`, takes four arguments (each a `double`) and returns
+a `double`. The body is ordinary arithmetic; `pow(x, y)` is `x` raised to the
+power `y`. Every statement ends in a semicolon.
 
-### Where does the function go? {#sec-adv-global}
+### Location of the function {#sec-adv-global}
 
-The function goes in `$GLOBAL`. The reason is how `mrgsolve` builds your model
-code. The code in `$MAIN`, `$ODE` and `$TABLE` is not written to the model
-file as it is; each block is placed _inside_ a function body that `mrgsolve`
-writes for you. In `C++`, you can't define a new named function inside the body
-of another function. The `$GLOBAL` block is different: its code is written to
-the model file outside of those functions, at the top level (the "global"
-scope). That makes `$GLOBAL` the right place to define anything that must
-exist before, and outside of, the model functions.
+Define the function in `$GLOBAL`. The code in `$MAIN`, `$ODE` and `$TABLE` is
+not written to the generated model file as it appears in the model
+specification; `mrgsolve` places each block _inside_ a function body that it
+generates. `C++` does not allow a named function to be defined inside the body
+of another function. The code in `$GLOBAL` is instead written outside of those
+functions, at the top level (the "global" scope), which makes `$GLOBAL` the
+location for anything that must exist before, and outside of, the model
+functions.
 
-Once defined in `$GLOBAL`, the function can be called from `$MAIN`, `$ODE`,
-`$TABLE` and the other code blocks
+A function defined in `$GLOBAL` can be called from `$MAIN`, `$ODE`, `$TABLE` and
+the other code blocks
 
 ```{mread, stem = "adv-emax", annot = TRUE}
 $GLOBAL
@@ -78,13 +77,12 @@ capture CP = A2 / V;
 capture RESP = emax(CP, EMX, EC50, SIG);
 ```
 
-The model is a one-compartment model with first-order absorption, written with
-`$PKMODEL advan = 2` (the `ADVAN2` closed-form solution) so we don't have to
-write any differential equations. The compartments are `A1` (the depot) and
-`A2` (the central compartment), so the concentration is `A2 / V`.
-Putting `capture` in front of a declaration (`capture CP = ...;`) creates
-the variable and adds it to the simulated output, so we don't need a separate
-`$CAPTURE` block.
+This model is a one-compartment model with first-order absorption, written with
+`$PKMODEL advan = 2` (the `ADVAN2` closed-form solution), so no differential
+equations are required. The compartments are `A1` (the depot) and `A2` (the
+central compartment), so the concentration is `A2 / V`. Placing `capture` in
+front of a declaration (`capture CP = ...;`) creates the variable and adds it to
+the simulated output; a separate `$CAPTURE` block is not needed.
 
 ```{r}
 mod <- mread("inline/adv-emax.cpp", quiet = TRUE)
@@ -95,51 +93,47 @@ mod %>%
   as.data.frame()
 ```
 
-### What gets globalized, and what doesn't {#sec-adv-globalize}
+### Globalized variables {#sec-adv-globalize}
 
-You have probably noticed that variables created in model blocks can be used
-in other blocks. In `$TABLE` above, we created `CP` and `RESP`; they are
-`double` variables (`capture` is a `double` that also goes into the output) and
-we could use them later in a different block. This works
-because `mrgsolve` finds the `double`, `int` and `bool` variables that you
-declare in your model code and _globalizes_ them: the declaration is moved
-to the global scope so the variable is visible everywhere in the model.
+Variables created in one model block can be used in other blocks. In the
+`$TABLE` block above, `CP` and `RESP` are `double` variables (`capture` creates
+a `double` that is also written to the output) and can be used in any block that
+is evaluated later. This works because `mrgsolve` finds the `double`, `int` and
+`bool` variables declared in the model code and _globalizes_ them: the
+declaration is moved to the global scope so that the variable is visible
+everywhere in the model.
 
-`mrgsolve` only does this for those three types. It does not do it for
-anything else: functions, vectors, matrices and other `C++` objects. If you
-need one of those, you have to declare it yourself in `$GLOBAL`. The
-declaration in `$GLOBAL` is what makes the object visible to all of the model
-blocks. The same rule applies to the function above.
+`mrgsolve` globalizes only those three types. Functions, vectors, matrices and
+other `C++` objects are not globalized and must be declared in `$GLOBAL`. The
+declaration in `$GLOBAL` makes the object visible to all of the model blocks.
+The same rule applies to the function above.
 
 ::: {.callout-tip}
-It is fine to declare `double`, `int` and `bool` variables in `$GLOBAL` too,
-and you should do that when you want control over how they are initialized.
-For example, `bool hit = false;` in `$GLOBAL` sets the value once, when the
-model is loaded.
+`double`, `int` and `bool` variables may also be declared in `$GLOBAL`. Do this
+to control how they are initialized. For example, `bool hit = false;` in
+`$GLOBAL` sets the value once, when the model is loaded.
 :::
 
 ## Containers: vectors and deques {#sec-adv-containers}
 
-The functions in the last section calculate something from their arguments and
-forget everything when they return. Sometimes you want the model to
-_remember_ something: a history of values, or a list of things that happened.
-For that we need a container.
+A function calculates a result from its arguments and retains nothing when it
+returns. To have the model _remember_ information, such as a history of values or
+a list of events, use a container.
 
-`C++` has several containers in its standard library. Two that are useful here
-are
+The `C++` standard library provides several containers. Two are useful here
 
 - `std::vector<T>`: a resizable array that holds values of type `T`
 - `std::deque<T>` (pronounced "deck", for double-ended queue): very much like
   a vector, but you can add and remove values at both ends
 
-Declare them with the type of the values they will hold in angle brackets
+Declare a container with the type of the values it holds in angle brackets
 
 ```{c, eval = FALSE}
 std::vector<double> times;
 std::deque<int> ids;
 ```
 
-Most of what you will do with either one is the same
+Most operations are the same for both containers
 
 ```{c, eval = FALSE}
 times.push_back(2.5);   // add a value to the end
@@ -148,41 +142,40 @@ times[0];               // the first value (index starts at 0)
 times.clear();          // remove everything
 ```
 
-A deque additionally has `push_front()` and `pop_front()` to work with the
-front of the container. For recording what happens as a simulation goes along,
-`push_back()` is the one you will use most, and a vector would do just as well.
-The deque earns its keep when you want to use it as a queue, say to hold
-a list of future doses and take them off the front as they come due. We use
-`std::deque` below so the same pattern works for that.
+A deque additionally provides `push_front()` and `pop_front()` to work with the
+front of the container. For recording information as a simulation proceeds,
+`push_back()` is the most commonly used method, and a vector is sufficient. A
+deque is more useful when it is used as a queue, for example to hold a list of
+future doses that are removed from the front as they come due. The examples
+below use `std::deque` so that the same pattern applies to that use.
 
 Declare the container in `$GLOBAL`, as with the function, because `mrgsolve`
-won't globalize it for us.
+does not globalize containers.
 
 ::: {.callout-note}
-A container that is declared in `$GLOBAL` is a single object that is shared by
-every `ID` in the simulation run. That is exactly what we want when we collect
-information across the problem, but it also means you have to take care of
-resetting it, and that it isn't suitable for simulations that run in parallel
-from the same model object.
+A container declared in `$GLOBAL` is a single object that is shared by every
+`ID` in the simulation run. This is appropriate for collecting information
+across the problem, but the container must be reset explicitly, and it is not
+suitable for simulations that run in parallel from the same model object.
 :::
 
 ## Example: collecting information during a run {#sec-adv-example}
 
-Here is a small PK / PD problem. We have a drug with first-order absorption
-and an $E_{max}$ response, and individuals who vary in clearance. We want to
-know, for each individual, __when the response first reaches 85% of the
-maximum effect__ and what the concentration was at that moment. This is
-a statement about an event that happens once per individual and might not
-happen at all. It doesn't have a natural spot in the record-by-record output.
+This example uses a PK / PD model with first-order absorption, an $E_{max}$
+response and between-individual variability in clearance. The goal is to
+determine, for each individual, __the time when the response first reaches 85%
+of the maximum effect__ and the concentration at that time. This information
+describes an event that occurs at most once per individual, so it does not fit in
+the record-by-record output.
 
-The plan is
+The implementation has three parts
 
-1. Declare the containers in `$GLOBAL`, along with a flag that keeps track of
-   whether we have seen the response in the current individual
-1. Empty the containers in `$PREAMBLE` so that every run starts fresh
-1. In `$TABLE`, reset the flag when we start a new individual, and when the
-   response crosses the threshold for the first time, push information into
-   the containers
+1. Declare the containers in `$GLOBAL`, along with a flag that tracks whether
+   the threshold has been reached in the current individual.
+1. Empty the containers in `$PREAMBLE` so that every run starts with empty
+   containers.
+1. In `$TABLE`, reset the flag when a new individual starts; the first time the
+   response crosses the threshold, push the information into the containers.
 
 ```{mread, stem = "adv-deque", annot = TRUE}
 $PLUGIN mrgx
@@ -229,19 +222,19 @@ if(!hit && RESP >= THRESH) {
 }
 ```
 
-A few details about this model
+Notes on this model
 
 - `$PREAMBLE` is called once at the start of the run, so the `clear()` calls
-  give us empty containers every time we call `mrgsim()`. Without them, the
-  results from one run would be stacked on the results from the previous run.
-- `NEWIND` is 0 for the very first record of the problem and 1 for the first
-  record of every other ID (it is greater than 1 for the later records in an
-  individual), so `NEWIND <= 1` is how we detect that a new individual has
-  started.
+  produce empty containers every time `mrgsim()` is called. Without them, the
+  results from one run would be appended to the results from the previous run.
+- `NEWIND` is 0 for the first record of the problem and 1 for the first record
+  of every other `ID` (it is greater than 1 for later records within an
+  individual), so `NEWIND <= 1` identifies the start of a new individual.
 - `ID` and `TIME` are the current individual and the current time. Both are
-  available in `$TABLE`. See @sec-section-sequence for what is available where.
+  available in `$TABLE`. See @sec-section-sequence for what is available in each
+  block.
 
-Now run the model for several individuals
+Run the model for several individuals
 
 ```{r}
 mod <- mread("inline/adv-deque.cpp", quiet = TRUE)
@@ -256,29 +249,29 @@ out <-
 out
 ```
 
-The simulated output is the usual output; it tells us nothing about when the
-threshold was reached. That information is in the containers, which are only
-visible inside `C++` for now. The next section shows how to get it out.
+The simulated output is the usual output and does not report when the threshold
+was reached. That information is in the containers, which are visible only
+inside `C++`. The next section describes how to return it to `R`.
 
 ## Getting the results back to `R` {#sec-adv-return}
 
-There are two things to think about when getting information out of the model:
-how to convert the `C++` container into an `R` object, and where to put it so
-you can find it later.
+Returning information from the model requires two steps: converting the `C++`
+container to an `R` object and storing it where it can be retrieved after the
+run.
 
-If the thing you want to report is a single number for every record, you don't
-need any of this: calculate it in `$TABLE` and declare it with `capture`. What
-follows is for the information that doesn't have that shape: it has a
-different length than the simulated output (one value per individual that
-hit the threshold, rather than one per record), or it only occurs
-sometimes.
+When the quantity to report is a single number for every record, these steps are
+not needed: calculate it in `$TABLE` and declare it with `capture`. The methods
+in this section are for information with a different length than the simulated
+output (for example, one value per individual that reached the threshold, rather
+than one per record) or information that occurs only sometimes.
 
 ### Wrap a container into an `R` vector {#sec-adv-wrap}
 
 `Rcpp::wrap()` converts a `C++` object into an `R` object. A
-`std::deque<double>` becomes a numeric vector. We send it to the model
+`std::deque<double>` becomes a numeric vector. Send the object to the model
 environment with `mrgx::assign()` (see @sec-env-model). Do this on the last
-record of the problem, using the `FINAL_ROW` variable, so that it happens once
+record of the problem, identified by the `FINAL_ROW` variable, so that it
+happens once
 
 ```{c, eval = FALSE}
 $TABLE
@@ -288,14 +281,13 @@ if(FINAL_ROW) {
 ```
 
 `mrgx::assign()` takes the name to use in the environment, the `R` object, and
-`self` so it knows which model it is working with.
+`self`, which identifies the model.
 
 ### Wrap several containers into a data frame {#sec-adv-df}
 
-When you have several containers that are the same length and go together, you
-can bundle them into a data frame and assign that one object into the
-environment. We use `Rcpp::DataFrame::create()` and name each column with
-`Rcpp::Named()`
+Several containers of the same length can be combined into a data frame and
+assigned to the environment as a single object. Use `Rcpp::DataFrame::create()`
+and name each column with `Rcpp::Named()`
 
 ```{c, eval = FALSE}
 $TABLE
@@ -309,7 +301,7 @@ if(FINAL_ROW) {
 }
 ```
 
-Putting that together with the model from above
+The complete model is
 
 ```{mread, stem = "adv-deque-df", annot = TRUE}
 $PLUGIN mrgx
@@ -364,7 +356,7 @@ if(FINAL_ROW) {
 
 ### Get the results on the `R` side {#sec-adv-r-side}
 
-Run the simulation as usual. The data frame doesn't show up in the output
+Run the simulation as usual. The data frame is not part of the output
 
 ```{r}
 mod <- mread("inline/adv-deque-df.cpp", quiet = TRUE)
@@ -379,8 +371,8 @@ out <-
 head(out)
 ```
 
-but it is in the model environment, and you can get it from either the
-simulated output or the model with `env_get()`
+The data frame is stored in the model environment and can be retrieved from
+either the simulated output or the model with `env_get()`
 
 ```{r}
 env_ls(mod)
@@ -388,7 +380,7 @@ env_ls(mod)
 env_get(out, "hits")
 ```
 
-Individuals that never reached the threshold have no row. You can see this by
+Individuals that never reached the threshold have no row. Identify them by
 comparing with the number of individuals in the run, or by checking which IDs
 are missing
 
@@ -397,13 +389,13 @@ setdiff(unique(out$ID), env_get(out, "hits")$ID)
 ```
 
 ::: {.callout-warning}
-As we saw in @sec-env-write, the environment holds the result of the most
-recent run, not necessarily the run that generated the output object you are
-looking at. Pull out what you need right after you simulate.
+As described in @sec-env-write, the environment holds the result of the most
+recent run, which is not necessarily the run that generated a given output
+object. Retrieve the needed objects immediately after the simulation.
 :::
 
-Since the result is an ordinary data frame, you can join it to the simulated
-data or to your input data set to do more with it
+Because the result is an ordinary data frame, it can be joined to the simulated
+data or to the input data set
 
 ```{r}
 hits <- env_get(out, "hits")
@@ -417,11 +409,11 @@ out %>%
 
 ## Keep the code in a header file {#sec-adv-include}
 
-The model is starting to have a lot of `C++` in it, and the code in `$GLOBAL`
-is the same for every model that wants to use `emax()`. A better arrangement is
-to put that code in a header file and bring it into the model with `$INCLUDE`
-(@sec-block-include). Here is a file called `emax.h` that is in the same
-directory as the model file
+As the amount of `C++` in a model grows, it becomes useful to move that code out
+of the model file. The code in `$GLOBAL` that defines `emax()` is the same for
+every model that uses the function. Place this code in a header file and bring
+it into the model with `$INCLUDE` (@sec-block-include). The following file,
+`emax.h`, is in the same directory as the model file
 
 ```{mread, stem = "emax", ext = "h", outdir = "advanced", annot = TRUE}
 #ifndef EMAX_H
@@ -435,7 +427,7 @@ inline double emax(double cp, double emx, double ec50, double sig) {
 #endif
 ```
 
-and the model includes it
+The model includes the header
 
 ```{mread, stem = "adv-include", outdir = "advanced", annot = TRUE}
 $INCLUDE emax.h
@@ -455,56 +447,54 @@ mod <- mread("advanced/adv-include.cpp", quiet = TRUE)
 mod %>% ev(amt = 100) %>% mrgsim(end = 12, delta = 4)
 ```
 
-There are good reasons to work this way
+Using a header file has several advantages
 
-- __Reuse__: the same header goes into every model that needs the function; you
-  fix a bug or make an improvement once
-- __Readability__: the model file stays focused on the pharmacology; the
-  mechanics are somewhere else
-- __Tooling__: in a `.h` file your editor gives you `C++` syntax highlighting,
-  indentation and checking, which it can't do for a block inside a model file
-- __Testing__: you can compile and test the header on its own, outside of
-  `mrgsolve`
-- __Version control__: the code has its own history, and a diff of the header
-  is easy to read
+- __Reuse__: the same header can be included in every model that needs the
+  function; a fix or improvement is made once.
+- __Readability__: the model file remains focused on the pharmacology.
+- __Tooling__: editors provide `C++` syntax highlighting, indentation and
+  checking for a `.h` file, which is not available for a block inside a model
+  file.
+- __Testing__: the header can be compiled and tested on its own, outside of
+  `mrgsolve`.
+- __Version control__: the code has its own history, and changes to the header
+  are easy to review.
 
-`mrgsolve` also notices when a header listed in `$INCLUDE` changes (it keeps a
-checksum of the file) and rebuilds the model the next time you call `mread()`.
+`mrgsolve` detects changes to a header listed in `$INCLUDE` (it keeps a checksum
+of the file) and rebuilds the model the next time `mread()` is called.
 
 ::: {.callout-note}
-Header files have to be under the model `project` directory and are listed
+Header files must be located under the model `project` directory and are listed
 without quotes. See @sec-block-include for the full list of requirements.
 :::
 
-Declarations that need a model's attention at run time still have a job to do
-in the model file, and in this chapter that is `$PREAMBLE`, which initializes
-the containers, and `$TABLE`, which fills them and sends them to `R`. If we want
-to move _those_ into a header too, we need something that bundles the data and
-the code that works on it. That is what the next section is about.
+Code that must run at specific points in the simulation remains in the model
+file. In this chapter, that is `$PREAMBLE`, which initializes the containers, and
+`$TABLE`, which fills them and sends them to `R`. To move that code into a
+header as well, bundle the data and the code that operates on it into a class,
+as described in the next section.
 
 ## Bundle it with a class {#sec-adv-class}
 
-The model above has several pieces that all belong together: three containers,
-a flag, code in `$PREAMBLE` to empty them and code in `$TABLE` to fill them. A
-`C++` class lets us bundle the data and the code that works on it into one
-object. The design we use has two parts
+The model above has several related pieces: three containers, a flag, code in
+`$PREAMBLE` to empty the containers and code in `$TABLE` to fill them. A `C++`
+class bundles the data and the code that operates on it into one object. The
+design has two parts
 
-1. The object is declared __once__, in `$GLOBAL`
-1. The object has a `reset()` method that we call at the start of every new
-   individual, to make it as if we are starting over with a brand new object
+1. The object is declared __once__, in `$GLOBAL`.
+1. The object has a `reset()` method that is called at the start of every new
+   individual, returning the object to its initial state.
 
-Because the one object lives for the whole simulation run, the `reset()` call is
-what keeps one individual's bookkeeping from leaking into the next.
+Because a single object persists for the whole simulation run, the `reset()` call
+prevents one individual's data from carrying over to the next.
 
 ### A very simple counter {#sec-adv-counter}
 
-To see the design, start with something very small: count the number of
-records for which the concentration is above a threshold.
+To illustrate the design, consider a small task: count the number of records for
+which the concentration is above a threshold.
 
-First, here is the traditional way to code it, with a global variable. We
-show this so that you can see what the object-based approach replaces. It
-gets us ready for a more powerful and safer way of coding the same thing, using
-objects.
+The first implementation uses a global variable. It is shown for comparison with
+the object-based implementation that follows.
 
 ```{mread, stem = "adv-counter-global", outdir = "advanced", annot = TRUE}
 $GLOBAL
@@ -525,23 +515,24 @@ if(CP > THRESH) n_above++;
 capture N_ABOVE = n_above;
 ```
 
-The counter, `n_above`, is declared and initialized in `$GLOBAL` so it is
+The counter, `n_above`, is declared and initialized in `$GLOBAL` so that it is
 visible to all of the model blocks. In `$MAIN`, `NEWIND <= 1` is true for the
-first record of the problem and for the first record of every individual after
-that, so the counter is set back to zero at the start of each `ID`. In `$TABLE`
-we increment the counter when the concentration is above the threshold and copy
-the current count into `N_ABOVE` so it shows up in the output.
+first record of the problem and for the first record of every subsequent
+individual, so the counter is set to zero at the start of each `ID`. In
+`$TABLE`, the counter is incremented when the concentration is above the
+threshold, and the current count is copied into `N_ABOVE` so that it appears in
+the output.
 
-This works, and for one counter it is perfectly reasonable. The weak point is
-that the variable, the code that resets it and the code that updates it are all
-separate pieces scattered through the model. If you add a second or third
-quantity to track, each one needs its own variable, its own reset line and its
-own update logic, and forgetting any one of them is easy to do and can be hard
-to notice. Bundling the data together with the code that works on it avoids
-this.
+This approach is appropriate for a single counter. Its limitation is that the
+variable, the code that resets it and the code that updates it are separate
+pieces located in different blocks. Each additional quantity to track requires
+its own variable, reset statement and update logic, and omitting any of them is
+easy and can be difficult to detect. Bundling the data with the code that
+operates on it avoids this.
 
-Now the same counter, written as an object. The class goes in a header file,
-`counter.h`, which sits next to the model file (see @sec-adv-include)
+The same counter, written as an object, follows. The class is defined in a
+header file, `counter.h`, located next to the model file (see
+@sec-adv-include)
 
 ```{mread, stem = "counter", ext = "h", outdir = "advanced", annot = TRUE}
 #ifndef COUNTER_H
@@ -565,8 +556,8 @@ public:
 #endif
 ```
 
-The model brings the header in with `$INCLUDE`, declares the one object in
-`$GLOBAL`, and calls the methods from `$TABLE`
+The model includes the header with `$INCLUDE`, declares the single object in
+`$GLOBAL`, and calls the methods from `$MAIN` and `$TABLE`
 
 ```{mread, stem = "adv-class", outdir = "advanced", annot = TRUE}
 $INCLUDE counter.h
@@ -589,39 +580,39 @@ cnt.update(CP, THRESH);
 capture N_ABOVE = cnt.n;
 ```
 
-The pieces of the class
+Components of the class
 
-- `class counter { ... };` defines a new type called `counter`. Note the
-  semicolon after the closing brace.
-- `public:` means that code outside of the class (our `$TABLE`) can use the
-  members that follow
-- `int n;` is the data the object holds
+- `class counter { ... };` defines a new type called `counter`. The closing
+  brace is followed by a semicolon.
+- `public:` makes the members that follow accessible to code outside of the
+  class (here, `$MAIN` and `$TABLE`).
+- `int n;` is the data held by the object.
 - `counter() { reset(); }` is the _constructor_. It runs when the object is
-  created, here when the model is loaded, and it simply calls `reset()` so
-  the object always starts in a known state.
-- `reset()` puts the data back to its starting values. Anything the object
-  keeps track of gets initialized here, and only here.
-- `update()` does the work for one record
+  created (here, when the model is loaded) and calls `reset()` so that the
+  object always starts in a known state.
+- `reset()` sets the data to its starting values. All of the object's data is
+  initialized here, and only here.
+- `update()` performs the work for one record.
 
-The header only defines the class (the blueprint). The line `counter cnt;` in
-`$GLOBAL` creates the one object. It is in `$GLOBAL`, so it is visible to all of
-the model blocks, just like the containers earlier.
+The header defines the class only. The line `counter cnt;` in `$GLOBAL` creates
+the single object. Because it is declared in `$GLOBAL`, it is visible to all of
+the model blocks, like the containers described earlier.
 
 ::: {.callout-note}
-A `struct` is the same thing as a class, except that its members are public
-unless you say otherwise. If you prefer, write `struct counter { ... };` and
-leave out `public:`.
+A `struct` is equivalent to a class, except that its members are public by
+default. `struct counter { ... };` may be used and `public:` omitted.
 :::
 
 In `$MAIN`, `NEWIND <= 1` is true for the first record of the problem and for
-the first record of every individual after that, so `cnt.reset()` is called once
+the first record of every subsequent individual, so `cnt.reset()` is called once
 at the start of each `ID`. `$MAIN` is called before `$TABLE` on every record, so
-the object is ready when `update()` runs in `$TABLE`; there we call `update()`
-on every record and copy the current count into `N_ABOVE`. Declaring it with
-`capture` is all we need to do to see it in the output; no `mrgx` or environment
-is involved because we are reporting one number for every record.
+the object is ready when `update()` is called in `$TABLE`. `update()` is called
+on every record and the current count is copied into `N_ABOVE`. Declaring
+`N_ABOVE` with `capture` is sufficient to include it in the output; `mrgx` and
+the model environment are not needed because one number is reported for every
+record.
 
-Here is a data set with three individuals who differ in clearance
+The following data set has three individuals who differ in clearance
 
 ```{r}
 mod <- mread("advanced/adv-class.cpp", quiet = TRUE)
@@ -635,12 +626,12 @@ out <- mrgsim(mod, data, end = 12, delta = 2)
 as.data.frame(out) %>% filter(time > 0)
 ```
 
-The count starts over at the first record of every individual. The individual
-with the lowest clearance (`ID` 1) spends the most records above the threshold
-and the individual with the highest clearance (`ID` 3) the fewest.
+The count restarts at the first record of every individual. The individual with
+the lowest clearance (`ID` 1) has the most records above the threshold and the
+individual with the highest clearance (`ID` 3) has the fewest.
 
-If we leave out the reset, the same object is simply carried from one
-individual into the next
+When the reset is omitted, the same object is carried from one individual into
+the next
 
 ```{r}
 # Copy the model and header to a scratch directory, minus the reset
@@ -658,57 +649,53 @@ mrgsim(mod_noreset, data, end = 12, delta = 2) %>%
   filter(time == 12)
 ```
 
-The counts accumulate across individuals, which is the mistake `reset()` is
-there to prevent.
+The counts accumulate across individuals. The `reset()` call prevents this.
 
-### Why use a class? {#sec-adv-class-why}
+### Advantages of a class {#sec-adv-class-why}
 
-Compare the counter model written with a global variable to the one written
-with an object. The results are the same, but the object approach has some
-real advantages that grow as the bookkeeping gets more involved
+The two counter models give the same results. The object-based implementation
+has several advantages that become more important as the bookkeeping becomes
+more involved
 
-- __The bookkeeping code moves out of the model file.__ The details of how the
-  count is stored and updated live in `counter.h`. The model file only says
-  what to do (`reset()`, `update()`) and not how to do it, so the model stays
-  short and easy to read, even when the object does a lot of work behind the
-  scenes.
-- __The variables are hidden inside the object.__ With a global variable,
-  `n_above` is visible everywhere in the model, and any block can change it by
-  accident, or collide with another variable that has the same name. Data that
-  belongs to the object is reached through the object (`cnt.n`), so it is clear
-  where it came from and what it is allowed to touch. (If you want to go
-  further, make the data `private:` and expose it only through methods.)
-- __You have full control over resetting.__ The class defines what a fresh start
-  means, in one place: `reset()`. When you add another member, you initialize
-  it there, and every call to `cnt.reset()` in the model picks it up without
-  any other change. With separate global variables, you have to remember to add
-  a reset line for every one of them.
-- __The pieces stay together.__ The data and the code that works on it travel
-  as a unit, so adding a member or a method changes one place instead of
+- __Bookkeeping code is moved out of the model file.__ The details of how the
+  count is stored and updated are in `counter.h`. The model file specifies what
+  to do (`reset()`, `update()`) and not how, so the model remains short and
+  readable.
+- __Variables are encapsulated in the object.__ A global variable such as
+  `n_above` is visible everywhere in the model; any block can change it
+  unintentionally, and its name can conflict with another variable. Data that
+  belongs to the object is accessed through the object (`cnt.n`), which makes
+  its origin clear. To restrict access further, declare the data `private:` and
+  expose it only through methods.
+- __Resetting is defined in one place.__ `reset()` defines what a fresh start
+  means. When a member is added, it is initialized in `reset()`, and every call
+  to `cnt.reset()` in the model applies it with no other change. With separate
+  global variables, a reset statement must be added for each one.
+- __Data and code stay together.__ The data and the code that operates on it
+  form a unit, so adding a member or method changes one place rather than
   several blocks.
-- __You can reuse it.__ The same header can be used by other models with
-  `$INCLUDE`, and you can create more than one object from the same class (say,
-  one counter per threshold), each with its own independent data.
+- __The class is reusable.__ The same header can be included in other models
+  with `$INCLUDE`, and more than one object can be created from the same class
+  (for example, one counter per threshold), each with independent data.
 
 ### Wrap the accumulation in a class {#sec-adv-class-hits}
 
-Now we can do what we promised: take the `hit` flag and the three deques from
-@sec-adv-example and put them in a class. There is one new idea. The earlier
-model got `ID` and `TIME` from the model blocks and passed the values to
-`push_back()`. Inside a class method, those aren't automatically in scope. What
-_is_ available in every model block is `self`, the object that holds the
-current state of the problem (the current `ID`, `TIME`, and so on). We give
-the class a spot to keep it
+The `hit` flag and the three deques from @sec-adv-example can be placed in a
+class. One additional element is required. In the earlier model, `ID` and `TIME`
+were read in the model blocks and passed to `push_back()`. Inside a class
+method, these variables are not in scope. `self`, the object that holds the
+current state of the problem (the current `ID`, `TIME`, and so on), is available
+in every model block, so the class stores a pointer to it
 
 - `init()` takes `self` as an argument and stores a __pointer__ to it in a
   member, `Self`. It is called once at the start of the run, from `$PREAMBLE`,
   and it also empties the containers.
-- `reset()` takes no arguments; it is called at the start of every individual
-  and puts the per-individual state back to its starting value.
-- `update()` uses that pointer to look up the current time and ID when it
-  needs them, so we only have to pass in the things that the model computes
+- `reset()` takes no arguments. It is called at the start of every individual
+  and returns the per-individual state to its starting value.
+- `update()` uses the stored pointer to look up the current time and ID, so
+  only the values computed by the model are passed as arguments.
 
-The header
+The header is
 
 ```{mread, stem = "hit_tracker", ext = "h", outdir = "advanced", annot = TRUE}
 #ifndef HIT_TRACKER_H
@@ -764,17 +751,17 @@ public:
 #endif
 ```
 
-`databox` is the type of `self`, so `databox& self_` in `init()` is a
-reference to the model's `self`, and `databox* Self` is a pointer to the same
-object. We store the address with `&self_`, and reach `ID` and `TIME` with
+`databox` is the type of `self`. In `init()`, `databox& self_` is a reference to
+the model's `self`, and `databox* Self` is a pointer to the same object. The
+address is stored with `&self_`, and `ID` and `TIME` are accessed with
 `Self->id` and `Self->time`.
 
-The `assign()` method calls `df()` and sends the result to the model
-environment with `mrgx::assign()`. It uses the stored pointer (`*Self`) for the
-model argument, so the `$TABLE` code doesn't have to pass `self` again.
+The `assign()` method calls `df()` and sends the result to the model environment
+with `mrgx::assign()`. It uses the stored pointer (`*Self`) for the model
+argument, so the `$TABLE` code does not need to pass `self` again.
 
-The model is now very short. Notice that `emax()` comes in from `emax.h` and
-that the containers, the flag and the data frame code are all gone
+The model is now much shorter. `emax()` is included from `emax.h`, and the
+containers, the flag and the data frame code are in the class
 
 ```{mread, stem = "adv-hit-tracker", outdir = "advanced", annot = TRUE}
 $PLUGIN mrgx
@@ -807,21 +794,19 @@ hits.update(CP, RESP, THRESH);
 if(FINAL_ROW) hits.assign("hits");
 ```
 
-The resetting logic now lives in two methods with distinct jobs. `$PREAMBLE`
-calls `init()` once per run, so one run doesn't stack on the last. `reset()` is
-called for every new individual and only resets the per-individual state: the
-`hit` flag.
-We don't empty the deques there because that would throw away the hits we
-collected from the individuals before.
+The resetting logic is divided between two methods. `$PREAMBLE` calls `init()`
+once per run, so that one run is not appended to the previous run. `reset()` is
+called for every new individual and resets only the per-individual state: the
+`hit` flag. The deques are not emptied in `reset()` because that would discard
+the hits collected from earlier individuals.
 
 ::: {.callout-note}
-The stored pointer is only valid while the model object it came from is alive.
-That is fine here, because we store it with `init(self)` at the start of
-the run and only use it during the run. Don't use it after the run is
-over.
+The stored pointer is valid only while the model object it came from exists. In
+this example, the pointer is stored with `init(self)` at the start of the run and
+is used only during the run. Do not use it after the run has ended.
 :::
 
-Run it the same way as before
+Run the model as before
 
 ```{r}
 mod <- mread("advanced/adv-hit-tracker.cpp", quiet = TRUE)
@@ -836,9 +821,9 @@ out <-
 env_get(out, "hits")
 ```
 
-This is the same information we collected with the global containers, but
-the model file only has to say when to `reset()`, when to `update()` and when to
-hand the results to `R`.
+This is the same information that was collected with the global containers. The
+model file specifies only when to `reset()`, when to `update()` and when to
+return the results to `R`.
 
 ## Summary {#sec-adv-summary}
 
