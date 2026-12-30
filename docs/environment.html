@@ -346,10 +346,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Every <code>mrgsolve</code> model object carries an R environment with it. The environment is a place to keep any R object that you want to travel with the model: constants, functions, matrices, data sets, even results that are generated while a simulation is running. This chapter shows how to write code into the environment, how to read and change it from R, how to reach it from inside the model with C++, and how to get to the very same environment from either the model object or the simulated output.</p>
+<p>Every <code>mrgsolve</code> model object carries an <code>R</code> environment. The environment stores any <code>R</code> object that should travel with the model: constants, functions, matrices, data sets and results that are generated while a simulation is running. This chapter describes how to write code into the environment, how to read and change it from <code>R</code>, how to access it from inside the model with <code>C++</code>, and how to access the same environment from either the model object or the simulated output.</p>
 <section id="sec-env-what" class="level2" data-number="13.1">
 <h2 data-number="13.1" class="anchored" data-anchor-id="sec-env-what"><span class="header-section-number">13.1</span> What the environment is</h2>
-<p>The environment is stored in the <code>envir</code> slot of the model object. Here is a model with a small <code>$ENV</code> block.</p>
+<p>The environment is stored in the <code>envir</code> slot of the model object. The following model has a small <code>$ENV</code> block.</p>
 <div class="cell" data-stem="env-basic" data-annot="true">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// inline/env-basic.cpp</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a> </span>
@@ -368,7 +368,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mread</span>(<span class="st">"inline/env-basic.cpp"</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The <code>$ENV</code> block is R code, evaluated when the model is read with <code>mread()</code> (or <code>mcode()</code>). Anything you create there lands in the model environment. The objects are also visible to the other blocks that are parsed at the same time: here <code>rescale</code> and <code>convert()</code> are used to calculate the default values for the parameters.</p>
+<p>The <code>$ENV</code> block is <code>R</code> code, evaluated when the model is read with <code>mread()</code> (or <code>mcode()</code>). Objects created in the block are stored in the model environment. The objects are also visible to the other blocks that are parsed at the same time; here, <code>rescale</code> and <code>convert()</code> are used to calculate the default values of the parameters.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">param</span>(mod)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -378,7 +378,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 .  p    0.5   | q    0.0755</code></pre>
 </div>
 </div>
-<p>There are some useful ways to look at what is in the environment</p>
+<p>Several functions list and retrieve the contents of the environment</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">env_ls</span>(mod)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -396,10 +396,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">env_get_env</span>(mod)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>. &lt;environment: 0x8b42117a8&gt;</code></pre>
+<pre><code>. &lt;environment: 0x78e0293b8&gt;</code></pre>
 </div>
 </div>
-<p><code>env_get_env()</code> returns the environment itself, which is the same as <code>mod@envir</code>. Use <code>env_get()</code> to pull a single object out by name; it works like <code>base::get()</code>, so you get an error if the name is not found.</p>
+<p><code>env_get_env()</code> returns the environment itself, which is the same as <code>mod@envir</code>. Use <code>env_get()</code> to retrieve a single object by name; it works like <code>base::get()</code> and returns an error if the name is not found.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">env_get</span>(mod, <span class="st">"not_there"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-error">
@@ -411,14 +411,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="sec-env-block" class="level2" data-number="13.2">
 <h2 data-number="13.2" class="anchored" data-anchor-id="sec-env-block"><span class="header-section-number">13.2</span> Writing code into the environment: <code>$ENV</code></h2>
-<p>The <code>$ENV</code> block is plain R code, written just as you would in a stand-alone script. See <a href="specification.html#sec-block-env" class="quarto-xref"><span>Section 2.2.29</span></a> for the block syntax. A few things are worth knowing about how the code is evaluated.</p>
+<p>The <code>$ENV</code> block contains plain <code>R</code> code, written as it would be in a stand-alone script. See <a href="specification.html#sec-block-env" class="quarto-xref"><span>Section 2.2.29</span></a> for the block syntax. The following sections describe how the code is evaluated.</p>
 <section id="working-directory" class="level3" data-number="13.2.1">
 <h3 data-number="13.2.1" class="anchored" data-anchor-id="working-directory"><span class="header-section-number">13.2.1</span> Working directory</h3>
-<p>The code is evaluated with the working directory set to the model project directory (the <code>project</code> argument to <code>mread()</code>), and the original working directory is restored when the evaluation is finished. This means that you can use relative paths in <code>$ENV</code> to read files that live next to the model file.</p>
+<p>The code is evaluated with the working directory set to the model project directory (the <code>project</code> argument to <code>mread()</code>). The original working directory is restored when the evaluation is finished. Relative paths in <code>$ENV</code> can therefore be used to read files that are located next to the model file.</p>
 </section>
 <section id="objects-feed-other-blocks" class="level3" data-number="13.2.2">
 <h3 data-number="13.2.2" class="anchored" data-anchor-id="objects-feed-other-blocks"><span class="header-section-number">13.2.2</span> Objects feed other blocks</h3>
-<p>Objects created in <code>$ENV</code> can be used when other blocks are parsed. We have already seen this with <code>$PARAM</code>. A matrix created in <code>$ENV</code> can be used to build <code>$OMEGA</code> with the <code>@object</code> option</p>
+<p>Objects created in <code>$ENV</code> can be used when other blocks are parsed, as shown above with <code>$PARAM</code>. A matrix created in <code>$ENV</code> can be used to build <code>$OMEGA</code> with the <code>@object</code> option</p>
 <div class="cell" data-stem="env-omega" data-annot="true">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">// inline/env-omega.cpp</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a> </span>
@@ -438,17 +438,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 . EV:   0.8485281 2.0000000</code></pre>
 </div>
 </div>
-<p>Similar usage works for <code>$PARAM</code>, <code>$FIXED</code>, <code>$INIT</code>, <code>$THETA</code>, <code>$CAPTURE</code> and <code>$SIGMA</code>.</p>
+<p>The <code>@object</code> option can be used in the same way with <code>$PARAM</code>, <code>$FIXED</code>, <code>$INIT</code>, <code>$THETA</code>, <code>$CAPTURE</code> and <code>$SIGMA</code>.</p>
 </section>
 <section id="what-the-code-can-see-the-parent-environment" class="level3" data-number="13.2.3">
 <h3 data-number="13.2.3" class="anchored" data-anchor-id="what-the-code-can-see-the-parent-environment"><span class="header-section-number">13.2.3</span> What the code can see: the parent environment</h3>
-<p>The environment that is created for <code>$ENV</code> has a parent environment, which controls what names the <code>$ENV</code> code can find. By default, the parent is the <code>mrgsolve</code> namespace. Functions from <code>mrgsolve</code> (including those that are not exported) as well as the usual search path are available. For example, you can call <code>cmat()</code>, <code>dmat()</code> or <code>ev()</code> without any prefix.</p>
-<p>You can instead restrict the code to base R with the <code>@parent</code> option</p>
+<p>The environment created for <code>$ENV</code> has a parent environment, which determines the names that the <code>$ENV</code> code can find. By default, the parent is the <code>mrgsolve</code> namespace. Functions from <code>mrgsolve</code> (including those that are not exported) and the usual search path are available. For example, <code>cmat()</code>, <code>dmat()</code> and <code>ev()</code> can be called without a package prefix.</p>
+<p>Use the <code>@parent</code> option to restrict the code to base <code>R</code></p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>$ENV @parent base</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">&lt;-</span> stats<span class="op">::</span>rnorm<span class="op">(</span><span class="dv">1</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>With <code>@parent base</code>, only functions from the <code>base</code> package can be called without a package prefix (so <code>stats::rnorm()</code> rather than <code>rnorm()</code>). This makes the environment lean and the dependencies explicit. Valid values for <code>@parent</code> are <code>mrgsolve</code> (the default) and <code>base</code>.</p>
+<p>With <code>@parent base</code>, only functions from the <code>base</code> package can be called without a package prefix (<code>stats::rnorm()</code> rather than <code>rnorm()</code>). This keeps the environment small and makes dependencies explicit. Valid values for <code>@parent</code> are <code>mrgsolve</code> (the default) and <code>base</code>.</p>
 <p>If there is no <code>$ENV</code> block in the model, the model environment is still created, but it is empty and the parent is the base environment.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mcode</span>(<span class="st">"env-empty"</span>, <span class="st">"$PARAM a = 1"</span>, <span class="at">compile =</span> <span class="cn">FALSE</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
@@ -465,7 +465,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="the-.code-object" class="level3" data-number="13.2.4">
 <h3 data-number="13.2.4" class="anchored" data-anchor-id="the-.code-object"><span class="header-section-number">13.2.4</span> The <code>.code</code> object</h3>
-<p><code>mrgsolve</code> saves the <code>$ENV</code> code in the environment as the hidden object <code>.code</code>. It is how the environment is able to re-evaluate itself (see <a href="#sec-env-eval" class="quarto-xref"><span>Section 13.3.3</span></a>). Hidden objects (those starting with <code>.</code>) are not listed by <code>env_ls()</code> unless you ask for them</p>
+<p><code>mrgsolve</code> saves the <code>$ENV</code> code in the environment as the hidden object <code>.code</code>, which allows the environment to be re-evaluated (see <a href="#sec-env-eval" class="quarto-xref"><span>Section 13.3.3</span></a>). Hidden objects (those with names starting with <code>.</code>) are not listed by <code>env_ls()</code> unless <code>all.names = TRUE</code></p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mread</span>(<span class="st">"inline/env-basic.cpp"</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -494,7 +494,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 data-number="13.3" class="anchored" data-anchor-id="sec-env-r"><span class="header-section-number">13.3</span> Interacting with the environment from R</h2>
 <section id="assign-into-the-environment" class="level3" data-number="13.3.1">
 <h3 data-number="13.3.1" class="anchored" data-anchor-id="assign-into-the-environment"><span class="header-section-number">13.3.1</span> Assign into the environment</h3>
-<p>Because it is an ordinary R environment, you can use any of the usual tools to put things in.</p>
+<p>Because the model environment is an ordinary <code>R</code> environment, the usual functions can be used to add objects to it.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assign</span>(<span class="st">"letters3"</span>, letters[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], <span class="at">envir =</span> <span class="fu">env_get_env</span>(mod))</span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -527,7 +527,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <pre><code>. [1] 0.01</code></pre>
 </div>
 </div>
-<p><code>env_update()</code> returns a model object that has a <strong>new</strong> environment containing the updated values; it does not modify the environment in the object you passed in</p>
+<p><code>env_update()</code> returns a model object that has a <strong>new</strong> environment containing the updated values. It does not modify the environment in the object that was passed in</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">env_get</span>(mod, <span class="st">"rescale"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -548,13 +548,13 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Only objects that are already in the environment are updated; <code>env_update()</code> will warn if it finds nothing to update, and it does not add new objects. The environment in the returned model object is a plain environment holding the objects, with an empty parent environment, so functions that you defined in <code>$ENV</code> will not be able to find the usual <code>mrgsolve</code> or base functions. Use <code>assign()</code> (above) to add new objects to an existing environment and use <code>env_eval()</code> (next section) to re-run your <code>$ENV</code> code.</p>
+<p>Only objects that are already in the environment are updated; <code>env_update()</code> does not add new objects and issues a warning if there is nothing to update. The environment in the returned model object is a plain environment holding the objects, with an empty parent environment. Functions defined in <code>$ENV</code> therefore cannot find the usual <code>mrgsolve</code> or base functions. Use <code>assign()</code> (above) to add new objects to an existing environment and <code>env_eval()</code> (next section) to re-run the <code>$ENV</code> code.</p>
 </div>
 </div>
 </section>
 <section id="sec-env-eval" class="level3" data-number="13.3.3">
 <h3 data-number="13.3.3" class="anchored" data-anchor-id="sec-env-eval"><span class="header-section-number">13.3.3</span> Re-evaluate the <code>$ENV</code> code: <code>env_eval()</code></h3>
-<p><code>env_eval()</code> runs the saved <code>$ENV</code> code again, in the same environment. It resets objects that were changed back to the values the code produces. This is helpful when the <code>$ENV</code> code involves random numbers</p>
+<p><code>env_eval()</code> runs the saved <code>$ENV</code> code again, in the same environment, and resets changed objects to the values that the code produces. This is useful when the <code>$ENV</code> code involves random numbers</p>
 <div class="cell" data-stem="env-random" data-annot="true">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co">// inline/env-random.cpp</span></span>
 <span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a> </span>
@@ -568,13 +568,13 @@ Note
 <span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="fu">env_get</span>(mod, <span class="st">"draws"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>. [1] -0.7968972 -0.4380058 -2.3440422</code></pre>
+<pre><code>. [1] 0.6533617 0.9080676 1.2791077</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">env_eval</span>(mod)</span>
 <span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a><span class="fu">env_get</span>(mod, <span class="st">"draws"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>. [1]  0.5245550  0.5642517 -0.1891379</code></pre>
+<pre><code>. [1] -1.95611195  2.17744007  0.09485631</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">env_eval</span>(mod, <span class="at">seed =</span> <span class="dv">123</span>)</span>
 <span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -589,12 +589,12 @@ Note
 <pre><code>. [1] -0.5604756 -0.2301775  1.5587083</code></pre>
 </div>
 </div>
-<p>The environment is modified in place and <code>env_eval()</code> returns the model invisibly, so you do not need to save the result.</p>
+<p>The environment is modified in place. <code>env_eval()</code> returns the model invisibly, so the result does not need to be saved.</p>
 </section>
 </section>
 <section id="sec-env-shared" class="level2" data-number="13.4">
 <h2 data-number="13.4" class="anchored" data-anchor-id="sec-env-shared"><span class="header-section-number">13.4</span> The environment is shared</h2>
-<p>The environment is an R environment, which means it has <strong>reference</strong> semantics: when you copy a model object, you do not copy the environment, you copy a reference to it. This is different than almost everything else in the model object (parameters, initial conditions, and so on), which has the usual copy-on-modify behavior.</p>
+<p>The model environment is an <code>R</code> environment and therefore has <strong>reference</strong> semantics: copying a model object copies a reference to the environment, not the environment itself. The other components of the model object (parameters, initial conditions and so on) have the usual copy-on-modify behavior.</p>
 <div class="cell" data-stem="env-shared" data-annot="true">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="co">// inline/env-shared.cpp</span></span>
 <span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a> </span>
@@ -625,7 +625,7 @@ Note
 <pre><code>. [1] TRUE</code></pre>
 </div>
 </div>
-<p>so a change made through one is visible through the other</p>
+<p>A change made through one object is visible through the other</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">assign</span>(<span class="st">"note"</span>, <span class="st">"hello"</span>, <span class="at">envir =</span> <span class="fu">env_get_env</span>(mod2))</span>
 <span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -634,7 +634,7 @@ Note
 <pre><code>. [1] "hello"</code></pre>
 </div>
 </div>
-<p>The same goes for the simulated output. A <code>mrgsims</code> object keeps the model that generated it in the <code>mod</code> slot, and that model points to the same environment</p>
+<p>The same is true for the simulated output. A <code>mrgsims</code> object keeps the model that generated it in the <code>mod</code> slot, and that model refers to the same environment</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">mrgsim</span>(mod2, <span class="at">end =</span> <span class="dv">2</span>)</span>
 <span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -647,7 +647,7 @@ Note
 <pre><code>. [1] TRUE</code></pre>
 </div>
 </div>
-<p><code>env_get()</code> and <code>env_get_env()</code> both have methods for <code>mrgsims</code> objects, so you can interact with the environment using either the model or the output</p>
+<p><code>env_get()</code> and <code>env_get_env()</code> have methods for <code>mrgsims</code> objects, so the environment can be accessed through either the model or the output</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="fu">env_get</span>(out, <span class="st">"note"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -664,7 +664,7 @@ Tip
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Because the environment is shared, anything you do to it affects every copy of the model object <em>and</em> every simulated output that was generated from it, including output that was generated earlier. If you need an independent copy of the environment, make one before changing it</p>
+<p>Because the environment is shared, a change to it affects every copy of the model object <em>and</em> every simulated output that was generated from it, including output that was generated earlier. To make an independent copy of the environment, create one before changing it</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>mod<span class="sc">@</span>envir <span class="ot">&lt;-</span> <span class="fu">list2env</span>(</span>
 <span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.list</span>(mod<span class="sc">@</span>envir, <span class="at">all.names =</span> <span class="cn">TRUE</span>), </span>
@@ -673,7 +673,7 @@ Tip
 </div>
 </div>
 </div>
-<p>Note that <code>env_ls()</code> only has a method for model objects; to list the environment in simulated output, use the <code>mod</code> slot</p>
+<p><code>env_ls()</code> has a method for model objects only. To list the environment from simulated output, use the <code>mod</code> slot</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a><span class="fu">env_ls</span>(out<span class="sc">@</span>mod)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -684,11 +684,11 @@ Tip
 </section>
 <section id="sec-env-model" class="level2" data-number="13.5">
 <h2 data-number="13.5" class="anchored" data-anchor-id="sec-env-model"><span class="header-section-number">13.5</span> Interacting with the environment from the model</h2>
-<p>The model code can also read from and write to the environment. This is done in C++ through the <code>mrgx</code> plugin (see <a href="plugins.html" class="quarto-xref"><span>Chapter 12</span></a> for more about <code>mrgx</code>).</p>
+<p>Model code can read from and write to the environment through the <code>mrgx</code> plugin (see <a href="plugins.html" class="quarto-xref"><span>Chapter 12</span></a> for more about <code>mrgx</code>).</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a>$PLUGIN mrgx</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Invoking <code>mrgx</code> also invokes the <code>Rcpp</code> plugin, so R objects are available in your C++ code as <code>Rcpp</code> types. With the plugin loaded, <code>mrgsolve</code> creates a variable called <code>_env</code> in your model, which is the model environment (an <code>Rcpp::Environment</code>), set up for you in <code>$PREAMBLE</code>. The <code>mrgx</code> functions all take the <code>self</code> object, which tells <code>mrgsolve</code> which model is running.</p>
+<p>The <code>mrgx</code> plugin also invokes the <code>Rcpp</code> plugin, so <code>R</code> objects are available in <code>C++</code> code as <code>Rcpp</code> types. With the plugin loaded, <code>mrgsolve</code> creates a variable called <code>_env</code> in the model, which is the model environment (an <code>Rcpp::Environment</code>), set up in <code>$PREAMBLE</code>. The <code>mrgx</code> functions all take the <code>self</code> object, which identifies the model that is running.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 41%">
@@ -717,7 +717,7 @@ Tip
 </table>
 <section id="reading-from-the-environment" class="level3" data-number="13.5.1">
 <h3 data-number="13.5.1" class="anchored" data-anchor-id="reading-from-the-environment"><span class="header-section-number">13.5.1</span> Reading from the environment</h3>
-<p>Here we create a vector of weights in <code>$ENV</code> and use one of them in the model. In this example, the value is taken once in <code>$PREAMBLE</code> and stored in a global variable so that it isn’t requested from the environment every time the model code is called.</p>
+<p>In the following model, a vector of weights is created in <code>$ENV</code> and one of the weights is used in the model. The vector is retrieved once in <code>$PREAMBLE</code> and stored in a global variable, so that it is not requested from the environment every time the model code is called.</p>
 <div class="cell" data-stem="env-read" data-annot="true">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="co">// inline/env-read.cpp</span></span>
 <span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a> </span>
@@ -753,7 +753,7 @@ Tip
 . 1  1    0 90</code></pre>
 </div>
 </div>
-<p>You can read functions as well; get them as <code>Rcpp::Function</code> and call them from your model code</p>
+<p>Functions can be read in the same way; retrieve them as <code>Rcpp::Function</code> and call them from the model code</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a>$PLUGIN mrgx</span>
 <span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -775,13 +775,13 @@ Tip
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Because the object is looked up when <code>$PREAMBLE</code> runs (at the start of every simulation run), you can change the object from R between runs and the model will see the new value on the next <code>mrgsim()</code> call. For example, <code>assign("wts", c(60, 80, 100), envir = env_get_env(mod))</code>.</p>
+<p>The object is looked up when <code>$PREAMBLE</code> runs (at the start of every simulation run), so an object changed from <code>R</code> between runs is seen by the model on the next <code>mrgsim()</code> call. For example, <code>assign("wts", c(60, 80, 100), envir = env_get_env(mod))</code>.</p>
 </div>
 </div>
 </section>
 <section id="sec-env-write" class="level3" data-number="13.5.2">
 <h3 data-number="13.5.2" class="anchored" data-anchor-id="sec-env-write"><span class="header-section-number">13.5.2</span> Writing to the environment</h3>
-<p>Use <code>mrgx::assign()</code> to send an object from the model to the environment. A convenient place to do this is on the last row of the simulation, using the <code>FINAL_ROW</code> variable. In this example, we record the final value of <code>CENT</code> and the largest value that the model saw along the way</p>
+<p>Use <code>mrgx::assign()</code> to send an object from the model to the environment. This is typically done on the last row of the simulation, identified by the <code>FINAL_ROW</code> variable. The following model records the final value of <code>CENT</code> and the largest value observed during the run</p>
 <div class="cell" data-stem="env-write" data-annot="true">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb71"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="co">// inline/env-write.cpp</span></span>
 <span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a> </span>
@@ -825,7 +825,7 @@ Tip
 . 6  1    4  81.87308</code></pre>
 </div>
 </div>
-<p>but now it is in the model environment, and we can get it from either the output or the model</p>
+<p>The summary is stored in the model environment and can be retrieved from either the output or the model</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="fu">env_get</span>(out, <span class="st">"summary"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -843,7 +843,7 @@ Tip
 . 1 summary numeric</code></pre>
 </div>
 </div>
-<p>Run the model again and the object is replaced</p>
+<p>Running the model again replaces the object</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb80"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a>mod <span class="sc">%&gt;%</span> <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">300</span>) <span class="sc">%&gt;%</span> <span class="fu">mrgsim</span>(<span class="at">end =</span> <span class="dv">24</span>) <span class="sc">%&gt;%</span> <span class="fu">env_get</span>(<span class="st">"summary"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -851,7 +851,7 @@ Tip
 .  4.517913 15.000000</code></pre>
 </div>
 </div>
-<p>Because the environment is shared (<a href="#sec-env-shared" class="quarto-xref"><span>Section 13.4</span></a>), <code>env_get(mod, "summary")</code> now returns the result from this latest run, even for the earlier <code>out</code> object: <code>summary</code> is a snapshot of the <em>most recent</em> run, not of the run that produced the particular <code>mrgsims</code> object you are holding.</p>
+<p>Because the environment is shared (<a href="#sec-env-shared" class="quarto-xref"><span>Section 13.4</span></a>), <code>env_get(mod, "summary")</code> returns the result from the latest run, including when it is called on the earlier <code>out</code> object. The <code>summary</code> object is a snapshot of the <em>most recent</em> run, not of the run that produced a particular <code>mrgsims</code> object.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb82"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb82-1"><a href="#cb82-1" aria-hidden="true" tabindex="-1"></a><span class="fu">env_get</span>(out, <span class="st">"summary"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -863,7 +863,7 @@ Tip
 </section>
 <section id="sec-env-together" class="level2" data-number="13.6">
 <h2 data-number="13.6" class="anchored" data-anchor-id="sec-env-together"><span class="header-section-number">13.6</span> Putting it together</h2>
-<p>Here is a model that uses all of the pieces: <code>$ENV</code> creates a function and a matrix; the matrix is used to create <code>$OMEGA</code>; the model reads the function from the environment; and the model passes information back to R.</p>
+<p>The following model uses all of the components described in this chapter. <code>$ENV</code> creates a function and a matrix; the matrix is used to create <code>$OMEGA</code>; the model reads the function from the environment; and the model passes information back to <code>R</code>.</p>
 <div class="cell" data-stem="env-together" data-annot="true">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb84"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb84-1"><a href="#cb84-1" aria-hidden="true" tabindex="-1"></a><span class="co">// inline/env-together.cpp</span></span>
 <span id="cb84-2"><a href="#cb84-2" aria-hidden="true" tabindex="-1"></a> </span>

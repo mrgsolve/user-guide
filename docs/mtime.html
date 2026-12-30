@@ -336,8 +336,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Modeled events are interventions that you can introduce into your simulation from within your model. These aren’t any different in substance to the dosing records (<code>EVID=1</code>) or other intervention type records (<code>EVID=2</code>) that you might include in your input data set when you know what they are before you run the simulation. Modeled events do the same thing (stop the simulation and execute some event at some time) but you don’t need to know about them prior to running the simulation. These are similar to the <code>MTIME</code> functionality that you get in NONMEM but they have a very different syntax and there is more functionality provided.</p>
-<p>Note that there is no way to get additional records in your simulated output. Regardless of the approach or level of complexity, you will not see modeled events as separate rows in your simulated output. These are always executed under the hood and the number of rows in the simulated output and their times will be the same regardless of what modeled events you set up as discussed here.</p>
+<p>Modeled events are interventions that are introduced into the simulation from within the model. In substance, they are the same as the dosing records (<code>EVID=1</code>) or other intervention records (<code>EVID=2</code>) in an input data set: the simulation stops and an event is executed at a specified time. The difference is that modeled events do not need to be known before the simulation is run. Modeled events are similar to the <code>MTIME</code> functionality in NONMEM, but the syntax is different and more functionality is provided.</p>
+<p>Modeled events do not create additional records in the simulated output. The number of rows in the simulated output and their times are the same regardless of which modeled events are scheduled.</p>
 <section id="evtools-plugin" class="level2" data-number="14.1">
 <h2 data-number="14.1" class="anchored" data-anchor-id="evtools-plugin"><span class="header-section-number">14.1</span> <code>evtools</code> plugin</h2>
 <p><code>evtools</code> is a plugin that runs on top of the more basic functionality described here. This API can make working with modeled events, including doses, much easier to implement. For example, the plugin allows you to</p>
@@ -345,18 +345,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Execute single bolus or infusion doses</li>
 <li>Replace the amount in a given compartment</li>
 <li>Work with event objects in C++, including setting a new time for when the event should happen</li>
-<li>Execute a regular event regiment</li>
+<li>Execute a regular event regimen</li>
 </ul>
 <p>See <a href="plugins.html#sec-plugin-evtools" class="quarto-xref"><span>Section 12.6</span></a> for details on the <code>evtools</code> functionality.</p>
 </section>
 <section id="note-about-when-events-are-processed" class="level2" data-number="14.2">
 <h2 data-number="14.2" class="anchored" data-anchor-id="note-about-when-events-are-processed"><span class="header-section-number">14.2</span> Note about when events are processed</h2>
-<p>It’s important to note that events are currently <em>only</em> processed after <code>$ERROR</code> (or <code>$TABLE</code>) is called. For this reason, it’s very likely that you’ll want to write code for implementing model events in <code>$TABLE</code>, <em>not</em> <code>$PK</code> (or <code>$MAIN</code>).</p>
+<p>Modeled events are processed after <code>$EVENT</code> (if present) and <code>$TABLE</code> (or <code>$ERROR</code>) are called on the current record. An event may be scheduled from any of these blocks, but code that is intended to take effect on the current record, such as a dose given “now” (see <a href="#sec-modeled-doses" class="quarto-xref"><span>Section 14.5</span></a>), should be written in <code>$EVENT</code> or <code>$TABLE</code>, not in <code>$MAIN</code> (or <code>$PK</code>). Place modeled doses in <code>$EVENT</code> when the effect of the dose should be visible on the current record.</p>
 </section>
 <section id="simple-mtime" class="level2" data-number="14.3">
 <h2 data-number="14.3" class="anchored" data-anchor-id="simple-mtime"><span class="header-section-number">14.3</span> Simple MTIME</h2>
-<p>Use this when you just want to introduce a non-dose discontinuity in your simulation at a specific time. For example, you want a parameter to change value at a specific time and you don’t know about the values or times prior to simulating.</p>
-<p>To schedule a discontinuity, call the <code>mtime()</code> member (<a href="specification.html#sec-self.mtime" class="quarto-xref"><span>Section 2.3.26</span></a>) of the <code>self</code> object (<a href="specification.html#sec-self-object" class="quarto-xref"><span>Section 2.3.12</span></a>). This is typically done in the <code>$MAIN</code> block.</p>
+<p>Use <code>mtime()</code> to introduce a non-dose discontinuity in the simulation at a specific time. For example, use it to change a parameter value at a time that is not known before the simulation is run.</p>
+<p>To schedule a discontinuity, call the <code>mtime()</code> member (<a href="specification.html#sec-self.mtime" class="quarto-xref"><span>Section 2.3.26</span></a>) of the <code>self</code> object (<a href="specification.html#sec-self-object" class="quarto-xref"><span>Section 2.3.12</span></a>). This is typically done in the <code>$MAIN</code> block. <code>mtime()</code> creates an event with <code>EVID=2</code> at the requested time, which stops the simulation and restarts the ODE solver. It returns the event time.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span> main <span class="op">]</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> mt <span class="op">=</span> self<span class="op">.</span>mtime<span class="op">(</span><span class="fl">14.12</span><span class="op">);</span></span>
@@ -365,8 +365,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="co">// do something  </span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Here, we have told <code>mrgsolve</code> to stop at <code>14.12</code> hours so we can do something. Notice that <code>self.mtime()</code> returns the value of the modeled even time so you can check it later.</p>
-<p>We can also schedule an event to happen some amount of time in the future</p>
+<p>This code instructs <code>mrgsolve</code> to stop at <code>14.12</code> hours. Because <code>self.mtime()</code> returns the event time, the value can be stored and compared with <code>TIME</code> later.</p>
+<p>An event can also be scheduled relative to the current time</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span> main <span class="op">]</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span><span class="op">(</span>NEWIND <span class="op">&lt;=</span> <span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
@@ -384,7 +384,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="mtime-with-specific-evid" class="level2" data-number="14.4">
 <h2 data-number="14.4" class="anchored" data-anchor-id="mtime-with-specific-evid"><span class="header-section-number">14.4</span> MTIME with specific EVID</h2>
-<p>You can call <code>self.mevent()</code> and pass both <code>time</code> and <code>evid</code> and then check for when that <code>EVID</code> comes around again. For example</p>
+<p>Call <code>self.mevent()</code> with both a <code>time</code> and an <code>evid</code> to schedule an event with a specific <code>EVID</code>; then check for that <code>EVID</code> in the model code. For example</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>self<span class="op">.</span>mevent<span class="op">(</span>TIME <span class="op">+</span> <span class="fl">8.2</span><span class="op">,</span> <span class="dv">33</span><span class="op">);</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -392,29 +392,30 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="co">// do something  </span></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>This is similar in functionality to <code>self.mevent()</code>.</p>
+<p><code>self.mtime()</code> is equivalent to <code>self.mevent()</code> with <code>evid</code> equal to 2, except that <code>self.mtime()</code> returns the event time.</p>
+<p>Both functions ignore a requested <code>time</code> that is earlier than the current time; no event is scheduled and no error is issued. A modeled event with <code>EVID</code> equal to 0 or greater than 99 is processed as an observation-type record and does not reset the ODE solver.</p>
 </section>
 <section id="sec-modeled-doses" class="level2" data-number="14.5">
 <h2 data-number="14.5" class="anchored" data-anchor-id="sec-modeled-doses"><span class="header-section-number">14.5</span> Modeled doses</h2>
 <p><strong>Note</strong>: This user guide section provides some low-level information on working with event objects to issue doses from inside your model code. The <code>evtools</code> plugin described in <a href="plugins.html#sec-plugin-evtools" class="quarto-xref"><span>Section 12.6</span></a> provides a higher-level interface to these objects and should be used whenever possible.</p>
-<p>The previous examples showed you how to get the simulation to stop so you can do something in <code>$MAIN</code>. In this section, we show you how to schedule doses in a similar way. This will take some extra coding and will also serve to uncover how <code>self.mtime()</code> and <code>self.mevent()</code> work.</p>
-<p>You can set up the following code in either <code>$EVENT</code> or <code>$ERROR</code>.</p>
+<p>The previous examples stop the simulation so that some action can be taken in <code>$MAIN</code>. This section describes how to schedule doses in a similar way. It requires more code and also shows how <code>self.mtime()</code> and <code>self.mevent()</code> work.</p>
+<p>The following code is written in either <code>$EVENT</code> or <code>$ERROR</code>.</p>
 <section id="create-an-evdata-object" class="level3" data-number="14.5.1">
 <h3 data-number="14.5.1" class="anchored" data-anchor-id="create-an-evdata-object"><span class="header-section-number">14.5.1</span> Create an evdata object</h3>
-<p>Once you know when you want the dose, create an <code>evdata</code> object.</p>
+<p>When the time of the dose is known, create an <code>evdata</code> object.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>mrg<span class="op">::</span>evdata ev<span class="op">(</span><span class="fl">14.2</span><span class="op">,</span> <span class="dv">1</span><span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>This will create (construct) an object called <code>ev</code> with class <code>evdata</code>. The constructor takes two arguments:</p>
+<p>This constructs an object called <code>ev</code> with class <code>evdata</code>. The constructor takes two arguments:</p>
 <ol type="1">
 <li>the <code>TIME</code> the event should happen</li>
 <li>the <code>EVID</code> for the event</li>
 </ol>
-<p>This is the only available constructor for <code>evdata</code> objects. You can browse the source code for the <code>evdata</code> object <a href="https://github.com/metrumresearchgroup/mrgsolve/blob/develop/inst/base/mrgsolv.h">here</a>.</p>
+<p>This is the only available constructor for <code>evdata</code> objects. The source code for the <code>evdata</code> object is <a href="https://github.com/metrumresearchgroup/mrgsolve/blob/develop/inst/base/mrgsolv.h">here</a>.</p>
 </section>
 <section id="sec-event-members" class="level3" data-number="14.5.2">
 <h3 data-number="14.5.2" class="anchored" data-anchor-id="sec-event-members"><span class="header-section-number">14.5.2</span> Event object public members</h3>
-<p>Once the object is created, you can modify or access the following public members</p>
+<p>After the object is created, the following public members can be modified or accessed</p>
 <ul>
 <li><code>time</code>: the event time (<code>double</code>)</li>
 <li><code>evid</code>: the event ID (<code>int</code>)</li>
@@ -425,33 +426,40 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><code>addl</code>: additional doses to give (<code>int</code>)</li>
 <li><code>ss</code>: steady state flag (<code>int</code>)</li>
 <li><code>now</code>: should the dose be given immediately? (<code>bool</code>)</li>
-<li><code>check_unique</code>: should the event log be checked for identical events? see <a href="#sec-event-log" class="quarto-xref"><span>Section 14.6</span></a> (<code>bool</code>)</li>
+<li><code>check_unique</code>: should the event log be checked for identical events? see <a href="#sec-event-log" class="quarto-xref"><span>Section 14.6</span></a> (<code>bool</code>); the default is <code>false</code> for objects created with the <code>evdata</code> constructor</li>
+<li><code>ss</code>, <code>ii</code> and <code>addl</code> have the same meaning as in an input data set (see
+<ol class="example" type="1">
+<li></li>
+</ol></li>
 </ul>
-<p>If you are using this (lower-level) interface, chances are you will want to set at least <code>amt</code> and <code>cmt</code>. As an example, we will dose 100 mg into compartment 2 immediately (now)</p>
+<p>When using this (lower-level) interface, <code>amt</code> and <code>cmt</code> usually need to be set. For example, to dose 100 mg into compartment 2 immediately (now)</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ev<span class="op">.</span>amt <span class="op">=</span> <span class="dv">100</span><span class="op">;</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>ev<span class="op">.</span>cmt <span class="op">=</span> <span class="dv">2</span><span class="op">;</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>ev<span class="op">.</span>now <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>A similar syntax is used to access the public members in these objects</p>
+<p>The public members are accessed with the same syntax</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span>(ev.amt <span class="sc">&gt;</span> <span class="dv">50</span>) {</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">/</span><span class="er">/</span> Do something   </span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The <code>evtools</code> plugin described in <a href="plugins.html#sec-plugin-evtools" class="quarto-xref"><span>Section 12.6</span></a> provides a higher-level interface to these objects. We recommend using the <code>evtools</code> interface whenever possible.</p>
+<p>The <code>evtools</code> plugin described in <a href="plugins.html#sec-plugin-evtools" class="quarto-xref"><span>Section 12.6</span></a> provides a higher-level interface to these objects and is recommended whenever possible.</p>
+<p>When <code>now</code> is <code>true</code> and the dosing compartment has a lag time (<code>ALAG</code>), the dose is delayed by the lag time.</p>
 </section>
 <section id="push-the-evdata-object-back-to-mrgsolve" class="level3" data-number="14.5.3">
 <h3 data-number="14.5.3" class="anchored" data-anchor-id="push-the-evdata-object-back-to-mrgsolve"><span class="header-section-number">14.5.3</span> Push the evdata object back to mrgsolve</h3>
-<p>After the object has been created and modified, you have to attach this object to the <code>self</code> object in order to make it available to mrgsolve. Do this by calling <code>push_back()</code> on <code>self.mevector</code></p>
+<p>After the object has been created and modified, attach it to the <code>self</code> object to make it available to <code>mrgsolve</code>. Call <code>push_back()</code> on <code>self.mevector</code></p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>self<span class="op">.</span>mevector<span class="op">.</span>push_back<span class="op">(</span>ev<span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Starting with mrgsolve 1.4.1, you can also push the event object back via the <code>push</code> member</p>
+<p>Starting with mrgsolve 1.4.1, the event object can also be pushed back with the <code>push</code> member</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>self<span class="op">.</span>push<span class="op">(</span>ev<span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Again, this sequence should get called in either <code>$EVENT</code> or <code>$ERROR</code>. When that code block finishes running (for the current record), <code>mrgsolve</code> will find the event record and add that event to the simulation sequence.</p>
+<p>This code should be called in either <code>$EVENT</code> or <code>$ERROR</code>. When that code block finishes running (for the current record), <code>mrgsolve</code> finds the event record and adds that event to the simulation sequence.</p>
+<p>A modeled event scheduled for a time earlier than the current time (and not marked <code>now</code>) results in the error “modeled events or observations cannot start in the past”.</p>
+<p>A modeled dose with a compartment number that is zero or greater than the number of compartments in the model results in an error.</p>
 </section>
 <section id="evtools-plugin-1" class="level3" data-number="14.5.4">
 <h3 data-number="14.5.4" class="anchored" data-anchor-id="evtools-plugin-1"><span class="header-section-number">14.5.4</span> <code>evtools</code> plugin</h3>
@@ -460,23 +468,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="sec-event-log" class="level2" data-number="14.6">
 <h2 data-number="14.6" class="anchored" data-anchor-id="sec-event-log"><span class="header-section-number">14.6</span> Event log - tracking duplicate events</h2>
-<p>The way modeled events are implemented in mrgsolve, it is possible to inadvertently ask to execute the same event a large number of times.</p>
-<p>For example, when we have the following code</p>
+<p>Because modeled events are scheduled from model code that runs on every record, the same event can be requested many times.</p>
+<p>For example, consider the following code</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>$PK</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> mt <span class="op">=</span> self<span class="op">.</span>mtime<span class="op">(</span><span class="dv">244</span><span class="op">,</span> <span class="dv">33</span><span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>$MAIN</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>self<span class="op">.</span>mevent<span class="op">(</span><span class="dv">244</span><span class="op">,</span> <span class="dv">33</span><span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>mrgsolve only needs to know once to stop the model at <code>time = 244</code> with <code>evid = 33</code>. Once that event is processed, we don’t need more records piling up at <code>time = 244</code> with that evid.</p>
-<p>To make sure we only get one record with <code>evid = 33</code> at <code>time = 244</code>, mrgsolve keeps a log of modeled events and checks that log whenever a new event comes back from the model code. If there is already a record with <code>time = 244</code> and <code>evid = 33</code>, it declines to schedule an additional / identical record in the record stack; only one is needed. Once mrgsolve starts working on a new individual, the event log is reset to allow events to get scheduled at any time for that individual.</p>
-<p>Currently mrgsolve checks the following event attributes for uniqueness</p>
+<p><code>mrgsolve</code> needs this request only once to stop the model at <code>time = 244</code> with <code>evid = 33</code>. Additional identical records at <code>time = 244</code> are not needed.</p>
+<p>To prevent duplicate records, <code>mrgsolve</code> keeps a log of modeled events and checks the log whenever a new event is returned from the model code. If a record with <code>time = 244</code> and <code>evid = 33</code> is already in the log, <code>mrgsolve</code> does not schedule an additional identical record. The event log is reset when <code>mrgsolve</code> starts working on a new individual, so events can be scheduled at any time for that individual.</p>
+<p><code>mrgsolve</code> checks the following event attributes for uniqueness</p>
 <ul>
 <li><code>time</code> - event time</li>
 <li><code>evid</code> - event id</li>
 <li><code>amt</code> - dose amount</li>
 <li><code>cmt</code> - dose compartment</li>
 </ul>
-<p>An exception to this check for uniqueness is when the <code>now</code> attribute is set on modeled events (<a href="#sec-modeled-doses" class="quarto-xref"><span>Section 14.5</span></a>); this most commonly happens with doses that the user wants to trigger immediately. Because these events happen “now”, we assume that you really want this event to happen; that is, we assume that some code is in place that has checked to make sure it is the right <code>time</code> to execute this event. A similar argument could be made for <em>any</em> dosing event, but for the time being, doses that are scheduled for the future (even doses that we want to happen at the current time but are not marked with the <code>now</code> attribute).</p>
-<p>I think this is the behavior we want <em>most of the time</em>. In case you do want multiple doses into the same compartment with the same amount at the same time, there is a <code>check_unique</code> attribute that you can set to <code>false</code>. This will bypass the check of the event log and execute that event without checking for duplicates. The <code>check_unique</code> attribute is only needed for events scheduled for the future (not <code>now</code>). Using the <code>check_unique</code> attribute to bypass the check of the event log could theoretically help simulation speed when a large number of events are added to the log. I don’t expect a huge speed difference, but it might be worth a try.</p>
+<p>The check for uniqueness is controlled by the <code>check_unique</code> attribute.</p>
+<ul>
+<li>Events created with <code>self.mtime()</code> and <code>self.mevent()</code> have <code>check_unique</code> set to <code>true</code>; they are always checked against the event log.</li>
+<li>Events created with the <code>evdata</code> constructor (<a href="#sec-modeled-doses" class="quarto-xref"><span>Section 14.5</span></a>) have <code>check_unique</code> set to <code>false</code> by default. Identical doses scheduled for the same time are all executed. Set <code>check_unique</code> to <code>true</code> to check these events against the event log. The <code>evtools</code> plugin also sets <code>check_unique</code> to <code>false</code>.</li>
+</ul>
+<p>The check for uniqueness does not apply to events with the <code>now</code> attribute set (<a href="#sec-modeled-doses" class="quarto-xref"><span>Section 14.5</span></a>). These events are assumed to be intentional: the code that schedules them is expected to have already determined that it is the right time to execute the event.</p>
+<p>The <code>check_unique</code> attribute applies only to events scheduled for the future (not <code>now</code>). Leaving <code>check_unique</code> set to <code>false</code> avoids the cost of searching the event log when a large number of events are added to it.</p>
 
 
 </section>

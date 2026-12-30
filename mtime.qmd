@@ -4,21 +4,17 @@ source("setup.R")
 
 # Modeled events {#sec-mtime}
 
-Modeled events are interventions that you can introduce into your
-simulation from within your model. These aren't any different in substance to
-the dosing records (`EVID=1`) or other intervention type records (`EVID=2`)
-that you might include in your input data set when you know what they are
-before you run the simulation. Modeled events do the same thing (stop the
-simulation and execute some event at some time) but you don't need to know
-about them prior to running the simulation. These are similar to the `MTIME`
-functionality that you get in NONMEM but they have a very different syntax and
-there is more functionality provided.
+Modeled events are interventions that are introduced into the simulation from
+within the model. In substance, they are the same as the dosing records
+(`EVID=1`) or other intervention records (`EVID=2`) in an input data set: the
+simulation stops and an event is executed at a specified time. The difference
+is that modeled events do not need to be known before the simulation is run.
+Modeled events are similar to the `MTIME` functionality in NONMEM, but the
+syntax is different and more functionality is provided.
 
-Note that there is no way to get additional records in your simulated output.
-Regardless of the approach or level of complexity, you will not see modeled
-events as separate rows in your simulated output. These are always executed
-under the hood and the number of rows in the simulated output and their times
-will be the same regardless of what modeled events you set up as discussed here.
+Modeled events do not create additional records in the simulated output. The
+number of rows in the simulated output and their times are the same regardless
+of which modeled events are scheduled.
 
 ## `evtools` plugin
 
@@ -30,26 +26,29 @@ much easier to implement. For example, the plugin allows you to
 - Replace the amount in a given compartment
 - Work with event objects in C++, including setting a new time for when the
   event should happen
-- Execute a regular event regiment
+- Execute a regular event regimen
 
 See @sec-plugin-evtools for details on the `evtools` functionality.
 
 ## Note about when events are processed
 
-It's important to note that events are currently _only_ processed after `$ERROR`
-(or `$TABLE`) is called. For this reason, it's very likely that you'll want to
-write code for implementing model events in `$TABLE`, _not_ `$PK` (or `$MAIN`).
+Modeled events are processed after `$EVENT` (if present) and `$TABLE` (or
+`$ERROR`) are called on the current record. An event may be scheduled from any
+of these blocks, but code that is intended to take effect on the current record,
+such as a dose given "now" (see @sec-modeled-doses), should be written in
+`$EVENT` or `$TABLE`, not in `$MAIN` (or `$PK`). Place modeled doses in
+`$EVENT` when the effect of the dose should be visible on the current record.
 
 ## Simple MTIME
 
-Use this when you just want to introduce a non-dose discontinuity in your
-simulation at a specific time. For example, you want a parameter to change
-value at a specific time and you don't know about the values or times prior
-to simulating.
+Use `mtime()` to introduce a non-dose discontinuity in the simulation at a
+specific time. For example, use it to change a parameter value at a time that
+is not known before the simulation is run.
 
-To schedule a discontinuity, call the `mtime()` member (@sec-self.mtime)
-of the `self` object (@sec-self-object). This is typically done in
-the `$MAIN` block.
+To schedule a discontinuity, call the `mtime()` member (@sec-self.mtime) of the
+`self` object (@sec-self-object). This is typically done in the `$MAIN` block.
+`mtime()` creates an event with `EVID=2` at the requested time, which stops the
+simulation and restarts the ODE solver. It returns the event time.
 
 ```{c, eval = FALSE}
 [ main ]
@@ -60,11 +59,10 @@ if(TIME >= mt) {
 }
 ```
 
-Here, we have told `mrgsolve` to stop at `14.12` hours so we can do something.
-Notice that `self.mtime()` returns the value of the modeled even time so you
-can check it later.
+This code instructs `mrgsolve` to stop at `14.12` hours. Because `self.mtime()`
+returns the event time, the value can be stored and compared with `TIME` later.
 
-We can also schedule an event to happen some amount of time in the future
+An event can also be scheduled relative to the current time
 
 ```{c, eval = FALSE}
 [ main ]
@@ -83,8 +81,8 @@ if(TIME >= mt) {
 
 ## MTIME with specific EVID
 
-You can call `self.mevent()` and pass both `time` and `evid` and then check
-for when that `EVID` comes around again. For example
+Call `self.mevent()` with both a `time` and an `evid` to schedule an event with
+a specific `EVID`; then check for that `EVID` in the model code. For example
 
 ```{c, eval = FALSE}
 self.mevent(TIME + 8.2, 33);
@@ -94,7 +92,13 @@ if(EVID==33) {
 }
 ```
 
-This is similar in functionality to `self.mevent()`.
+`self.mtime()` is equivalent to `self.mevent()` with `evid` equal to 2, except
+that `self.mtime()` returns the event time.
+
+Both functions ignore a requested `time` that is earlier than the current time;
+no event is scheduled and no error is issued. A modeled event with `EVID` equal
+to 0 or greater than 99 is processed as an observation-type record and does not
+reset the ODE solver.
 
 ## Modeled doses {#sec-modeled-doses}
 
@@ -103,35 +107,34 @@ with event objects to issue doses from inside your model code. The `evtools`
 plugin described in @sec-plugin-evtools provides a higher-level interface
 to these objects and should be used whenever possible.
 
-The previous examples showed you how to get the simulation to stop so you
-can do something in `$MAIN`. In this section, we show you how to schedule
-doses in a similar way. This will take some extra coding and will also serve
-to uncover how `self.mtime()` and `self.mevent()` work.
+The previous examples stop the simulation so that some action can be taken in
+`$MAIN`. This section describes how to schedule doses in a similar way. It
+requires more code and also shows how `self.mtime()` and `self.mevent()` work.
 
-You can set up the following code in either `$EVENT` or `$ERROR`.
+The following code is written in either `$EVENT` or `$ERROR`.
 
 ### Create an evdata object
 
-Once you know when you want the dose, create an `evdata` object.
+When the time of the dose is known, create an `evdata` object.
 
 ```{c, eval = FALSE}
 mrg::evdata ev(14.2, 1);
 ```
 
-This will create (construct) an object called `ev` with class `evdata`. The
-constructor takes two arguments:
+This constructs an object called `ev` with class `evdata`. The constructor
+takes two arguments:
 
 1. the `TIME` the event should happen
 1. the `EVID` for the event
 
-This is the only available constructor for `evdata` objects. You can browse the
-source code for the `evdata` object
+This is the only available constructor for `evdata` objects. The source code
+for the `evdata` object is
 [here](https://github.com/metrumresearchgroup/mrgsolve/blob/develop/inst/base/mrgsolv.h).
 
 ### Event object public members {#sec-event-members}
 
-Once the object is created, you can modify or access the following public
-members
+After the object is created, the following public members can be modified or
+accessed
 
 - `time`: the event time (`double`)
 - `evid`: the event ID (`int`)
@@ -143,11 +146,13 @@ members
 - `ss`: steady state flag (`int`)
 - `now`: should the dose be given immediately? (`bool`)
 - `check_unique`: should the event log be checked for identical events?
-  see @sec-event-log (`bool`)
+  see @sec-event-log (`bool`); the default is `false` for objects created with
+  the `evdata` constructor
+- `ss`, `ii` and `addl` have the same meaning as in an input data set (see
+  @sec-data-set)
 
-If you are using this (lower-level) interface, chances are you will want to
-set at least `amt` and `cmt`. As an example, we will dose 100 mg into
-compartment 2 immediately (now)
+When using this (lower-level) interface, `amt` and `cmt` usually need to be set.
+For example, to dose 100 mg into compartment 2 immediately (now)
 
 ```{c, eval = FALSE}
 ev.amt = 100;
@@ -155,7 +160,7 @@ ev.cmt = 2;
 ev.now = true;
 ```
 
-A similar syntax is used to access the public members in these objects
+The public members are accessed with the same syntax
 
 ```{r, eval = FALSE}
 if(ev.amt > 50) {
@@ -164,30 +169,37 @@ if(ev.amt > 50) {
 ```
 
 The `evtools` plugin described in @sec-plugin-evtools provides a higher-level
-interface to these objects. We recommend using the `evtools` interface whenever
-possible.
+interface to these objects and is recommended whenever possible.
+
+When `now` is `true` and the dosing compartment has a lag time (`ALAG`), the
+dose is delayed by the lag time.
 
 ### Push the evdata object back to mrgsolve
 
-After the object has been created and modified, you have to attach this object
-to the `self` object in order to make it available to mrgsolve. Do this by
-calling `push_back()` on `self.mevector`
+After the object has been created and modified, attach it to the `self` object
+to make it available to `mrgsolve`. Call `push_back()` on `self.mevector`
 
 ```{c, eval = FALSE}
 self.mevector.push_back(ev);
 ```
 
-Starting with mrgsolve 1.4.1, you can also push the event object back via
-the `push` member
+Starting with mrgsolve 1.4.1, the event object can also be pushed back with the
+`push` member
 
-```{c}
-/*| eval: false */
+```{c, eval = FALSE}
 self.push(ev);
 ```
 
-Again, this sequence should get called in either `$EVENT` or `$ERROR`. When that
-code block finishes running (for the current record), `mrgsolve` will find the
-event record and add that event to the simulation sequence.
+This code should be called in either `$EVENT` or `$ERROR`. When that code block
+finishes running (for the current record), `mrgsolve` finds the event record and
+adds that event to the simulation sequence.
+
+A modeled event scheduled for a time earlier than the current time (and not
+marked `now`) results in the error "modeled events or observations cannot start
+in the past".
+
+A modeled dose with a compartment number that is zero or greater than the number
+of compartments in the model results in an error.
 
 ### `evtools` plugin
 
@@ -198,51 +210,48 @@ executing doses or other discontinuities from inside your model. See
 
 ## Event log - tracking duplicate events {#sec-event-log}
 
-The way modeled events are implemented in mrgsolve, it is possible to
-inadvertently ask to execute the same event a large number of times.
+Because modeled events are scheduled from model code that runs on every record,
+the same event can be requested many times.
 
-For example, when we have the following code
+For example, consider the following code
 
 ```{c, eval = FALSE}
-$PK
-double mt = self.mtime(244, 33);
+$MAIN
+self.mevent(244, 33);
 ```
 
-mrgsolve only needs to know once to stop the model at `time = 244` with
-`evid = 33`. Once that event is processed, we don't need more records piling up
-at `time = 244` with that evid.
+`mrgsolve` needs this request only once to stop the model at `time = 244` with
+`evid = 33`. Additional identical records at `time = 244` are not needed.
 
-To make sure we only get one record with `evid = 33` at `time = 244`, mrgsolve
-keeps a log of modeled events and checks that log whenever a new  event comes
-back from the model code. If there is already a record with `time = 244` and
-`evid = 33`, it declines to schedule an additional / identical record in the
-record stack; only one is needed. Once mrgsolve starts working on a new
-individual, the event log is reset to allow events to get scheduled at any time
-for that individual.
+To prevent duplicate records, `mrgsolve` keeps a log of modeled events and
+checks the log whenever a new event is returned from the model code. If a record
+with `time = 244` and `evid = 33` is already in the log, `mrgsolve` does not
+schedule an additional identical record. The event log is reset when `mrgsolve`
+starts working on a new individual, so events can be scheduled at any time for
+that individual.
 
-Currently mrgsolve checks the following event attributes for uniqueness
+`mrgsolve` checks the following event attributes for uniqueness
 
 - `time` - event time
 - `evid` - event id
 - `amt` - dose amount
 - `cmt` - dose compartment
 
-An exception to this check for uniqueness is when the `now` attribute is set
-on modeled events (@sec-modeled-doses); this most commonly happens with doses
-that the user wants to trigger immediately. Because these events happen "now",
-we assume that you really want this event to happen; that is, we assume that
-some code is in place that has checked to make sure it is the right `time` to
-execute this event. A similar argument could be made for _any_ dosing event,
-but for the time being, doses that are scheduled for the future (even doses
-that we want to happen at the current time but are not marked with the `now`
-attribute).
+The check for uniqueness is controlled by the `check_unique` attribute.
 
-I think this is the behavior we want _most of the time_. In case you do want
-multiple doses into the same compartment with the same amount at the same time,
-there is a `check_unique` attribute that you can set to `false`. This will
-bypass the check of the event log and execute that event without checking
-for duplicates. The `check_unique` attribute is only needed for events
-scheduled for the future (not `now`). Using the `check_unique` attribute to
-bypass the check of the event log could theoretically help simulation speed
-when a large number of events are added to the log. I don't expect a huge
-speed difference, but it might be worth a try.
+- Events created with `self.mtime()` and `self.mevent()` have `check_unique`
+  set to `true`; they are always checked against the event log.
+- Events created with the `evdata` constructor (@sec-modeled-doses) have
+  `check_unique` set to `false` by default. Identical doses scheduled for the
+  same time are all executed. Set `check_unique` to `true` to check these events
+  against the event log. The `evtools` plugin also sets `check_unique` to
+  `false`.
+
+The check for uniqueness does not apply to events with the `now` attribute set
+(@sec-modeled-doses). These events are assumed to be intentional: the code that
+schedules them is expected to have already determined that it is the right time
+to execute the event.
+
+The `check_unique` attribute applies only to events scheduled for the future
+(not `now`). Leaving `check_unique` set to `false` avoids the cost of searching
+the event log when a large number of events are added to it.

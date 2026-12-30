@@ -330,8 +330,8 @@ window.Quarto = {
   <ul>
   <li><a href="#sec-adv-function" id="toc-sec-adv-function" class="nav-link active" data-scroll-target="#sec-adv-function"><span class="header-section-number">A.1</span> Write a function in <code>C++</code></a>
   <ul class="collapse">
-  <li><a href="#sec-adv-global" id="toc-sec-adv-global" class="nav-link" data-scroll-target="#sec-adv-global"><span class="header-section-number">A.1.1</span> Where does the function go?</a></li>
-  <li><a href="#sec-adv-globalize" id="toc-sec-adv-globalize" class="nav-link" data-scroll-target="#sec-adv-globalize"><span class="header-section-number">A.1.2</span> What gets globalized, and what doesn’t</a></li>
+  <li><a href="#sec-adv-global" id="toc-sec-adv-global" class="nav-link" data-scroll-target="#sec-adv-global"><span class="header-section-number">A.1.1</span> Location of the function</a></li>
+  <li><a href="#sec-adv-globalize" id="toc-sec-adv-globalize" class="nav-link" data-scroll-target="#sec-adv-globalize"><span class="header-section-number">A.1.2</span> Globalized variables</a></li>
   </ul></li>
   <li><a href="#sec-adv-containers" id="toc-sec-adv-containers" class="nav-link" data-scroll-target="#sec-adv-containers"><span class="header-section-number">A.2</span> Containers: vectors and deques</a></li>
   <li><a href="#sec-adv-example" id="toc-sec-adv-example" class="nav-link" data-scroll-target="#sec-adv-example"><span class="header-section-number">A.3</span> Example: collecting information during a run</a></li>
@@ -345,7 +345,7 @@ window.Quarto = {
   <li><a href="#sec-adv-class" id="toc-sec-adv-class" class="nav-link" data-scroll-target="#sec-adv-class"><span class="header-section-number">A.6</span> Bundle it with a class</a>
   <ul class="collapse">
   <li><a href="#sec-adv-counter" id="toc-sec-adv-counter" class="nav-link" data-scroll-target="#sec-adv-counter"><span class="header-section-number">A.6.1</span> A very simple counter</a></li>
-  <li><a href="#sec-adv-class-why" id="toc-sec-adv-class-why" class="nav-link" data-scroll-target="#sec-adv-class-why"><span class="header-section-number">A.6.2</span> Why use a class?</a></li>
+  <li><a href="#sec-adv-class-why" id="toc-sec-adv-class-why" class="nav-link" data-scroll-target="#sec-adv-class-why"><span class="header-section-number">A.6.2</span> Advantages of a class</a></li>
   <li><a href="#sec-adv-class-hits" id="toc-sec-adv-class-hits" class="nav-link" data-scroll-target="#sec-adv-class-hits"><span class="header-section-number">A.6.3</span> Wrap the accumulation in a class</a></li>
   </ul></li>
   <li><a href="#sec-adv-summary" id="toc-sec-adv-summary" class="nav-link" data-scroll-target="#sec-adv-summary"><span class="header-section-number">A.7</span> Summary</a></li>
@@ -374,8 +374,8 @@ window.Quarto = {
 </header>
 
 
-<p>This chapter isn’t about a feature of <code>mrgsolve</code>; it is about an approach. Because the model is compiled <code>C++</code>, you can bring in arbitrary <code>C++</code> code to help with the model. The code might support dynamic dosing, put some structure around a complicated calculation, or keep track of things that happen while the model is running that can’t be reported through the usual record-by-record capture system (<code>$CAPTURE</code>; see <a href="specification.html#sec-block-capture" class="quarto-xref"><span>Section 2.2.18</span></a>).</p>
-<p>You don’t need to be a <code>C++</code> programmer to do this. Everything in this chapter is a small, concrete pattern that you can copy and adapt. We start with a simple function, then work up to containers that collect information across the whole simulation run and hand it back to <code>R</code>.</p>
+<p>This chapter describes an approach to model coding rather than a single feature of <code>mrgsolve</code>. Because the model is compiled <code>C++</code>, arbitrary <code>C++</code> code can be included in the model. This code can support dynamic dosing, organize a complicated calculation, or track information during a simulation run that cannot be reported through the record-by-record capture system (<code>$CAPTURE</code>; see <a href="specification.html#sec-block-capture" class="quarto-xref"><span>Section 2.2.18</span></a>).</p>
+<p>Advanced knowledge of <code>C++</code> is not required. Each section presents a small, self-contained pattern that can be copied and adapted. The chapter begins with a simple function and progresses to containers that collect information across the simulation run and return it to <code>R</code>.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -391,22 +391,22 @@ Note
 </div>
 <section id="sec-adv-function" class="level2" data-number="A.1">
 <h2 data-number="A.1" class="anchored" data-anchor-id="sec-adv-function"><span class="header-section-number">A.1</span> Write a function in <code>C++</code></h2>
-<p>Let’s start with a function we might use in many models: the sigmoidal <span class="math inline">\(E_{max}\)</span> equation</p>
+<p>As a first example, consider a function that is useful in many models: the sigmoidal <span class="math inline">\(E_{max}\)</span> equation</p>
 <p><span class="math display">\[
 E = \frac{E_{max} \cdot C^{\gamma}}{EC_{50}^{\gamma} + C^{\gamma}}
 \]</span></p>
-<p>In <code>C++</code>, we write this as a function that takes the concentration, the maximum effect, the concentration for half-maximal effect, and the sigmoidicity (the Hill coefficient), and returns a <code>double</code></p>
+<p>In <code>C++</code>, this is written as a function that takes the concentration, the maximum effect, the concentration for half-maximal effect, and the sigmoidicity (the Hill coefficient), and returns a <code>double</code></p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> emax<span class="op">(</span><span class="dt">double</span> cp<span class="op">,</span> <span class="dt">double</span> emx<span class="op">,</span> <span class="dt">double</span> ec50<span class="op">,</span> <span class="dt">double</span> sig<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">double</span> x <span class="op">=</span> pow<span class="op">(</span>cp<span class="op">,</span> sig<span class="op">);</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> emx <span class="op">*</span> x <span class="op">/</span> <span class="op">(</span>pow<span class="op">(</span>ec50<span class="op">,</span> sig<span class="op">)</span> <span class="op">+</span> x<span class="op">);</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Read it from the top: the function is named <code>emax</code>; it takes four arguments, each a <code>double</code>; and it returns a <code>double</code>. The body is ordinary arithmetic; <code>pow(x, y)</code> is <code>x</code> raised to the power <code>y</code>. Every statement ends in a semicolon.</p>
+<p>The function is named <code>emax</code>, takes four arguments (each a <code>double</code>) and returns a <code>double</code>. The body is ordinary arithmetic; <code>pow(x, y)</code> is <code>x</code> raised to the power <code>y</code>. Every statement ends in a semicolon.</p>
 <section id="sec-adv-global" class="level3" data-number="A.1.1">
-<h3 data-number="A.1.1" class="anchored" data-anchor-id="sec-adv-global"><span class="header-section-number">A.1.1</span> Where does the function go?</h3>
-<p>The function goes in <code>$GLOBAL</code>. The reason is how <code>mrgsolve</code> builds your model code. The code in <code>$MAIN</code>, <code>$ODE</code> and <code>$TABLE</code> is not written to the model file as it is; each block is placed <em>inside</em> a function body that <code>mrgsolve</code> writes for you. In <code>C++</code>, you can’t define a new named function inside the body of another function. The <code>$GLOBAL</code> block is different: its code is written to the model file outside of those functions, at the top level (the “global” scope). That makes <code>$GLOBAL</code> the right place to define anything that must exist before, and outside of, the model functions.</p>
-<p>Once defined in <code>$GLOBAL</code>, the function can be called from <code>$MAIN</code>, <code>$ODE</code>, <code>$TABLE</code> and the other code blocks</p>
+<h3 data-number="A.1.1" class="anchored" data-anchor-id="sec-adv-global"><span class="header-section-number">A.1.1</span> Location of the function</h3>
+<p>Define the function in <code>$GLOBAL</code>. The code in <code>$MAIN</code>, <code>$ODE</code> and <code>$TABLE</code> is not written to the generated model file as it appears in the model specification; <code>mrgsolve</code> places each block <em>inside</em> a function body that it generates. <code>C++</code> does not allow a named function to be defined inside the body of another function. The code in <code>$GLOBAL</code> is instead written outside of those functions, at the top level (the “global” scope), which makes <code>$GLOBAL</code> the location for anything that must exist before, and outside of, the model functions.</p>
+<p>A function defined in <code>$GLOBAL</code> can be called from <code>$MAIN</code>, <code>$ODE</code>, <code>$TABLE</code> and the other code blocks</p>
 <div class="cell" data-stem="adv-emax" data-annot="true">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">// inline/adv-emax.cpp</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a> </span>
@@ -424,7 +424,7 @@ E = \frac{E_{max} \cdot C^{\gamma}}{EC_{50}^{\gamma} + C^{\gamma}}
 <span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>capture CP <span class="op">=</span> A2 <span class="op">/</span> V<span class="op">;</span></span>
 <span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>capture RESP <span class="op">=</span> emax<span class="op">(</span>CP<span class="op">,</span> EMX<span class="op">,</span> EC50<span class="op">,</span> SIG<span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The model is a one-compartment model with first-order absorption, written with <code>$PKMODEL advan = 2</code> (the <code>ADVAN2</code> closed-form solution) so we don’t have to write any differential equations. The compartments are <code>A1</code> (the depot) and <code>A2</code> (the central compartment), so the concentration is <code>A2 / V</code>. Putting <code>capture</code> in front of a declaration (<code>capture CP = ...;</code>) creates the variable and adds it to the simulated output, so we don’t need a separate <code>$CAPTURE</code> block.</p>
+<p>This model is a one-compartment model with first-order absorption, written with <code>$PKMODEL advan = 2</code> (the <code>ADVAN2</code> closed-form solution), so no differential equations are required. The compartments are <code>A1</code> (the depot) and <code>A2</code> (the central compartment), so the concentration is <code>A2 / V</code>. Placing <code>capture</code> in front of a declaration (<code>capture CP = ...;</code>) creates the variable and adds it to the simulated output; a separate <code>$CAPTURE</code> block is not needed.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mread</span>(<span class="st">"inline/adv-emax.cpp"</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -446,9 +446,9 @@ E = \frac{E_{max} \cdot C^{\gamma}}{EC_{50}^{\gamma} + C^{\gamma}}
 </div>
 </section>
 <section id="sec-adv-globalize" class="level3" data-number="A.1.2">
-<h3 data-number="A.1.2" class="anchored" data-anchor-id="sec-adv-globalize"><span class="header-section-number">A.1.2</span> What gets globalized, and what doesn’t</h3>
-<p>You have probably noticed that variables created in model blocks can be used in other blocks. In <code>$TABLE</code> above, we created <code>CP</code> and <code>RESP</code>; they are <code>double</code> variables (<code>capture</code> is a <code>double</code> that also goes into the output) and we could use them later in a different block. This works because <code>mrgsolve</code> finds the <code>double</code>, <code>int</code> and <code>bool</code> variables that you declare in your model code and <em>globalizes</em> them: the declaration is moved to the global scope so the variable is visible everywhere in the model.</p>
-<p><code>mrgsolve</code> only does this for those three types. It does not do it for anything else: functions, vectors, matrices and other <code>C++</code> objects. If you need one of those, you have to declare it yourself in <code>$GLOBAL</code>. The declaration in <code>$GLOBAL</code> is what makes the object visible to all of the model blocks. The same rule applies to the function above.</p>
+<h3 data-number="A.1.2" class="anchored" data-anchor-id="sec-adv-globalize"><span class="header-section-number">A.1.2</span> Globalized variables</h3>
+<p>Variables created in one model block can be used in other blocks. In the <code>$TABLE</code> block above, <code>CP</code> and <code>RESP</code> are <code>double</code> variables (<code>capture</code> creates a <code>double</code> that is also written to the output) and can be used in any block that is evaluated later. This works because <code>mrgsolve</code> finds the <code>double</code>, <code>int</code> and <code>bool</code> variables declared in the model code and <em>globalizes</em> them: the declaration is moved to the global scope so that the variable is visible everywhere in the model.</p>
+<p><code>mrgsolve</code> globalizes only those three types. Functions, vectors, matrices and other <code>C++</code> objects are not globalized and must be declared in <code>$GLOBAL</code>. The declaration in <code>$GLOBAL</code> makes the object visible to all of the model blocks. The same rule applies to the function above.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -459,33 +459,33 @@ Tip
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>It is fine to declare <code>double</code>, <code>int</code> and <code>bool</code> variables in <code>$GLOBAL</code> too, and you should do that when you want control over how they are initialized. For example, <code>bool hit = false;</code> in <code>$GLOBAL</code> sets the value once, when the model is loaded.</p>
+<p><code>double</code>, <code>int</code> and <code>bool</code> variables may also be declared in <code>$GLOBAL</code>. Do this to control how they are initialized. For example, <code>bool hit = false;</code> in <code>$GLOBAL</code> sets the value once, when the model is loaded.</p>
 </div>
 </div>
 </section>
 </section>
 <section id="sec-adv-containers" class="level2" data-number="A.2">
 <h2 data-number="A.2" class="anchored" data-anchor-id="sec-adv-containers"><span class="header-section-number">A.2</span> Containers: vectors and deques</h2>
-<p>The functions in the last section calculate something from their arguments and forget everything when they return. Sometimes you want the model to <em>remember</em> something: a history of values, or a list of things that happened. For that we need a container.</p>
-<p><code>C++</code> has several containers in its standard library. Two that are useful here are</p>
+<p>A function calculates a result from its arguments and retains nothing when it returns. To have the model <em>remember</em> information, such as a history of values or a list of events, use a container.</p>
+<p>The <code>C++</code> standard library provides several containers. Two are useful here</p>
 <ul>
 <li><code>std::vector&lt;T&gt;</code>: a resizable array that holds values of type <code>T</code></li>
 <li><code>std::deque&lt;T&gt;</code> (pronounced “deck”, for double-ended queue): very much like a vector, but you can add and remove values at both ends</li>
 </ul>
-<p>Declare them with the type of the values they will hold in angle brackets</p>
+<p>Declare a container with the type of the values it holds in angle brackets</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>std<span class="op">::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> times<span class="op">;</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>std<span class="op">::</span>deque<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> ids<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Most of what you will do with either one is the same</p>
+<p>Most operations are the same for both containers</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>times<span class="op">.</span>push_back<span class="op">(</span><span class="fl">2.5</span><span class="op">);</span>   <span class="co">// add a value to the end</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>times<span class="op">.</span>size<span class="op">();</span>           <span class="co">// how many values are in there</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>times<span class="op">[</span><span class="dv">0</span><span class="op">];</span>               <span class="co">// the first value (index starts at 0)</span></span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>times<span class="op">.</span>clear<span class="op">();</span>          <span class="co">// remove everything</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>A deque additionally has <code>push_front()</code> and <code>pop_front()</code> to work with the front of the container. For recording what happens as a simulation goes along, <code>push_back()</code> is the one you will use most, and a vector would do just as well. The deque earns its keep when you want to use it as a queue, say to hold a list of future doses and take them off the front as they come due. We use <code>std::deque</code> below so the same pattern works for that.</p>
-<p>Declare the container in <code>$GLOBAL</code>, as with the function, because <code>mrgsolve</code> won’t globalize it for us.</p>
+<p>A deque additionally provides <code>push_front()</code> and <code>pop_front()</code> to work with the front of the container. For recording information as a simulation proceeds, <code>push_back()</code> is the most commonly used method, and a vector is sufficient. A deque is more useful when it is used as a queue, for example to hold a list of future doses that are removed from the front as they come due. The examples below use <code>std::deque</code> so that the same pattern applies to that use.</p>
+<p>Declare the container in <code>$GLOBAL</code>, as with the function, because <code>mrgsolve</code> does not globalize containers.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -496,18 +496,18 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>A container that is declared in <code>$GLOBAL</code> is a single object that is shared by every <code>ID</code> in the simulation run. That is exactly what we want when we collect information across the problem, but it also means you have to take care of resetting it, and that it isn’t suitable for simulations that run in parallel from the same model object.</p>
+<p>A container declared in <code>$GLOBAL</code> is a single object that is shared by every <code>ID</code> in the simulation run. This is appropriate for collecting information across the problem, but the container must be reset explicitly, and it is not suitable for simulations that run in parallel from the same model object.</p>
 </div>
 </div>
 </section>
 <section id="sec-adv-example" class="level2" data-number="A.3">
 <h2 data-number="A.3" class="anchored" data-anchor-id="sec-adv-example"><span class="header-section-number">A.3</span> Example: collecting information during a run</h2>
-<p>Here is a small PK / PD problem. We have a drug with first-order absorption and an <span class="math inline">\(E_{max}\)</span> response, and individuals who vary in clearance. We want to know, for each individual, <strong>when the response first reaches 85% of the maximum effect</strong> and what the concentration was at that moment. This is a statement about an event that happens once per individual and might not happen at all. It doesn’t have a natural spot in the record-by-record output.</p>
-<p>The plan is</p>
+<p>This example uses a PK / PD model with first-order absorption, an <span class="math inline">\(E_{max}\)</span> response and between-individual variability in clearance. The goal is to determine, for each individual, <strong>the time when the response first reaches 85% of the maximum effect</strong> and the concentration at that time. This information describes an event that occurs at most once per individual, so it does not fit in the record-by-record output.</p>
+<p>The implementation has three parts</p>
 <ol type="1">
-<li>Declare the containers in <code>$GLOBAL</code>, along with a flag that keeps track of whether we have seen the response in the current individual</li>
-<li>Empty the containers in <code>$PREAMBLE</code> so that every run starts fresh</li>
-<li>In <code>$TABLE</code>, reset the flag when we start a new individual, and when the response crosses the threshold for the first time, push information into the containers</li>
+<li>Declare the containers in <code>$GLOBAL</code>, along with a flag that tracks whether the threshold has been reached in the current individual.</li>
+<li>Empty the containers in <code>$PREAMBLE</code> so that every run starts with empty containers.</li>
+<li>In <code>$TABLE</code>, reset the flag when a new individual starts; the first time the response crosses the threshold, push the information into the containers.</li>
 </ol>
 <div class="cell" data-stem="adv-deque" data-annot="true">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">// inline/adv-deque.cpp</span></span>
@@ -555,13 +555,13 @@ Note
 <span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>  hit_cp<span class="op">.</span>push_back<span class="op">(</span>CP<span class="op">);</span></span>
 <span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>A few details about this model</p>
+<p>Notes on this model</p>
 <ul>
-<li><code>$PREAMBLE</code> is called once at the start of the run, so the <code>clear()</code> calls give us empty containers every time we call <code>mrgsim()</code>. Without them, the results from one run would be stacked on the results from the previous run.</li>
-<li><code>NEWIND</code> is 0 for the very first record of the problem and 1 for the first record of every other ID (it is greater than 1 for the later records in an individual), so <code>NEWIND &lt;= 1</code> is how we detect that a new individual has started.</li>
-<li><code>ID</code> and <code>TIME</code> are the current individual and the current time. Both are available in <code>$TABLE</code>. See <a href="sequence.html" class="quarto-xref"><span>Chapter 10</span></a> for what is available where.</li>
+<li><code>$PREAMBLE</code> is called once at the start of the run, so the <code>clear()</code> calls produce empty containers every time <code>mrgsim()</code> is called. Without them, the results from one run would be appended to the results from the previous run.</li>
+<li><code>NEWIND</code> is 0 for the first record of the problem and 1 for the first record of every other <code>ID</code> (it is greater than 1 for later records within an individual), so <code>NEWIND &lt;= 1</code> identifies the start of a new individual.</li>
+<li><code>ID</code> and <code>TIME</code> are the current individual and the current time. Both are available in <code>$TABLE</code>. See <a href="sequence.html" class="quarto-xref"><span>Chapter 10</span></a> for what is available in each block.</li>
 </ul>
-<p>Now run the model for several individuals</p>
+<p>Run the model for several individuals</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mread</span>(<span class="st">"inline/adv-deque.cpp"</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -589,26 +589,26 @@ Note
 . 8:   1  3.0   4.979 88.90 4.445 89.78</code></pre>
 </div>
 </div>
-<p>The simulated output is the usual output; it tells us nothing about when the threshold was reached. That information is in the containers, which are only visible inside <code>C++</code> for now. The next section shows how to get it out.</p>
+<p>The simulated output is the usual output and does not report when the threshold was reached. That information is in the containers, which are visible only inside <code>C++</code>. The next section describes how to return it to <code>R</code>.</p>
 </section>
 <section id="sec-adv-return" class="level2" data-number="A.4">
 <h2 data-number="A.4" class="anchored" data-anchor-id="sec-adv-return"><span class="header-section-number">A.4</span> Getting the results back to <code>R</code></h2>
-<p>There are two things to think about when getting information out of the model: how to convert the <code>C++</code> container into an <code>R</code> object, and where to put it so you can find it later.</p>
-<p>If the thing you want to report is a single number for every record, you don’t need any of this: calculate it in <code>$TABLE</code> and declare it with <code>capture</code>. What follows is for the information that doesn’t have that shape: it has a different length than the simulated output (one value per individual that hit the threshold, rather than one per record), or it only occurs sometimes.</p>
+<p>Returning information from the model requires two steps: converting the <code>C++</code> container to an <code>R</code> object and storing it where it can be retrieved after the run.</p>
+<p>When the quantity to report is a single number for every record, these steps are not needed: calculate it in <code>$TABLE</code> and declare it with <code>capture</code>. The methods in this section are for information with a different length than the simulated output (for example, one value per individual that reached the threshold, rather than one per record) or information that occurs only sometimes.</p>
 <section id="sec-adv-wrap" class="level3" data-number="A.4.1">
 <h3 data-number="A.4.1" class="anchored" data-anchor-id="sec-adv-wrap"><span class="header-section-number">A.4.1</span> Wrap a container into an <code>R</code> vector</h3>
-<p><code>Rcpp::wrap()</code> converts a <code>C++</code> object into an <code>R</code> object. A <code>std::deque&lt;double&gt;</code> becomes a numeric vector. We send it to the model environment with <code>mrgx::assign()</code> (see <a href="environment.html#sec-env-model" class="quarto-xref"><span>Section 13.5</span></a>). Do this on the last record of the problem, using the <code>FINAL_ROW</code> variable, so that it happens once</p>
+<p><code>Rcpp::wrap()</code> converts a <code>C++</code> object into an <code>R</code> object. A <code>std::deque&lt;double&gt;</code> becomes a numeric vector. Send the object to the model environment with <code>mrgx::assign()</code> (see <a href="environment.html#sec-env-model" class="quarto-xref"><span>Section 13.5</span></a>). Do this on the last record of the problem, identified by the <code>FINAL_ROW</code> variable, so that it happens once</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>$TABLE</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span><span class="op">(</span>FINAL_ROW<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  mrgx<span class="op">::</span>assign<span class="op">(</span><span class="st">"hit_time"</span><span class="op">,</span> Rcpp<span class="op">::</span>wrap<span class="op">(</span>hit_time<span class="op">),</span> self<span class="op">);</span></span>
 <span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><code>mrgx::assign()</code> takes the name to use in the environment, the <code>R</code> object, and <code>self</code> so it knows which model it is working with.</p>
+<p><code>mrgx::assign()</code> takes the name to use in the environment, the <code>R</code> object, and <code>self</code>, which identifies the model.</p>
 </section>
 <section id="sec-adv-df" class="level3" data-number="A.4.2">
 <h3 data-number="A.4.2" class="anchored" data-anchor-id="sec-adv-df"><span class="header-section-number">A.4.2</span> Wrap several containers into a data frame</h3>
-<p>When you have several containers that are the same length and go together, you can bundle them into a data frame and assign that one object into the environment. We use <code>Rcpp::DataFrame::create()</code> and name each column with <code>Rcpp::Named()</code></p>
+<p>Several containers of the same length can be combined into a data frame and assigned to the environment as a single object. Use <code>Rcpp::DataFrame::create()</code> and name each column with <code>Rcpp::Named()</code></p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>$TABLE</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span><span class="op">(</span>FINAL_ROW<span class="op">)</span> <span class="op">{</span></span>
@@ -620,7 +620,7 @@ Note
 <span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  mrgx<span class="op">::</span>assign<span class="op">(</span><span class="st">"hits"</span><span class="op">,</span> hits<span class="op">,</span> self<span class="op">);</span></span>
 <span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Putting that together with the model from above</p>
+<p>The complete model is</p>
 <div class="cell" data-stem="adv-deque-df" data-annot="true">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">// inline/adv-deque-df.cpp</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a> </span>
@@ -676,7 +676,7 @@ Note
 </section>
 <section id="sec-adv-r-side" class="level3" data-number="A.4.3">
 <h3 data-number="A.4.3" class="anchored" data-anchor-id="sec-adv-r-side"><span class="header-section-number">A.4.3</span> Get the results on the <code>R</code> side</h3>
-<p>Run the simulation as usual. The data frame doesn’t show up in the output</p>
+<p>Run the simulation as usual. The data frame is not part of the output</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mread</span>(<span class="st">"inline/adv-deque-df.cpp"</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -698,7 +698,7 @@ Note
 . 6  1  2.0  13.53353 83.03141 4.151571 88.45298</code></pre>
 </div>
 </div>
-<p>but it is in the model environment, and you can get it from either the simulated output or the model with <code>env_get()</code></p>
+<p>The data frame is stored in the model environment and can be retrieved from either the simulated output or the model with <code>env_get()</code></p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">env_ls</span>(mod)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -717,7 +717,7 @@ Note
 . 7  8  1.5 3.690902</code></pre>
 </div>
 </div>
-<p>Individuals that never reached the threshold have no row. You can see this by comparing with the number of individuals in the run, or by checking which IDs are missing</p>
+<p>Individuals that never reached the threshold have no row. Identify them by comparing with the number of individuals in the run, or by checking which IDs are missing</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">setdiff</span>(<span class="fu">unique</span>(out<span class="sc">$</span>ID), <span class="fu">env_get</span>(out, <span class="st">"hits"</span>)<span class="sc">$</span>ID)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -734,10 +734,10 @@ Warning
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>As we saw in <a href="environment.html#sec-env-write" class="quarto-xref"><span>Section 13.5.2</span></a>, the environment holds the result of the most recent run, not necessarily the run that generated the output object you are looking at. Pull out what you need right after you simulate.</p>
+<p>As described in <a href="environment.html#sec-env-write" class="quarto-xref"><span>Section 13.5.2</span></a>, the environment holds the result of the most recent run, which is not necessarily the run that generated a given output object. Retrieve the needed objects immediately after the simulation.</p>
 </div>
 </div>
-<p>Since the result is an ordinary data frame, you can join it to the simulated data or to your input data set to do more with it</p>
+<p>Because the result is an ordinary data frame, it can be joined to the simulated data or to the input data set</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>hits <span class="ot">&lt;-</span> <span class="fu">env_get</span>(out, <span class="st">"hits"</span>)</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -764,7 +764,7 @@ Warning
 </section>
 <section id="sec-adv-include" class="level2" data-number="A.5">
 <h2 data-number="A.5" class="anchored" data-anchor-id="sec-adv-include"><span class="header-section-number">A.5</span> Keep the code in a header file</h2>
-<p>The model is starting to have a lot of <code>C++</code> in it, and the code in <code>$GLOBAL</code> is the same for every model that wants to use <code>emax()</code>. A better arrangement is to put that code in a header file and bring it into the model with <code>$INCLUDE</code> (<a href="specification.html#sec-block-include" class="quarto-xref"><span>Section 2.2.28</span></a>). Here is a file called <code>emax.h</code> that is in the same directory as the model file</p>
+<p>As the amount of <code>C++</code> in a model grows, it becomes useful to move that code out of the model file. The code in <code>$GLOBAL</code> that defines <code>emax()</code> is the same for every model that uses the function. Place this code in a header file and bring it into the model with <code>$INCLUDE</code> (<a href="specification.html#sec-block-include" class="quarto-xref"><span>Section 2.2.28</span></a>). The following file, <code>emax.h</code>, is in the same directory as the model file</p>
 <div class="cell" data-stem="emax" data-ext="h" data-outdir="advanced" data-annot="true">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">// advanced/emax.h</span></span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a> </span>
@@ -778,7 +778,7 @@ Warning
 <span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a><span class="pp">#endif</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>and the model includes it</p>
+<p>The model includes the header</p>
 <div class="cell" data-stem="adv-include" data-outdir="advanced" data-annot="true">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co">// advanced/adv-include.cpp</span></span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a> </span>
@@ -809,15 +809,15 @@ Warning
 . 5:   1   12 6.144e-04 57.77 2.888 78.76</code></pre>
 </div>
 </div>
-<p>There are good reasons to work this way</p>
+<p>Using a header file has several advantages</p>
 <ul>
-<li><strong>Reuse</strong>: the same header goes into every model that needs the function; you fix a bug or make an improvement once</li>
-<li><strong>Readability</strong>: the model file stays focused on the pharmacology; the mechanics are somewhere else</li>
-<li><strong>Tooling</strong>: in a <code>.h</code> file your editor gives you <code>C++</code> syntax highlighting, indentation and checking, which it can’t do for a block inside a model file</li>
-<li><strong>Testing</strong>: you can compile and test the header on its own, outside of <code>mrgsolve</code></li>
-<li><strong>Version control</strong>: the code has its own history, and a diff of the header is easy to read</li>
+<li><strong>Reuse</strong>: the same header can be included in every model that needs the function; a fix or improvement is made once.</li>
+<li><strong>Readability</strong>: the model file remains focused on the pharmacology.</li>
+<li><strong>Tooling</strong>: editors provide <code>C++</code> syntax highlighting, indentation and checking for a <code>.h</code> file, which is not available for a block inside a model file.</li>
+<li><strong>Testing</strong>: the header can be compiled and tested on its own, outside of <code>mrgsolve</code>.</li>
+<li><strong>Version control</strong>: the code has its own history, and changes to the header are easy to review.</li>
 </ul>
-<p><code>mrgsolve</code> also notices when a header listed in <code>$INCLUDE</code> changes (it keeps a checksum of the file) and rebuilds the model the next time you call <code>mread()</code>.</p>
+<p><code>mrgsolve</code> detects changes to a header listed in <code>$INCLUDE</code> (it keeps a checksum of the file) and rebuilds the model the next time <code>mread()</code> is called.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -828,23 +828,23 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Header files have to be under the model <code>project</code> directory and are listed without quotes. See <a href="specification.html#sec-block-include" class="quarto-xref"><span>Section 2.2.28</span></a> for the full list of requirements.</p>
+<p>Header files must be located under the model <code>project</code> directory and are listed without quotes. See <a href="specification.html#sec-block-include" class="quarto-xref"><span>Section 2.2.28</span></a> for the full list of requirements.</p>
 </div>
 </div>
-<p>Declarations that need a model’s attention at run time still have a job to do in the model file, and in this chapter that is <code>$PREAMBLE</code>, which initializes the containers, and <code>$TABLE</code>, which fills them and sends them to <code>R</code>. If we want to move <em>those</em> into a header too, we need something that bundles the data and the code that works on it. That is what the next section is about.</p>
+<p>Code that must run at specific points in the simulation remains in the model file. In this chapter, that is <code>$PREAMBLE</code>, which initializes the containers, and <code>$TABLE</code>, which fills them and sends them to <code>R</code>. To move that code into a header as well, bundle the data and the code that operates on it into a class, as described in the next section.</p>
 </section>
 <section id="sec-adv-class" class="level2" data-number="A.6">
 <h2 data-number="A.6" class="anchored" data-anchor-id="sec-adv-class"><span class="header-section-number">A.6</span> Bundle it with a class</h2>
-<p>The model above has several pieces that all belong together: three containers, a flag, code in <code>$PREAMBLE</code> to empty them and code in <code>$TABLE</code> to fill them. A <code>C++</code> class lets us bundle the data and the code that works on it into one object. The design we use has two parts</p>
+<p>The model above has several related pieces: three containers, a flag, code in <code>$PREAMBLE</code> to empty the containers and code in <code>$TABLE</code> to fill them. A <code>C++</code> class bundles the data and the code that operates on it into one object. The design has two parts</p>
 <ol type="1">
-<li>The object is declared <strong>once</strong>, in <code>$GLOBAL</code></li>
-<li>The object has a <code>reset()</code> method that we call at the start of every new individual, to make it as if we are starting over with a brand new object</li>
+<li>The object is declared <strong>once</strong>, in <code>$GLOBAL</code>.</li>
+<li>The object has a <code>reset()</code> method that is called at the start of every new individual, returning the object to its initial state.</li>
 </ol>
-<p>Because the one object lives for the whole simulation run, the <code>reset()</code> call is what keeps one individual’s bookkeeping from leaking into the next.</p>
+<p>Because a single object persists for the whole simulation run, the <code>reset()</code> call prevents one individual’s data from carrying over to the next.</p>
 <section id="sec-adv-counter" class="level3" data-number="A.6.1">
 <h3 data-number="A.6.1" class="anchored" data-anchor-id="sec-adv-counter"><span class="header-section-number">A.6.1</span> A very simple counter</h3>
-<p>To see the design, start with something very small: count the number of records for which the concentration is above a threshold.</p>
-<p>First, here is the traditional way to code it, with a global variable. We show this so that you can see what the object-based approach replaces. It gets us ready for a more powerful and safer way of coding the same thing, using objects.</p>
+<p>To illustrate the design, consider a small task: count the number of records for which the concentration is above a threshold.</p>
+<p>The first implementation uses a global variable. It is shown for comparison with the object-based implementation that follows.</p>
 <div class="cell" data-stem="adv-counter-global" data-outdir="advanced" data-annot="true">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co">// advanced/adv-counter-global.cpp</span></span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a> </span>
@@ -865,9 +865,9 @@ Note
 <span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a>capture N_ABOVE <span class="op">=</span> n_above<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The counter, <code>n_above</code>, is declared and initialized in <code>$GLOBAL</code> so it is visible to all of the model blocks. In <code>$MAIN</code>, <code>NEWIND &lt;= 1</code> is true for the first record of the problem and for the first record of every individual after that, so the counter is set back to zero at the start of each <code>ID</code>. In <code>$TABLE</code> we increment the counter when the concentration is above the threshold and copy the current count into <code>N_ABOVE</code> so it shows up in the output.</p>
-<p>This works, and for one counter it is perfectly reasonable. The weak point is that the variable, the code that resets it and the code that updates it are all separate pieces scattered through the model. If you add a second or third quantity to track, each one needs its own variable, its own reset line and its own update logic, and forgetting any one of them is easy to do and can be hard to notice. Bundling the data together with the code that works on it avoids this.</p>
-<p>Now the same counter, written as an object. The class goes in a header file, <code>counter.h</code>, which sits next to the model file (see <a href="#sec-adv-include" class="quarto-xref"><span>Section A.5</span></a>)</p>
+<p>The counter, <code>n_above</code>, is declared and initialized in <code>$GLOBAL</code> so that it is visible to all of the model blocks. In <code>$MAIN</code>, <code>NEWIND &lt;= 1</code> is true for the first record of the problem and for the first record of every subsequent individual, so the counter is set to zero at the start of each <code>ID</code>. In <code>$TABLE</code>, the counter is incremented when the concentration is above the threshold, and the current count is copied into <code>N_ABOVE</code> so that it appears in the output.</p>
+<p>This approach is appropriate for a single counter. Its limitation is that the variable, the code that resets it and the code that updates it are separate pieces located in different blocks. Each additional quantity to track requires its own variable, reset statement and update logic, and omitting any of them is easy and can be difficult to detect. Bundling the data with the code that operates on it avoids this.</p>
+<p>The same counter, written as an object, follows. The class is defined in a header file, <code>counter.h</code>, located next to the model file (see <a href="#sec-adv-include" class="quarto-xref"><span>Section A.5</span></a>)</p>
 <div class="cell" data-stem="counter" data-ext="h" data-outdir="advanced" data-annot="true">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co">// advanced/counter.h</span></span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a> </span>
@@ -891,7 +891,7 @@ Note
 <span id="cb28-20"><a href="#cb28-20" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb28-21"><a href="#cb28-21" aria-hidden="true" tabindex="-1"></a><span class="pp">#endif</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The model brings the header in with <code>$INCLUDE</code>, declares the one object in <code>$GLOBAL</code>, and calls the methods from <code>$TABLE</code></p>
+<p>The model includes the header with <code>$INCLUDE</code>, declares the single object in <code>$GLOBAL</code>, and calls the methods from <code>$MAIN</code> and <code>$TABLE</code></p>
 <div class="cell" data-stem="adv-class" data-outdir="advanced" data-annot="true">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co">// advanced/adv-class.cpp</span></span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a> </span>
@@ -914,16 +914,16 @@ Note
 <span id="cb29-19"><a href="#cb29-19" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb29-20"><a href="#cb29-20" aria-hidden="true" tabindex="-1"></a>capture N_ABOVE <span class="op">=</span> cnt<span class="op">.</span>n<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The pieces of the class</p>
+<p>Components of the class</p>
 <ul>
-<li><code>class counter { ... };</code> defines a new type called <code>counter</code>. Note the semicolon after the closing brace.</li>
-<li><code>public:</code> means that code outside of the class (our <code>$TABLE</code>) can use the members that follow</li>
-<li><code>int n;</code> is the data the object holds</li>
-<li><code>counter() { reset(); }</code> is the <em>constructor</em>. It runs when the object is created, here when the model is loaded, and it simply calls <code>reset()</code> so the object always starts in a known state.</li>
-<li><code>reset()</code> puts the data back to its starting values. Anything the object keeps track of gets initialized here, and only here.</li>
-<li><code>update()</code> does the work for one record</li>
+<li><code>class counter { ... };</code> defines a new type called <code>counter</code>. The closing brace is followed by a semicolon.</li>
+<li><code>public:</code> makes the members that follow accessible to code outside of the class (here, <code>$MAIN</code> and <code>$TABLE</code>).</li>
+<li><code>int n;</code> is the data held by the object.</li>
+<li><code>counter() { reset(); }</code> is the <em>constructor</em>. It runs when the object is created (here, when the model is loaded) and calls <code>reset()</code> so that the object always starts in a known state.</li>
+<li><code>reset()</code> sets the data to its starting values. All of the object’s data is initialized here, and only here.</li>
+<li><code>update()</code> performs the work for one record.</li>
 </ul>
-<p>The header only defines the class (the blueprint). The line <code>counter cnt;</code> in <code>$GLOBAL</code> creates the one object. It is in <code>$GLOBAL</code>, so it is visible to all of the model blocks, just like the containers earlier.</p>
+<p>The header defines the class only. The line <code>counter cnt;</code> in <code>$GLOBAL</code> creates the single object. Because it is declared in <code>$GLOBAL</code>, it is visible to all of the model blocks, like the containers described earlier.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -934,11 +934,11 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>A <code>struct</code> is the same thing as a class, except that its members are public unless you say otherwise. If you prefer, write <code>struct counter { ... };</code> and leave out <code>public:</code>.</p>
+<p>A <code>struct</code> is equivalent to a class, except that its members are public by default. <code>struct counter { ... };</code> may be used and <code>public:</code> omitted.</p>
 </div>
 </div>
-<p>In <code>$MAIN</code>, <code>NEWIND &lt;= 1</code> is true for the first record of the problem and for the first record of every individual after that, so <code>cnt.reset()</code> is called once at the start of each <code>ID</code>. <code>$MAIN</code> is called before <code>$TABLE</code> on every record, so the object is ready when <code>update()</code> runs in <code>$TABLE</code>; there we call <code>update()</code> on every record and copy the current count into <code>N_ABOVE</code>. Declaring it with <code>capture</code> is all we need to do to see it in the output; no <code>mrgx</code> or environment is involved because we are reporting one number for every record.</p>
-<p>Here is a data set with three individuals who differ in clearance</p>
+<p>In <code>$MAIN</code>, <code>NEWIND &lt;= 1</code> is true for the first record of the problem and for the first record of every subsequent individual, so <code>cnt.reset()</code> is called once at the start of each <code>ID</code>. <code>$MAIN</code> is called before <code>$TABLE</code> on every record, so the object is ready when <code>update()</code> is called in <code>$TABLE</code>. <code>update()</code> is called on every record and the current count is copied into <code>N_ABOVE</code>. Declaring <code>N_ABOVE</code> with <code>capture</code> is sufficient to include it in the output; <code>mrgx</code> and the model environment are not needed because one number is reported for every record.</p>
+<p>The following data set has three individuals who differ in clearance</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mread</span>(<span class="st">"advanced/adv-class.cpp"</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -971,8 +971,8 @@ Note
 . 18  3   12 6.144212e-04 33.46534 1.673267       3</code></pre>
 </div>
 </div>
-<p>The count starts over at the first record of every individual. The individual with the lowest clearance (<code>ID</code> 1) spends the most records above the threshold and the individual with the highest clearance (<code>ID</code> 3) the fewest.</p>
-<p>If we leave out the reset, the same object is simply carried from one individual into the next</p>
+<p>The count restarts at the first record of every individual. The individual with the lowest clearance (<code>ID</code> 1) has the most records above the threshold and the individual with the highest clearance (<code>ID</code> 3) has the fewest.</p>
+<p>When the reset is omitted, the same object is carried from one individual into the next</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Copy the model and header to a scratch directory, minus the reset</span></span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>tmp <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"noreset"</span>)</span>
@@ -996,28 +996,28 @@ Note
 . 3  3   12 0.0006144212 33.46534 1.673267      14</code></pre>
 </div>
 </div>
-<p>The counts accumulate across individuals, which is the mistake <code>reset()</code> is there to prevent.</p>
+<p>The counts accumulate across individuals. The <code>reset()</code> call prevents this.</p>
 </section>
 <section id="sec-adv-class-why" class="level3" data-number="A.6.2">
-<h3 data-number="A.6.2" class="anchored" data-anchor-id="sec-adv-class-why"><span class="header-section-number">A.6.2</span> Why use a class?</h3>
-<p>Compare the counter model written with a global variable to the one written with an object. The results are the same, but the object approach has some real advantages that grow as the bookkeeping gets more involved</p>
+<h3 data-number="A.6.2" class="anchored" data-anchor-id="sec-adv-class-why"><span class="header-section-number">A.6.2</span> Advantages of a class</h3>
+<p>The two counter models give the same results. The object-based implementation has several advantages that become more important as the bookkeeping becomes more involved</p>
 <ul>
-<li><strong>The bookkeeping code moves out of the model file.</strong> The details of how the count is stored and updated live in <code>counter.h</code>. The model file only says what to do (<code>reset()</code>, <code>update()</code>) and not how to do it, so the model stays short and easy to read, even when the object does a lot of work behind the scenes.</li>
-<li><strong>The variables are hidden inside the object.</strong> With a global variable, <code>n_above</code> is visible everywhere in the model, and any block can change it by accident, or collide with another variable that has the same name. Data that belongs to the object is reached through the object (<code>cnt.n</code>), so it is clear where it came from and what it is allowed to touch. (If you want to go further, make the data <code>private:</code> and expose it only through methods.)</li>
-<li><strong>You have full control over resetting.</strong> The class defines what a fresh start means, in one place: <code>reset()</code>. When you add another member, you initialize it there, and every call to <code>cnt.reset()</code> in the model picks it up without any other change. With separate global variables, you have to remember to add a reset line for every one of them.</li>
-<li><strong>The pieces stay together.</strong> The data and the code that works on it travel as a unit, so adding a member or a method changes one place instead of several blocks.</li>
-<li><strong>You can reuse it.</strong> The same header can be used by other models with <code>$INCLUDE</code>, and you can create more than one object from the same class (say, one counter per threshold), each with its own independent data.</li>
+<li><strong>Bookkeeping code is moved out of the model file.</strong> The details of how the count is stored and updated are in <code>counter.h</code>. The model file specifies what to do (<code>reset()</code>, <code>update()</code>) and not how, so the model remains short and readable.</li>
+<li><strong>Variables are encapsulated in the object.</strong> A global variable such as <code>n_above</code> is visible everywhere in the model; any block can change it unintentionally, and its name can conflict with another variable. Data that belongs to the object is accessed through the object (<code>cnt.n</code>), which makes its origin clear. To restrict access further, declare the data <code>private:</code> and expose it only through methods.</li>
+<li><strong>Resetting is defined in one place.</strong> <code>reset()</code> defines what a fresh start means. When a member is added, it is initialized in <code>reset()</code>, and every call to <code>cnt.reset()</code> in the model applies it with no other change. With separate global variables, a reset statement must be added for each one.</li>
+<li><strong>Data and code stay together.</strong> The data and the code that operates on it form a unit, so adding a member or method changes one place rather than several blocks.</li>
+<li><strong>The class is reusable.</strong> The same header can be included in other models with <code>$INCLUDE</code>, and more than one object can be created from the same class (for example, one counter per threshold), each with independent data.</li>
 </ul>
 </section>
 <section id="sec-adv-class-hits" class="level3" data-number="A.6.3">
 <h3 data-number="A.6.3" class="anchored" data-anchor-id="sec-adv-class-hits"><span class="header-section-number">A.6.3</span> Wrap the accumulation in a class</h3>
-<p>Now we can do what we promised: take the <code>hit</code> flag and the three deques from <a href="#sec-adv-example" class="quarto-xref"><span>Section A.3</span></a> and put them in a class. There is one new idea. The earlier model got <code>ID</code> and <code>TIME</code> from the model blocks and passed the values to <code>push_back()</code>. Inside a class method, those aren’t automatically in scope. What <em>is</em> available in every model block is <code>self</code>, the object that holds the current state of the problem (the current <code>ID</code>, <code>TIME</code>, and so on). We give the class a spot to keep it</p>
+<p>The <code>hit</code> flag and the three deques from <a href="#sec-adv-example" class="quarto-xref"><span>Section A.3</span></a> can be placed in a class. One additional element is required. In the earlier model, <code>ID</code> and <code>TIME</code> were read in the model blocks and passed to <code>push_back()</code>. Inside a class method, these variables are not in scope. <code>self</code>, the object that holds the current state of the problem (the current <code>ID</code>, <code>TIME</code>, and so on), is available in every model block, so the class stores a pointer to it</p>
 <ul>
 <li><code>init()</code> takes <code>self</code> as an argument and stores a <strong>pointer</strong> to it in a member, <code>Self</code>. It is called once at the start of the run, from <code>$PREAMBLE</code>, and it also empties the containers.</li>
-<li><code>reset()</code> takes no arguments; it is called at the start of every individual and puts the per-individual state back to its starting value.</li>
-<li><code>update()</code> uses that pointer to look up the current time and ID when it needs them, so we only have to pass in the things that the model computes</li>
+<li><code>reset()</code> takes no arguments. It is called at the start of every individual and returns the per-individual state to its starting value.</li>
+<li><code>update()</code> uses the stored pointer to look up the current time and ID, so only the values computed by the model are passed as arguments.</li>
 </ul>
-<p>The header</p>
+<p>The header is</p>
 <div class="cell" data-stem="hit_tracker" data-ext="h" data-outdir="advanced" data-annot="true">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="co">// advanced/hit_tracker.h</span></span>
 <span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a> </span>
@@ -1073,9 +1073,9 @@ Note
 <span id="cb36-52"><a href="#cb36-52" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb36-53"><a href="#cb36-53" aria-hidden="true" tabindex="-1"></a><span class="pp">#endif</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><code>databox</code> is the type of <code>self</code>, so <code>databox&amp; self_</code> in <code>init()</code> is a reference to the model’s <code>self</code>, and <code>databox* Self</code> is a pointer to the same object. We store the address with <code>&amp;self_</code>, and reach <code>ID</code> and <code>TIME</code> with <code>Self-&gt;id</code> and <code>Self-&gt;time</code>.</p>
-<p>The <code>assign()</code> method calls <code>df()</code> and sends the result to the model environment with <code>mrgx::assign()</code>. It uses the stored pointer (<code>*Self</code>) for the model argument, so the <code>$TABLE</code> code doesn’t have to pass <code>self</code> again.</p>
-<p>The model is now very short. Notice that <code>emax()</code> comes in from <code>emax.h</code> and that the containers, the flag and the data frame code are all gone</p>
+<p><code>databox</code> is the type of <code>self</code>. In <code>init()</code>, <code>databox&amp; self_</code> is a reference to the model’s <code>self</code>, and <code>databox* Self</code> is a pointer to the same object. The address is stored with <code>&amp;self_</code>, and <code>ID</code> and <code>TIME</code> are accessed with <code>Self-&gt;id</code> and <code>Self-&gt;time</code>.</p>
+<p>The <code>assign()</code> method calls <code>df()</code> and sends the result to the model environment with <code>mrgx::assign()</code>. It uses the stored pointer (<code>*Self</code>) for the model argument, so the <code>$TABLE</code> code does not need to pass <code>self</code> again.</p>
+<p>The model is now much shorter. <code>emax()</code> is included from <code>emax.h</code>, and the containers, the flag and the data frame code are in the class</p>
 <div class="cell" data-stem="adv-hit-tracker" data-outdir="advanced" data-annot="true">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode c mrgsolvecode code-with-copy"><code class="sourceCode c"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co">// advanced/adv-hit-tracker.cpp</span></span>
 <span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a> </span>
@@ -1108,7 +1108,7 @@ Note
 <span id="cb37-29"><a href="#cb37-29" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb37-30"><a href="#cb37-30" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span><span class="op">(</span>FINAL_ROW<span class="op">)</span> hits<span class="op">.</span>assign<span class="op">(</span><span class="st">"hits"</span><span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The resetting logic now lives in two methods with distinct jobs. <code>$PREAMBLE</code> calls <code>init()</code> once per run, so one run doesn’t stack on the last. <code>reset()</code> is called for every new individual and only resets the per-individual state: the <code>hit</code> flag. We don’t empty the deques there because that would throw away the hits we collected from the individuals before.</p>
+<p>The resetting logic is divided between two methods. <code>$PREAMBLE</code> calls <code>init()</code> once per run, so that one run is not appended to the previous run. <code>reset()</code> is called for every new individual and resets only the per-individual state: the <code>hit</code> flag. The deques are not emptied in <code>reset()</code> because that would discard the hits collected from earlier individuals.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1119,10 +1119,10 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The stored pointer is only valid while the model object it came from is alive. That is fine here, because we store it with <code>init(self)</code> at the start of the run and only use it during the run. Don’t use it after the run is over.</p>
+<p>The stored pointer is valid only while the model object it came from exists. In this example, the pointer is stored with <code>init(self)</code> at the start of the run and is used only during the run. Do not use it after the run has ended.</p>
 </div>
 </div>
-<p>Run it the same way as before</p>
+<p>Run the model as before</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mread</span>(<span class="st">"advanced/adv-hit-tracker.cpp"</span>, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -1145,7 +1145,7 @@ Note
 . 7  8  1.5 3.690902</code></pre>
 </div>
 </div>
-<p>This is the same information we collected with the global containers, but the model file only has to say when to <code>reset()</code>, when to <code>update()</code> and when to hand the results to <code>R</code>.</p>
+<p>This is the same information that was collected with the global containers. The model file specifies only when to <code>reset()</code>, when to <code>update()</code> and when to return the results to <code>R</code>.</p>
 </section>
 </section>
 <section id="sec-adv-summary" class="level2" data-number="A.7">
