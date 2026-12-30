@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Kyle Baron">
-<meta name="dcterms.date" content="2026-12-20">
+<meta name="dcterms.date" content="2026-12-29">
 
 <title>mrgsolve user guide</title>
 <style>
@@ -198,32 +198,26 @@ ul.task-list li input[type="checkbox"] {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./advanced.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Advanced model coding</span></span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="./mtime.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Modeled events</span></span></a>
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Modeled events</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./topics.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Topics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Topics</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./q-and-a.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Questions and answers</span></span></a>
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Questions and answers</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./install.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Installation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Installation</span></span></a>
   </div>
 </li>
         <li class="sidebar-item sidebar-item-section">
@@ -237,14 +231,26 @@ ul.task-list li input[type="checkbox"] {
       <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./advanced.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Advanced model coding</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./evtools.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Dynamic dosing examples with <code>evtools</code></span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./lifecycle.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Model lifecycle</span></span></a>
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Model lifecycle</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./news.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">News</span></span></a>
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">News</span></span></a>
   </div>
 </li>
       </ul>
@@ -288,7 +294,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 20, 2026</p>
+      <p class="date">December 29, 2026</p>
     </div>
   </div>
   
@@ -326,16 +332,17 @@ ul.task-list li input[type="checkbox"] {
 <li>Subsection <a href="plugins.html#sec-plugin-rcpp" class="quarto-xref"><span>Rcpp</span></a> shows how you can use functions from <code>Rcpp</code> to generate random numbers (<code>Rcpp</code> plugin)</li>
 </ul></li>
 <li><a href="environment.html" class="quarto-xref"><span>13&nbsp; The model environment</span></a> tells you about the model environment, an <code>R</code> environment that travels with the model object: how to write code into it with <code>$ENV</code>, how to read and change it from <code>R</code>, how to reach it from inside the model with <code>C++</code> and how it is shared between the model object and the simulated output</li>
-<li><a href="advanced.html" class="quarto-xref"><span>14&nbsp; Advanced model coding</span></a> covers advanced model coding in <code>C++</code>: writing your own functions and containers in <code>$GLOBAL</code>, collecting information during a run and returning it to <code>R</code>, keeping code in a header file and bundling data and code together with a class</li>
-<li><a href="mtime.html" class="quarto-xref"><span>15&nbsp; Modeled events</span></a> talks about modeled events (discontinuities in the simulation that are triggered from within the model rather than from the data set)</li>
-<li><a href="topics.html" class="quarto-xref"><span>16&nbsp; Topics</span></a> is a collection of applied examples on different topics</li>
-<li><a href="q-and-a.html" class="quarto-xref"><span>17&nbsp; Questions and answers</span></a> are brief questions and answers providing some bits of information that don’t obviously fit into another chapter</li>
-<li><a href="install.html" class="quarto-xref"><span>18&nbsp; Installation</span></a> provides links to some Wiki pages that can help with installation</li>
+<li><a href="mtime.html" class="quarto-xref"><span>14&nbsp; Modeled events</span></a> talks about modeled events (discontinuities in the simulation that are triggered from within the model rather than from the data set)</li>
+<li><a href="topics.html" class="quarto-xref"><span>15&nbsp; Topics</span></a> is a collection of applied examples on different topics</li>
+<li><a href="q-and-a.html" class="quarto-xref"><span>16&nbsp; Questions and answers</span></a> are brief questions and answers providing some bits of information that don’t obviously fit into another chapter</li>
+<li><a href="install.html" class="quarto-xref"><span>17&nbsp; Installation</span></a> provides links to some Wiki pages that can help with installation</li>
 </ul>
 <p>The appendices follow the main chapters:</p>
 <ul>
-<li><a href="lifecycle.html" class="quarto-xref"><span>Appendix A — Model lifecycle</span></a> follows a model from the code you write to the object you simulate from: parsing, generating and compiling <code>C++</code>, the model cache and where the build files go</li>
-<li><a href="news.html" class="quarto-xref"><span>Appendix B — News</span></a> lists the changes in each version of mrgsolve</li>
+<li><a href="advanced.html" class="quarto-xref"><span>Appendix A — Advanced model coding</span></a> covers advanced model coding in <code>C++</code>: writing your own functions and containers in <code>$GLOBAL</code>, collecting information during a run and returning it to <code>R</code>, keeping code in a header file and bundling data and code together with a class</li>
+<li><a href="evtools.html" class="quarto-xref"><span>Appendix B — Dynamic dosing examples with evtools</span></a> collects worked examples of dynamic dosing with the <code>evtools</code> plugin (<a href="plugins.html#sec-plugin-evtools" class="quarto-xref"><span>evtools</span></a>)</li>
+<li><a href="lifecycle.html" class="quarto-xref"><span>Appendix C — Model lifecycle</span></a> follows a model from the code you write to the object you simulate from: parsing, generating and compiling <code>C++</code>, the model cache and where the build files go</li>
+<li><a href="news.html" class="quarto-xref"><span>Appendix D — News</span></a> lists the changes in each version of mrgsolve</li>
 </ul>
 </section>
 <section id="pdf-version" class="level2 unnumbered">
@@ -351,7 +358,7 @@ ul.task-list li input[type="checkbox"] {
 <li>Gallery: <a href="https://github.com/mrgsolve/gallery">github.com/mrgsolve/gallery</a></li>
 </ul>
 <hr>
-<p>This book was assembled on Sun Dec 20 20:38:11 2026 with mrgsolve version 2.1.0.9000.</p>
+<p>This book was assembled on Tue Dec 29 20:40:30 2026 with mrgsolve version 2.1.0.9000.</p>
 
 
 </section>

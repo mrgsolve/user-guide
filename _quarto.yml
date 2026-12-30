@@ -25,12 +25,13 @@ book:
     - steady-state.qmd
     - plugins.qmd
     - environment.qmd
-    - advanced.qmd
     - mtime.qmd
     - topics.qmd
     - q-and-a.qmd
     - install.qmd
   appendices:
+    - advanced.qmd
+    - evtools.qmd
     - lifecycle.qmd
     - news.qmd
 

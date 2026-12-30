@@ -232,32 +232,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./advanced.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Advanced model coding</span></span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="./mtime.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Modeled events</span></span></a>
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Modeled events</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./topics.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Topics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Topics</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./q-and-a.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Questions and answers</span></span></a>
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Questions and answers</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./install.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Installation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Installation</span></span></a>
   </div>
 </li>
         <li class="sidebar-item sidebar-item-section">
@@ -271,14 +265,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./advanced.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Advanced model coding</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./evtools.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Dynamic dosing examples with <code>evtools</code></span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./lifecycle.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Model lifecycle</span></span></a>
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Model lifecycle</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./news.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">News</span></span></a>
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">News</span></span></a>
   </div>
 </li>
       </ul>
@@ -306,7 +312,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#background" id="toc-background" class="nav-link" data-scroll-target="#background"><span class="header-section-number">9.3.1</span> Background</a></li>
   <li><a href="#implementation" id="toc-implementation" class="nav-link" data-scroll-target="#implementation"><span class="header-section-number">9.3.2</span> Implementation</a></li>
-  <li><a href="#copy-items-from-data-to-simulated-output" id="toc-copy-items-from-data-to-simulated-output" class="nav-link" data-scroll-target="#copy-items-from-data-to-simulated-output"><span class="header-section-number">9.3.3</span> Copy items from data to simulated output</a></li>
+  <li><a href="#other-arguments-that-change-the-output" id="toc-other-arguments-that-change-the-output" class="nav-link" data-scroll-target="#other-arguments-that-change-the-output"><span class="header-section-number">9.3.3</span> Other arguments that change the output</a></li>
+  <li><a href="#copy-items-from-data-to-simulated-output" id="toc-copy-items-from-data-to-simulated-output" class="nav-link" data-scroll-target="#copy-items-from-data-to-simulated-output"><span class="header-section-number">9.3.4</span> Copy items from data to simulated output</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -344,6 +351,30 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">mrgsim_df</span>(mod, ....)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<p>The <code>output</code> argument accepts these values:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Value</th>
+<th style="text-align: left;">Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(default)</td>
+<td style="text-align: left;">an <code>mrgsims</code> object</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>"df"</code></td>
+<td style="text-align: left;">a <code>data.frame</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>"matrix"</code></td>
+<td style="text-align: left;">a <code>matrix</code></td>
+</tr>
+</tbody>
+</table>
+<p>A matrix is the most compact form and is the most efficient when the output is very large.</p>
 </section>
 <section id="methods-for-mrgsim-output" class="level2" data-number="9.2">
 <h2 data-number="9.2" class="anchored" data-anchor-id="methods-for-mrgsim-output"><span class="header-section-number">9.2</span> Methods for mrgsim output</h2>
@@ -359,8 +390,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="query-methods" class="level3" data-number="9.2.2">
 <h3 data-number="9.2.2" class="anchored" data-anchor-id="query-methods"><span class="header-section-number">9.2.2</span> Query methods</h3>
 <ul>
-<li><code>head()</code>: shows the first <code>n = 5</code> rows</li>
-<li><code>tail()</code>: shows the last <code>n = 5</code> rows</li>
+<li><code>head()</code>: shows the first 6 rows (use <code>n</code> to change)</li>
+<li><code>tail()</code>: shows the last 6 rows (use <code>n</code> to change)</li>
 <li><code>names()</code>: shows the column names</li>
 <li><code>dim()</code>: shows the number of rows and columns</li>
 <li><code>summary()</code>: shows a numeric summary of all columns</li>
@@ -373,17 +404,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(out)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Plot with a formula; the following example selects only the <code>CP</code> and <code>RESPONSE</code> outputs and plots them versus <code>time</code></p>
+<p>Plot with a formula; the following example selects only the <code>CP</code> and <code>RESP</code> outputs and plots them versus <code>time</code></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(out, CP <span class="sc">+</span> RESPONSE <span class="sc">~</span> time)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(out, CP <span class="sc">+</span> RESP <span class="sc">~</span> time)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>To select a large number of responses to plot, pass a character vector or comma-separated character data containing output columns to plot</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(out, <span class="st">"CP, RESPONSE, WT, DOSE"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(out, <span class="st">"CP, RESP, GUT, CENT"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Use <code>.</code> on the right-hand side of the formula to plot against the default independent variable (<code>time</code>)</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(out, CP <span class="sc">+</span> RESPONSE <span class="sc">~</span> .)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(out, CP <span class="sc">+</span> RESP <span class="sc">~</span> .)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>By default, <code>plot()</code> makes at most 16 panels. Use the <code>limit</code> argument to change that</p>
 <div class="cell">
@@ -396,18 +427,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>Y-axis scales</strong></p>
 <p>By default, every panel has its own y-axis scale. Use <code>fixy = TRUE</code> to fix the y-axis limits so that they are the same in all of the panels</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(out, CP <span class="sc">+</span> RESPONSE <span class="sc">~</span> time, <span class="at">fixy =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(out, CP <span class="sc">+</span> RESP <span class="sc">~</span> time, <span class="at">fixy =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>To plot the y variables on the log scale, use <code>logy = TRUE</code></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(out, CP <span class="sc">+</span> RESPONSE <span class="sc">~</span> time, <span class="at">logy =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(out, CP <span class="sc">+</span> RESP <span class="sc">~</span> time, <span class="at">logy =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Use <code>logbr</code> to control where the axis breaks are drawn on the log scale: <code>1</code> gives breaks every log unit, <code>3</code> gives breaks every half log unit and the default, <code>0</code>, lets lattice choose the breaks. You can also control the scales directly with the <code>scales</code> argument (see <code>?lattice::xyplot</code>); <code>fixy</code>, <code>logy</code> and <code>logbr</code> are ignored if <code>scales</code> is not a list. For example, to give every panel the same y-axis scale</p>
+<p>Use <code>logbr</code> to control where the axis breaks are drawn on the log scale: <code>1</code> gives breaks at 1, 10, 100, etc., <code>3</code> gives breaks at 1, 3, 10, 30, etc. and the default, <code>0</code>, lets lattice choose the breaks. Other values of <code>logbr</code> result in an error. You can also control the scales directly with the <code>scales</code> argument (see <code>?lattice::xyplot</code>); <code>fixy</code>, <code>logy</code> and <code>logbr</code> are ignored if <code>scales</code> is not a list. For example, to give every panel the same y-axis scale</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(out, CP <span class="sc">+</span> RESPONSE <span class="sc">~</span> time, <span class="at">scales =</span> <span class="fu">list</span>(<span class="at">y =</span> <span class="fu">list</span>(<span class="at">relation =</span> <span class="st">"same"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(out, CP <span class="sc">+</span> RESP <span class="sc">~</span> time, <span class="at">scales =</span> <span class="fu">list</span>(<span class="at">y =</span> <span class="fu">list</span>(<span class="at">relation =</span> <span class="st">"same"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><strong>Other arguments</strong></p>
-<p>The <code>plot()</code> method uses <code>lattice::xyplot()</code> to make the plot. Arguments that <code>plot()</code> doesn’t use are passed on to <code>xyplot()</code>; for example, <code>type</code>, <code>lwd</code>, <code>lty</code>, <code>col</code>, <code>ylab</code> and <code>groups</code></p>
+<p>The <code>plot()</code> method uses <code>lattice::xyplot()</code> to make the plot. By default, the lines are grouped by <code>ID</code> (<code>groups = ID</code>), drawn as lines (<code>type = "l"</code>) with <code>lwd = 2</code>, and the panels have a grid (<code>show.grid = TRUE</code>). Arguments that <code>plot()</code> doesn’t use are passed on to <code>xyplot()</code>; for example, <code>lty</code>, <code>col</code> and <code>ylab</code>, and the defaults listed here can be changed in the same way</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(out, CP <span class="sc">~</span> time, <span class="at">type =</span> <span class="st">"b"</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">"black"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -430,18 +461,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>Here, <code>mrgsim()</code> returns an <code>mrgsims</code> object. When <code>dplyr</code> is also loaded, this object can be piped directly to <code>dplyr::filter()</code> or <code>dplyr::mutate()</code> etc.</p>
 <p>It is important to note that when <code>mrgsims</code> output is piped to <code>dplyr</code> functionality, it is coerced to <code>tibble</code> (<code>data.frame</code>) and there is no way to get the data back to <code>mrgsims</code> object. Most of the time, this is desirable and there is no need to explicitly coerce to <code>tibble()</code> when calling <code>dplyr</code> verbs on simulated output.</p>
-<p>Other <code>dplyr</code> functions that can be used with <code>mrgsims</code> objects</p>
+<p>The following <code>dplyr</code> functions can be used with <code>mrgsims</code> objects</p>
 <ul>
-<li><code>group_by()</code></li>
-<li><code>mutate()</code></li>
 <li><code>filter()</code></li>
+<li><code>mutate()</code></li>
+<li><code>group_by()</code></li>
 <li><code>summarise()</code></li>
 <li><code>select()</code></li>
 <li><code>slice()</code></li>
 <li><code>pull()</code></li>
 <li><code>distinct()</code></li>
-<li><code>slice()</code></li>
 </ul>
+<p>Other <code>dplyr</code> verbs (for example <code>arrange()</code> and <code>rename()</code>) are not methods for <code>mrgsims</code> objects. Coerce the output with <code>as.data.frame()</code> or <code>as_tibble()</code> first when you need them.</p>
 </section>
 <section id="modify-methods" class="level3" data-number="9.2.5">
 <h3 data-number="9.2.5" class="anchored" data-anchor-id="modify-methods"><span class="header-section-number">9.2.5</span> Modify methods</h3>
@@ -451,6 +482,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><code>select_sims()</code>: calls <code>dplyr::select()</code>; note that <code>ID</code> and <code>time</code> columns are always retained</li>
 <li><code>mutate_sims()</code>: calls <code>dplyr::mutate()</code> to add or modify columns</li>
 </ul>
+<p>There are no <code>_sims()</code> versions of other <code>dplyr</code> verbs.</p>
 </section>
 </section>
 <section id="controlling-output-scope" class="level2" data-number="9.3">
@@ -458,7 +490,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="background" class="level3" data-number="9.3.1">
 <h3 data-number="9.3.1" class="anchored" data-anchor-id="background"><span class="header-section-number">9.3.1</span> Background</h3>
 <p>Limiting the volume of simulated data can have a major impact on simulation efficiency, memory footprint, and ease (or lack of ease) in reviewing and dealing with the output. For any large simulation or any simulation from a large model, the user should consider selecting what gets returned when the simulation is performed.</p>
-<p>By default, <code>mrgsim()</code> returns a data.frame with the following</p>
+<p>By default, the simulated output contains the following</p>
 <ol type="1">
 <li><code>ID</code>: regardless of whether you simulated a population or not</li>
 <li><code>time</code> / <code>TIME</code>: the independent variable</li>
@@ -483,7 +515,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 . [1] "DV" "CP"</code></pre>
 </div>
 </div>
-<p>Items are listed under <code>cmt</code> and <code>capture</code>. The user can update the model object with the names of columns that are being requested by passing <code>outvars</code> to <code>update()</code></p>
+<p>Items are listed under <code>cmt</code> and <code>capture</code>. The user can update the model object with the names of columns that are being requested by passing <code>outvars</code> to <code>update()</code>. <code>ID</code> and <code>time</code> are always returned.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">update</span>(mod, <span class="at">outvars =</span> <span class="st">"CP, RESP"</span>)</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -504,10 +536,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">mrgsim</span>(mod, <span class="at">outvars =</span> <span class="st">"CP, RESP"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<p>The requested outputs can also be set in the model file with <code>req</code> in <code>$SET</code> (<a href="specification.html#sec-block-set" class="quarto-xref"><span>Section 2.2.21</span></a>)</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>$SET req <span class="op">=</span> <span class="st">"RESP"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The <code>Req</code> argument to <code>mrgsim()</code> also selects outputs; it has the same effect as <code>outvars</code>.</p>
 </section>
-<section id="copy-items-from-data-to-simulated-output" class="level3" data-number="9.3.3">
-<h3 data-number="9.3.3" class="anchored" data-anchor-id="copy-items-from-data-to-simulated-output"><span class="header-section-number">9.3.3</span> Copy items from data to simulated output</h3>
-<p>Users can also use <code>carry_out</code> and <code>recover</code> to copy items from the input data into the output. This is covered in a different chapter.</p>
+<section id="other-arguments-that-change-the-output" class="level3" data-number="9.3.3">
+<h3 data-number="9.3.3" class="anchored" data-anchor-id="other-arguments-that-change-the-output"><span class="header-section-number">9.3.3</span> Other arguments that change the output</h3>
+<ul>
+<li><code>obsonly = TRUE</code>: do not include dosing records in the output</li>
+<li><code>tad = TRUE</code>: add a <code>tad</code> column with the time after the most recent dose</li>
+<li><code>digits</code>: round the simulated values to this many significant digits (a non-positive value, the default, does no rounding)</li>
+<li><code>tscale</code>: multiply the <code>time</code> column by this value (for example <code>1/24</code> to convert hours to days)</li>
+<li><code>obsaug = TRUE</code>: add the simulation time grid to the observation records in a data set (<a href="datasets.html#sec-data-set" class="quarto-xref"><span>Section 5.2</span></a>)</li>
+</ul>
+</section>
+<section id="copy-items-from-data-to-simulated-output" class="level3" data-number="9.3.4">
+<h3 data-number="9.3.4" class="anchored" data-anchor-id="copy-items-from-data-to-simulated-output"><span class="header-section-number">9.3.4</span> Copy items from data to simulated output</h3>
+<p>Users can also use <code>carry_out</code> and <code>recover</code> to copy items from the input data into the output. This is covered in <a href="datasets.html#sec-data-set" class="quarto-xref"><span>Section 5.2</span></a>.</p>
 
 
 </section>

@@ -1,13 +1,16 @@
+# Simulation sequence {#sec-section-sequence}
+
 ```{r,include = FALSE}
 source("setup.R")
 ```
-
-# Simulation sequence {#sec-section-sequence}
 
 This section is intended to help the user understand the steps `mrgsolve` takes
 when working through a simulation problem. The focus is on the order in which
 `mrgsolve` calls different user-defined functions as well as when parameter
 updates and output writing happens during the simulation sequence.
+
+This sequence applies to models with compartments. Models written with `$PRED`
+(@sec-block-pred) have no `$ODE` step and no system to advance.
 
 ## Functions to call
 
@@ -24,7 +27,7 @@ block identifiers, the functions are
 ## Problem initiation
 
 Just prior to starting the problem (when `NEWIND` is equal to `0`), `mrgsolve`
-calls `$PREAMBLE`.This function is only called once during the simulation
+calls `$PREAMBLE`. This function is only called once during the simulation
 sequence. The goal of `$PREAMBLE` is to allow the user to work with different
 `C++` data structures to get them ready for the simulation run.
 
@@ -32,49 +35,80 @@ sequence. The goal of `$PREAMBLE` is to allow the user to work with different
 
 After the `$PREAMBLE` call, `mrgsolve` simulates each `ID` in the data set, one
 after another. `mrgsolve` runs this sequence just prior to simulating a given
-`ID`
+`ID`:
 
+1. Set the initial conditions from the base compartment list.
 1. Copy any parameters that are found in the `idata_set` to the working
-   parameter list
-1. Copy any parameters that are found in the `data_set` to the working parameter
-   list, with the copy being taken from the first actual data set row for that
-   individual. If the first actual data set record in the data set is not the
-   first record for the individual, `mrgsolve` still copies from the first data
-   set record as long as the `fillbak` argument to `mrgsim` is `TRUE`.
-1. Set initial estimates from the base initial estimate list
-1. Copy initial estimates from `idata_set` if they are found there.
-1. Call `$MAIN`
-1. Start simulating the records for that individual
+   parameter list.
+1. Copy any initial conditions that are found in the `idata_set` (columns named
+   `X_0` for compartment `X`).
+1. Copy any parameters that are found in the `data_set` to the working
+   parameter list. The copy is taken from the first actual data set record for
+   that individual. When the first record for the individual is not an actual
+   data set record (for example, when it was added by `obsaug`), `mrgsolve`
+   still copies from the first data set record as long as the `filbak` argument
+   to `mrgsim()` is `TRUE` (the default).
+1. Call `$MAIN`.
+1. Start simulating the records for that individual.
 
 ## Sequence for a single record
 
-`mrgsolve` executes this sequence while working
-from record to record for a given `ID`
+`mrgsolve` executes this sequence while working from record to record for a
+given `ID`:
 
-1. If `nocb` (next observation carried backward) is `TRUE`, then parameters are
-   copied from the current record if that is an actual data set record. Note
-   that if `nocb` is `FALSE` then `locf` (first observation carried forward) is
-   assumed to be `TRUE` (see below). This is the last parameters will be copied
-   from any input data set prior to advancing the system (when `locf` is being
-   used). Therefore, when parameter columns are found in both an `idata_set` and
-   a `data_set`, it will be the value found in the `data_set` that will
-   overwrite both the base list and any parameter value that was copied from an
-   `idata_set`. It is not an error to have different parameter values in an
-   `idata_set` and a `data-set`, but the value found in the `data_set` will be
-   used when this happens. More on parameters and the parameter update sequence
-   can be found in @sec-topic-parameter-update and @sec-component-param.
-1. `$MAIN` is called
-1. The system is advanced via `$ODE` or `$PKMODEL`, whichever one is invoked in
-   the model specification file.
-1. If the current record is a dosing record, the dose is implemented (e.g. bolus
-   made or infusion started).
-1. If the system is advancing according to `locf`, then parameters are copied
-   from the current record if that is an actual data set record. This is in
-   contrast to `nocb` advance (see above).
-1. The `$EVENT` function is called
-1. The `$TABLE` function is called
+1. If `nocb` (next observation carried backward) is `TRUE` (the default),
+   copy parameters from the current record to the working parameter list, if the
+   current record is an actual data set record.
+1. Call `$MAIN`. For the first record of the individual, `$MAIN` was already
+   called during subject initiation.
+1. Advance the system from the previous record time to the current record
+   time via `$ODE` or `$PKMODEL`, whichever one is invoked in the model
+   specification file.
+1. If `nocb` is `FALSE`, then `locf` (last observation carried forward) is used.
+   Copy parameters from the current record to the working parameter list, if
+   the current record is an actual data set record, and call `$MAIN` again.
+1. If the current record is a dosing record, implement the dose (for example,
+   make a bolus or start an infusion).
+1. Call `$EVENT`, if the model has an `$EVENT` block. Any modeled events
+   created in `$EVENT` are then processed.
+1. Call `$TABLE`.
 1. If the current record is marked for inclusion in the simulated output,
-   results are written to the output matrix.
-1. Continue to the next record in the individual.
-1. Once the last record is processed in an individual, a new individual is
-   started.
+   write results to the output matrix.
+1. Continue to the next record for the individual.
+
+Once the last record is processed for an individual, `mrgsolve` starts the next
+individual.
+
+### Notes on the record sequence
+
+__Parameter precedence__. Step 1 (with `nocb`) or step 4 (with `locf`) is the
+last time that parameters are copied from the data set before the system
+advances. Therefore, when parameter columns are found in both an `idata_set`
+and a `data_set`, the value found in the `data_set` overwrites both the base
+list and any parameter value that was copied from an `idata_set`. It is not an
+error to have different parameter values in an `idata_set` and a `data_set`;
+the value found in the `data_set` is used. See @sec-topic-parameter-update and
+@sec-component-param for more on the parameter update sequence.
+
+__`NEWIND`__. The `NEWIND` indicator tells you where you are in this sequence
+(see @sec-block-main). It is `0` for the first event record of the data set,
+`1` for the first event record of each subsequent individual and `2` for all
+other records.
+
+__Lagged doses__. When a dose has a lag time (`ALAG`), `mrgsolve` inserts an
+additional dose record at the lagged time. `$MAIN`, `$EVENT` and `$TABLE` are
+called for the original record, but not for the inserted record. The inserted
+record advances the system and implements the dose, and is not written to the
+output.
+
+__Closely spaced records__. Records that are closer together in time than
+`mindt` (a very small number by default) are processed at the same time; the
+system is not advanced between them.
+
+__`evid` 2 records__. For records with `evid` 2, the system is advanced and the
+output record is written before the compartment is turned on or off. See
+@sec-data-set for the `evid` values.
+
+__Output records__. By default, observation records, dosing records and
+records from the simulation time grid (@sec-component-stime) are written to the
+output. Use `obsonly = TRUE` in `mrgsim()` to exclude dosing records.

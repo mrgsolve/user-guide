@@ -68,10 +68,6 @@ pretty clear in the pdfbook).
   how to read and change it from `R`, how to reach it from inside the model
   with `C++` and how it is shared between the model object and the simulated
   output
-- @sec-advanced covers advanced model coding in `C++`: writing your own
-  functions and containers in `$GLOBAL`, collecting information during a run
-  and returning it to `R`, keeping code in a header file and bundling data and
-  code together with a class
 - @sec-mtime talks about modeled events (discontinuities in the
   simulation that are triggered from within the model rather than from the
   data set)
@@ -83,6 +79,12 @@ pretty clear in the pdfbook).
 
 The appendices follow the main chapters:
 
+- @sec-advanced covers advanced model coding in `C++`: writing your own
+  functions and containers in `$GLOBAL`, collecting information during a run
+  and returning it to `R`, keeping code in a header file and bundling data and
+  code together with a class
+- @sec-evtools collects worked examples of dynamic dosing with the `evtools`
+  plugin (@sec-plugin-evtools)
 - @sec-lifecycle follows a model from the code you write to the object you
   simulate from: parsing, generating and compiling `C++`, the model cache and
   where the build files go

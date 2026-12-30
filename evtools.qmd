@@ -1,0 +1,600 @@
+```{r,include = FALSE}
+source("setup.R")
+```
+
+# Dynamic dosing examples with `evtools` {#sec-evtools}
+
+This chapter collects worked examples of dynamic dosing: executing doses and
+other events from inside the model, using the `evtools` plugin
+(@sec-plugin-evtools). Dynamic dosing allows the dose regimen to change in
+response to model state variables over the course of a simulation, for both
+pharmacokinetic (PK) and pharmacokinetic/pharmacodynamic (PKPD) models.
+
+The examples illustrate the syntax for executing doses in a variety of ways.
+The dosing patterns shown do not respond to the state of the system; this keeps
+the focus on the `evtools` syntax rather than on the logic needed to make dosing
+decisions. In each example, the place where such decisions can be made to alter
+the dosing regimen is evident.
+
+The code for these examples is available in a
+[GitHub repository](https://github.com/mrgsolve/dynamic-dosing). Models are
+in the `model` folder of this user guide and also in the
+[repository](https://github.com/mrgsolve/dynamic-dosing/tree/main/model).
+
+These examples were run with the following version of mrgsolve
+
+```{r}
+packageVersion("mrgsolve")
+```
+
+## Base model {#sec-evtools-base}
+
+All of the examples are based on the one-compartment PK model shown here:
+
+```{c, eval = FALSE}
+[ plugin ] evtools
+
+[ set ] outvars = "CP"
+
+[ param ] CL = 1, V = 32, KA = 2, DOSE = 100
+
+[ pkmodel ] cmt = "A1,A2", depot = TRUE
+
+[ event ] 
+
+// Do something <------ this block varies by example
+
+[ error ] capture CP = A2/V;
+```
+
+Parameter values and outputs vary slightly among examples, but the model is
+otherwise unchanged except for the `$EVENT` block, which is updated in each
+example to illustrate different `evtools` functionality.
+
+The `evtools` plugin must be invoked for this code to work
+
+```{c, eval = FALSE}
+[ plugin ] evtools
+```
+
+Code for dynamic dosing is written in the `[ event ]` block
+
+```{c, eval = FALSE}
+[ event ] 
+
+// Do something <------ this block varies by example
+```
+
+The `$EVENT` block was introduced in mrgsolve version 1.5.2. Code in this block
+is called just prior to `$ERROR` (or `$TABLE`): when the system advances to the
+next time and before outputs are written for that advance. Event code can also
+be written in `$PK`, but we recommend always writing it in `$EVENT`.
+
+## Examples {#sec-evtools-examples}
+
+### evtools-0 single dose
+
+This event block executes a single dose to `A1` when a new individual is
+started
+
+```{c, eval = FALSE}
+[ event ] 
+
+if(NEWIND > 1) return; 
+
+evt::bolus(self, DOSE, 1); 
+```
+
+When the dose does not need to be customized, pass `self` as the first argument
+and `evt::bolus()` will send the dose back to mrgsolve.
+
+
+```{r}
+#| message: false
+#| warning: false
+#| fig-align: center
+idata <- expand.idata(DOSE = c(100, 200, 300))
+idata
+mod <- mread("model/evtools-0.mod")
+out <- mrgsim(mod, idata = idata, end = 72, delta = 0.2)
+plot(out)
+```
+
+
+### evtools-1 additional doses
+
+This example gives multiple doses by specifying the dose interval and the number
+of additional doses. 
+
+```{c, eval = FALSE}
+[ event ] 
+
+if(NEWIND > 1) return; 
+
+evt::ev dose = evt::bolus(DOSE, 1); 
+evt::ii(dose, INTERVAL); 
+evt::addl(dose, TOTAL-1); 
+self.push(dose); 
+```
+
+Here, `evt::bolus()` is called _without_ passing `self`. This returns an event
+object that can be customized, in this case by adding the dosing interval `ii`
+and number of additional doses `addl`. After customizing the object, `push` it
+back for processing.
+
+
+First, a single dose level
+
+```{r}
+#| message: false
+#| warning: false
+#| fig-align: center
+mod <- mread("model/evtools-1.mod")
+out <- mrgsim(mod, end = 320)
+plot(out)
+```
+
+Next, multiple dose levels
+
+```{r}
+#| message: false
+#| warning: false
+#| fig-align: center
+idata <- expand.idata(DOSE = c(100, 300, 1000))
+head(idata)
+out <- mrgsim(mod, idata = idata, end = 380)
+plot(out)
+```
+
+Or a single dose level with multiple dose intervals
+
+```{r evtools-1-intervals}
+#| message: false
+#| warning: false
+#| fig-align: center
+idata <- expand.idata(DOSE = 100, INTERVAL = c(6, 12, 24, 48))
+idata <- mutate(idata, TOTAL = 10*24/INTERVAL)
+head(idata)
+out <- mrgsim(mod, idata = idata, end = 380)
+plot(out)
+```
+
+
+### evtools-2 additional doses, steady state
+
+This example creates an object for a bolus dose, then modifies it to
+dose to steady state at a given dosing interval (a parameter called
+`INTERVAL`) and give some additional doses (a parameter called `TOTAL`).
+
+```{c, eval = FALSE}
+[ event ] 
+
+if(NEWIND > 1) return; 
+
+evt::ev dose = evt::bolus(DOSE, 1); 
+evt::ss(dose, 1);
+evt::ii(dose, INTERVAL); 
+evt::addl(dose, TOTAL-1); 
+self.push(dose); 
+```
+
+Because this code works on an event object, `push()` it back to mrgsolve for
+processing.
+
+First, a single dose level to steady state
+
+```{r}
+#| message: false
+#| warning: false
+#| fig-align: center
+mod <- mread("model/evtools-2.mod")
+out <- mrgsim(mod, end = 380)
+plot(out)
+```
+
+Next, several dose levels, each administered to steady state
+
+```{r}
+#| message: false
+#| warning: false
+#| fig-align: center
+idata <- expand.idata(DOSE = c(100, 200, 300))
+head(idata)
+out <- mrgsim(mod, idata = idata, end = 380)
+plot(out)
+```
+
+### evtools-3 multiple doses, user-controlled A
+
+This example also gives multiple doses, but rather than scheduling them through
+`addl()`, the model code manages the dosing interval. The benefit of this
+"user-controlled" approach is that the time of the next dose is always known.
+Although not illustrated here, this allows a dose to be delayed or moved up in
+time. 
+
+```{c, eval = FALSE}
+[ event ] 
+
+if(std::fmod(TIME,INTERVAL) == 0) {
+  evt::infuse(self, DOSE, 1, DOSE/OVER); 
+}
+```
+
+If `INTERVAL` is 24, doses are given every 24 hours, as shown below
+
+```{r}
+#| message: false
+#| warning: false
+#| fig-align: center
+mod <- mread("model/evtools-3.mod")
+out <- mrgsim(mod, end = 480)
+plot(out)
+```
+
+Next, simulate from this model with several different dosing intervals. 
+
+```{r}
+#| message: false
+#| warning: false
+#| fig-align: center
+idata <- expand.idata(DOSE = 100, INTERVAL = c(6, 12, 24, 48))
+idata <- mutate(idata, TOTAL = 10*24/INTERVAL)
+head(idata)
+out <- mrgsim(mod, idata = idata, end = 380)
+plot(out)
+```
+
+### evtools-4 multiple doses, user-controlled B
+
+This example is another way to implement the bookkeeping required to track when
+the next dose is given and to alter the dosing time if needed. This approach is
+somewhat more flexible than the one in `evtools-3`. 
+
+```{c, eval = FALSE}
+[ event ] 
+
+if(TIME > END) return;
+
+if(NEWIND <=1 ) { 
+  double nextdose = 0;
+}
+
+if(evt::near(TIME, nextdose)) {
+  evt::infuse(self, DOSE, 1, DOSE/OVER); 
+  nextdose = nextdose + INTERVAL;
+}
+```
+
+The `evt::near()` function works just like the [dplyr function](https://dplyr.tidyverse.org/reference/near.html). 
+
+
+First, a single dose level and dosing duration
+
+```{r}
+#| message: false
+#| warning: false
+#| fig-align: center
+mod <- mread("model/evtools-4.mod")
+out <- mrgsim(mod, end = 480)
+plot(out)
+```
+
+Next, a sensitivity analysis on `END`, a parameter controlling the duration of
+dosing. 
+
+```{r}
+#| message: false
+#| warning: false
+#| fig-align: center
+idata <- expand.idata(END = c(60, 120, 240, 480, 600))
+head(idata)
+out <- mrgsim(mod, idata = idata, end = 680, recover = "END")
+plot(out, CP ~ time | factor(END))
+```
+
+See `model/evtools-4.mod` for more details on how this is set up.
+
+### evtools-5 start dosing later
+
+This example is similar to `evtools-2`, but dosing starts later in the
+simulation; `evtools-2` started dosing at the current time.
+
+```{c, eval = FALSE}
+[ event ] 
+
+if(NEWIND > 1) return; 
+
+evt::ev dose = evt::bolus(DOSE, 1); 
+evt::rate(dose, DOSE/OVER);
+evt::retime(dose, 120); 
+evt::ss(dose, 1); 
+evt::ii(dose, 24); 
+evt::addl(dose, 5); 
+
+self.push(dose);
+```
+
+Again, simulate several dose levels
+
+```{r}
+#| message: false
+#| warning: false
+#| fig-align: center
+mod <- mread("model/evtools-5.mod")
+idata <- expand.idata(DOSE = c(100, 150, 200))
+head(idata)
+out <- mrgsim(mod, idata = idata, end = 480)
+plot(out)
+```
+
+### evtools-6 reset the system
+
+This is a simple intervention to reset the system every 72 hours. The `$PK`
+block is included to show that the initial value for compartment 2 is 1000
+units. By resetting the system every 72 hours, 
+it appears that doses are given at that interval. But the simulation differs
+from dosing every 72 hours: the system is reset, so the maximum amount in
+compartment 2 is always 1000; with 1000 mg given every 72 hours, the maximum
+would increase over time due to accumulation.
+
+```{c, eval = FALSE}
+[ pk ] 
+A1_0 = 0; 
+A2_0 = 1000;
+
+[ event ] 
+
+if(std::fmod(TIME,72) == 0 || NEWIND <= 1) {  
+  evt::reset(self);
+}
+```
+
+```{r}
+#| message: false
+#| warning: false
+#| fig-align: center
+mod <- mread("model/evtools-6.mod")
+out <- mrgsim(mod, end = 680)
+plot(out)
+```
+
+### evtools-7 reset and dose
+
+This example resets the system and then doses.
+
+```{c, eval = FALSE}
+[ event ] 
+
+if(NEWIND <= 1) { 
+  evt::ev dose = evt::bolus(50, 1);
+  evt::ii(dose, 12); 
+  evt::addl(dose, 22);
+  self.push(dose);
+}
+
+if(evt::near(TIME, 290)) {  
+  evt::ev dose = evt::reset(100, 1);
+  evt::ii(dose, 24); 
+  evt::addl(dose, 10);
+  self.push(dose);
+}
+```
+
+The simulation starts out with a sequence of 23 doses, given every 12 hours. 
+Then at 290 hours, the system is reset and 100 mg is given every 24 hours. In
+this example, bolus doses continue after the reset. To reset and give infusions
+instead, pass the infusion rate to `evt::reset()`.
+
+
+```{r}
+#| message: false
+#| warning: false
+#| fig-align: center
+mod <- mread("model/evtools-7.mod")
+out <- mrgsim(mod, end = 680)
+plot(out)
+```
+
+
+### evtools-8 replace
+
+The replace functionality works like a bolus dose, but the amount in the
+compartment is overwritten with `amt` rather than `amt` being added to the
+current amount in the compartment. Replacement isn't easily illustrated with a
+PK model like this; it is usually used to set a unit indicator or similar
+quantity. The code is applied to this model to show the syntax.
+
+In the example, an infusion into the depot compartment starts at 48 hours and
+runs until 148 hours. At 150 hours, the amount in the central compartment is set
+to 10 and the end of absorption proceeds from there.
+
+```{c, eval = FALSE}
+[ event ] 
+
+if(evt::near(TIME, 48)) {  
+  evt::infuse(self, 300, 1, 3);
+}
+
+if(evt::near(TIME, 150)) {  
+  evt::replace(self, 10, 2);
+}
+```
+
+This is not a typical simulation; it is included to show the syntax for
+replacing compartment amounts.
+
+
+```{r, fig.height = 4}
+#| message: false
+#| warning: false
+#| fig-align: center
+mod <- mread("model/evtools-8.mod")
+out <- mrgsim(mod, end = 300)
+plot(out)
+```
+
+`replace()` is also _similar_ to `reset()`. Specifically, when you reset or 
+replace, there is a discontinuity introduced in the simulation. The ODE 
+solver (if used) resets at the event time and starts again from the event time.
+
+Some differences between `replace()` and `reset()` are
+
+1. `replace()` works on a single compartment, `reset()` works on all compartments
+1. `replace()` sets the compartment amount to a user-chosen value, `reset()` 
+  returns compartment amounts back to the initial condition
+
+
+### evtools-9 pre-code dosing cohorts in the model
+
+This example pre-codes different dosing regimens into the model, which are
+selected by "cohort" name (or number).
+
+The dosing cohorts are 
+
+1. 50 mg daily 
+2. 75 mg daily
+3. 100 mg daily 
+4. 25 mg twice-daily
+5. 50 mg twice daily x4, then 75 mg daily
+
+The dosing regimen is selected with the `COHORT` parameter, ranging from 1 to 5; no dosing takes place if `COHORT` is outside of this range. `COHORT`
+defaults to 0 for safety. The `DAYS` parameter controls the number of days of
+dosing.
+
+::: {.callout-note appearance="minimal" collapse="true"}
+# See cohort specification in the $EVENT block
+
+```{c, eval = FALSE}
+[ event ] 
+
+if(NEWIND > 1 || COHORT < 1 || COHORT > 5) return;
+
+evt::ev dose = evt::infuse(50, 1, 50); 
+evt::ii(dose, 24);
+evt::addl(dose, DAYS-1);
+
+if(COHORT == 1) {
+  self.push(dose);
+  return;
+}
+
+if(COHORT == 2) {
+  evt::amt(dose, 75);
+  self.push(dose);
+  return;
+}
+
+if(COHORT == 3) {
+  evt::amt(dose, 100); 
+  self.push(dose);
+  return;
+}
+
+if(COHORT == 4) {
+  evt::amt(dose, 25); 
+  evt::ii(dose, 12); 
+  evt::addl(dose, 2*DAYS-1);
+  self.push(dose);
+  return;
+}
+
+if(COHORT == 5) {
+  evt::ii(dose, 12); 
+  evt::addl(dose, 3);
+  self.push(dose);
+  
+  evt::amt(dose, 75);
+  evt::retime(dose, 48);
+  evt::ii(dose, 24); 
+  evt::addl(dose, DAYS-3);
+  self.push(dose);
+  return;
+}
+```
+
+:::
+
+
+A test simulation of Cohort 5
+
+```{r}
+#| message: false
+#| warning: false
+#| fig-align: center
+mod <- mread("model/evtools-9.mod")
+out <- mrgsim(mod, end = 480, param = list(COHORT = 5))
+plot(out)
+```
+
+All cohorts in a single run
+
+```{r}
+#| message: false
+#| warning: false
+#| fig.width: 8
+#| fig.height: 5
+#| fig-align: center
+idata <- expand.idata(COHORT = seq(5))
+idata
+out <- mrgsim(mod, idata = idata, end = 480, recover = "COHORT")
+plot(out, CP ~ time | factor(COHORT), scales = "same")
+```
+
+This approach is mainly useful when there is a finite set of dosing regimens that
+will be simulated repeatedly. Because `COHORT` defaults to 0 (no modeled
+events), a data set can still be passed in to simulate from instead of the
+hard-coded cohorts.
+
+
+### evtools-99 automatic dose regimen
+
+This example creates a `regimen` object that implements a dosing regimen which
+can be updated as the simulation proceeds. The code includes declaring the
+`regimen` object (`reg`) in the global block.
+
+```{c, eval = FALSE}
+[ global ]
+evt::regimen reg; 
+
+[ event ] 
+
+if(NEWIND <= 1) reg.init(self);
+
+reg.ii(INTERVAL);
+reg.amt(DOSE);
+reg.rate(reg.amt() / OVER);
+reg.until(UNTIL);
+
+reg.execute();
+```
+
+
+Previous examples scheduled doses through `evt::addl()`, or tracked the dosing
+interval and next dose time in the model code. Using `addl()` avoids the
+bookkeeping, but all of the doses in the regimen are set up in advance and
+can't change later. User-implemented regimens are more flexible, but require
+the bookkeeping to be coded. A `regimen` object is between these: mrgsolve
+tracks the time of the next dose, while the dose amount, dose interval and
+duration of dosing can be updated at any point and are incorporated into the
+execution of the regimen.
+
+```{r}
+#| message: false
+#| warning: false
+#| fig-align: center
+mod <- mread("model/evtools-99.mod")
+out <- mrgsim(mod, end = 680) 
+plot(out)
+```
+
+```{r cohort-sim}
+#| message: false
+#| warning: false
+#| fig-align: center
+#| fig.width: 8
+#| fig.height: 5
+idata <- expand.idata(DOSE = c(100, 150, 300), UNTIL = c(240,480))
+idata
+out <- mrgsim(mod, idata = idata, end = 680, recover = "DOSE,UNTIL") 
+plot(out, CP ~ time | factor(DOSE) * factor(UNTIL), scales = "same")
+```

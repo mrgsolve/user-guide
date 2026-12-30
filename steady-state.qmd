@@ -12,6 +12,8 @@ up front for your convenience.
 
 - Use `ss_rtol` and `ss_atol` arguments to `mrgsim()` to control the local error
   estimate when `mrgsolve` is finding steady state
+- Use `ss=2` to superimpose steady-state regimens (see
+  @sec-steady-state-ss2)
 - Use `ss_n` to limit the number of doses that will be administered when
   advancing to steady state; if the number of doses exceeds `ss_n` then a
   warning is issued and `mrgsolve` moves on
@@ -19,7 +21,7 @@ up front for your convenience.
   essentially saying dose up to `ss_n` and then give up and move on without
   warning
 - Use `SS_ADVANCE` in `$ODE` to check if the system is currently being advanced
-- Use `ss_cmt` in `[ set ]` (inside your model) to select the compartments to
+- Use `ss_cmt` in `$SET` (inside your model) to select the compartments to
   be considered when finding steady state; you might have better success /
   efficiency if you focus on key compartments (or exclude unhelpful compartments
   like a depot compartment)
@@ -51,15 +53,26 @@ mrgsim(mod, dose, recsort = 3) %>% plot()
 In this example, the `ss=1` flag tells mrgsolve to advance the system to steady
 state under a dosing regimen of 100 mg every 12 hours (and then give a total of
 5 doses). When using the `ss=1` flag, the user is required to indicate the
-dosing interval (here every 12 hours) and additional doses are optional. Similar
-behavior can be achieved for intermittent infusions by setting the infusion
-`rate`.
+dosing interval (here every 12 hours) and additional doses (`addl`) are
+optional. The additional doses are given after the system reaches steady state.
+Similar behavior can be achieved for intermittent infusions by setting the
+infusion `rate`.
+
+The examples in this chapter use `recsort = 3` in `mrgsim()`. This places the
+dose before the observation at the same time, so that the output at time 0
+reflects the system after the steady-state dose. See `?mrgsim` for details on
+`recsort`.
+
+When `ss=1`, the state of the system is replaced by the steady-state values;
+amounts in the system prior to the `ss=1` record are discarded.
 
 ### Continuous infusion
 
 A continuous infusion can be dosed to steady state by including the `ss=1` flag,
 a value for `rate` (any positive rate or -1 if the rate is being modeled), and
-setting the dose amount (`amt`/`AMT`) to zero:
+setting the dose amount (`amt`/`AMT`) to zero. The dosing interval (`ii`) may be
+zero for a continuous infusion; for all other steady-state records, `ii` must
+be greater than zero.
 
 ```{r}
 #| fig-height: 3.5
@@ -69,7 +82,34 @@ mrgsim(mod, infus, recsort = 3) %>% plot()
 ```
 
 Because `CL` is equal to 1 in this model, we see that the continuous
-(never-ending) infusion was started at steady state with a value of 5.
+(never-ending) infusion was started at steady state with a concentration of 5
+(infusion rate divided by `CL`).
+
+## Superimposing regimens with `ss=2` {#sec-steady-state-ss2}
+
+Use `ss=2` to add a steady-state regimen to the system without discarding what
+is already there (`ss=1` replaces the state of the system). This allows
+different regimens to be combined, assuming linear kinetics. For example, to
+give 10 mg every 24 hours starting at time 0 and 20 mg every 24 hours
+starting at time 12, both at steady state:
+
+```{r}
+#| fig-height: 3.5
+mod2 <- modlib("pk1", end = 48, delta = 1)
+
+a <- ev(amt = 10, ii = 24, ss = 1, time = 0)
+b <- ev(amt = 20, ii = 24, ss = 2, time = 12)
+
+mrgsim(mod2, c(a, b), recsort = 3) %>% plot("CP")
+```
+
+The `ss=1` record comes first to establish the first regimen; each following
+`ss=2` record adds its regimen on top. These results are the same as dosing
+both regimens for many days until steady state is reached.
+
+Steady-state dosing with a lag time (`ALAG`) is supported with `ss=1`. The
+combination of `ss=2` and a lag time is not supported and will result in an
+error.
 
 ## Advance to SS
 
@@ -80,7 +120,8 @@ about finding steady state: when the `ss=1` flag is encountered, mrgsolve starts
 repeatedly administering doses and advancing the system to the next dose
 according to the inter-dose interval (`ii`). Once mrgsolve determines that the
 amounts in the system at any dose are the same as they were at the preceding
-dose, mrgsolve declares that `SS` has been achieved.
+dose, mrgsolve declares that `SS` has been achieved. The tolerances used to make
+this determination are described below.
 
 ## Control advance to SS
 
@@ -89,16 +130,17 @@ dose, mrgsolve declares that `SS` has been achieved.
 mrgsolve uses a local error estimate to determine the degree to which
 concentrations are changing or not changing between doses on the way to `SS`.
 This is determined by a relative tolerance parameter (`ss_rtol`) and an absolute
-tolerance parameter (`ss_atol`). As of mrgsolve version 0.10.3, these tolerances
-are distinct from the tolerances used for solving the differential equations
-(`rtol` and `atol`, respectively). Note that when advancing to `SS` in an ODE
+tolerance parameter (`ss_atol`). These tolerances are distinct from the
+tolerances used for solving the differential equations (`rtol` and `atol`,
+respectively). Both `ss_rtol` and `ss_atol` default to 1e-8. Note that when advancing to `SS` in an ODE
 model, `ss_rtol` (the relative tolerance for determining `SS`) must be larger
 (less precise) than `rtol` (the relative tolerance used by the ODE solver). Once
-the difference between two trough concentrations is less than A$_{trough}$ *
-`ss_rtol` + `ss_atol`, then the system is said to be at steady state. By
-default, this calculation is done for every single compartment in the model and
-all compartments have to meet this criteria before the system is said to be at
-steady state. So, increasing `ss_rtol` (say from 1e-8 to 1e-3) will also allow
+the difference between the amounts in a compartment at two consecutive
+pre-dose times is less than A$_{trough}$ * `ss_rtol` + `ss_atol` (where
+A$_{trough}$ is the current pre-dose amount), then that compartment is said to
+be at steady state. By default, this calculation is done for every compartment
+in the model and all compartments have to meet this criterion before the system
+is said to be at steady state. So, increasing `ss_rtol` (say from 1e-8 to 1e-3) will also allow
 us to call it "good" with respect to steady state sooner.
 
 Both tolerances for steady state are stored in the model object and can be set
@@ -152,11 +194,13 @@ depot dosing compartment when concentrations can get very small toward the
 end of the dosing interval).
 
 mrgsolve allows the user to identify compartments to include or exclude in
-determining `SS`. This is done through the `ss_cmt` option in `$SET`. To
-only consider the `CENT` compartment, write the following in the model file:
+determining `SS`. This is done through the `ss_cmt` option in `$SET` in the
+model file. `ss_cmt` can only be set in the model file; it cannot be changed
+with `update()`. To only consider the `CENT` compartment, write the following in
+the model file:
 
 ```{c, eval=FALSE}
-[ set ] ss_cmt = "CENT"
+$SET ss_cmt = "CENT"
 ```
 
 This says to **only** look at the `CENT` compartment when determining `SS`.
@@ -164,7 +208,7 @@ This says to **only** look at the `CENT` compartment when determining `SS`.
 Alternatively, you can exclude certain compartments like this:
 
 ```{c, eval=FALSE}
-[ set ] ss_cmt = "-GUT,DEPOT"
+$SET ss_cmt = "-GUT,DEPOT"
 ```
 
 This says to ignore the `GUT` and `DEPOT` compartments when determining `SS`.
@@ -173,9 +217,9 @@ As another example, you might want to exclude an accumulator compartment when
 calculating `SS`
 
 ```{c, eval=FALSE}
-[ set ] ss_cmt = "-AUC"
+$SET ss_cmt = "-AUC"
 
-[ ode ] 
+$ODE
 dxdt_CENT = -kel * CENT;
 
 dxdt_AUC = CENT/VC;
@@ -191,8 +235,8 @@ evaluates to `true` when the system is being advanced to steady state. So a
 better way to exclude the accumulator compartment from being considered for
 `SS` calculation would be this:
 
-```{c eval=FALSE}
-[ ode ] 
+```{c, eval=FALSE}
+$ODE
 
 dxdt_AUC = CENT/VC;
 

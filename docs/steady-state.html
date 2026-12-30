@@ -261,32 +261,26 @@ window.Quarto = {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./advanced.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Advanced model coding</span></span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="./mtime.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Modeled events</span></span></a>
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Modeled events</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./topics.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Topics</span></span></a>
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Topics</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./q-and-a.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Questions and answers</span></span></a>
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Questions and answers</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./install.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Installation</span></span></a>
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Installation</span></span></a>
   </div>
 </li>
         <li class="sidebar-item sidebar-item-section">
@@ -300,14 +294,26 @@ window.Quarto = {
       <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./advanced.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Advanced model coding</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./evtools.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Dynamic dosing examples with <code>evtools</code></span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./lifecycle.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Model lifecycle</span></span></a>
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Model lifecycle</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./news.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">News</span></span></a>
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">News</span></span></a>
   </div>
 </li>
       </ul>
@@ -328,13 +334,14 @@ window.Quarto = {
   <li><a href="#intermittent-doses" id="toc-intermittent-doses" class="nav-link" data-scroll-target="#intermittent-doses"><span class="header-section-number">11.2.1</span> Intermittent doses</a></li>
   <li><a href="#continuous-infusion" id="toc-continuous-infusion" class="nav-link" data-scroll-target="#continuous-infusion"><span class="header-section-number">11.2.2</span> Continuous infusion</a></li>
   </ul></li>
-  <li><a href="#advance-to-ss" id="toc-advance-to-ss" class="nav-link" data-scroll-target="#advance-to-ss"><span class="header-section-number">11.3</span> Advance to SS</a></li>
-  <li><a href="#control-advance-to-ss" id="toc-control-advance-to-ss" class="nav-link" data-scroll-target="#control-advance-to-ss"><span class="header-section-number">11.4</span> Control advance to SS</a>
+  <li><a href="#sec-steady-state-ss2" id="toc-sec-steady-state-ss2" class="nav-link" data-scroll-target="#sec-steady-state-ss2"><span class="header-section-number">11.3</span> Superimposing regimens with <code>ss=2</code></a></li>
+  <li><a href="#advance-to-ss" id="toc-advance-to-ss" class="nav-link" data-scroll-target="#advance-to-ss"><span class="header-section-number">11.4</span> Advance to SS</a></li>
+  <li><a href="#control-advance-to-ss" id="toc-control-advance-to-ss" class="nav-link" data-scroll-target="#control-advance-to-ss"><span class="header-section-number">11.5</span> Control advance to SS</a>
   <ul class="collapse">
-  <li><a href="#tolerances-for-ss" id="toc-tolerances-for-ss" class="nav-link" data-scroll-target="#tolerances-for-ss"><span class="header-section-number">11.4.1</span> Tolerances for SS</a></li>
-  <li><a href="#max-dose-number" id="toc-max-dose-number" class="nav-link" data-scroll-target="#max-dose-number"><span class="header-section-number">11.4.2</span> Max dose number</a></li>
-  <li><a href="#include-exclude-compartments-for-ss" id="toc-include-exclude-compartments-for-ss" class="nav-link" data-scroll-target="#include-exclude-compartments-for-ss"><span class="header-section-number">11.4.3</span> Include / exclude compartments for SS</a></li>
-  <li><a href="#ss_advance-flag" id="toc-ss_advance-flag" class="nav-link" data-scroll-target="#ss_advance-flag"><span class="header-section-number">11.4.4</span> SS_ADVANCE flag</a></li>
+  <li><a href="#tolerances-for-ss" id="toc-tolerances-for-ss" class="nav-link" data-scroll-target="#tolerances-for-ss"><span class="header-section-number">11.5.1</span> Tolerances for SS</a></li>
+  <li><a href="#max-dose-number" id="toc-max-dose-number" class="nav-link" data-scroll-target="#max-dose-number"><span class="header-section-number">11.5.2</span> Max dose number</a></li>
+  <li><a href="#include-exclude-compartments-for-ss" id="toc-include-exclude-compartments-for-ss" class="nav-link" data-scroll-target="#include-exclude-compartments-for-ss"><span class="header-section-number">11.5.3</span> Include / exclude compartments for SS</a></li>
+  <li><a href="#ss_advance-flag" id="toc-ss_advance-flag" class="nav-link" data-scroll-target="#ss_advance-flag"><span class="header-section-number">11.5.4</span> SS_ADVANCE flag</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -366,10 +373,14 @@ window.Quarto = {
 <p>Keep reading for all the details; I’m including this brief list of key items up front for your convenience.</p>
 <ul>
 <li>Use <code>ss_rtol</code> and <code>ss_atol</code> arguments to <code>mrgsim()</code> to control the local error estimate when <code>mrgsolve</code> is finding steady state</li>
+<li>Use <code>ss=2</code> to superimpose steady-state regimens (see
+<ol class="example" type="1">
+<li></li>
+</ol></li>
 <li>Use <code>ss_n</code> to limit the number of doses that will be administered when advancing to steady state; if the number of doses exceeds <code>ss_n</code> then a warning is issued and <code>mrgsolve</code> moves on</li>
 <li>Use <code>ss_fixed = TRUE</code> to silence the warning when <code>ss_n</code> is exceeded; you are essentially saying dose up to <code>ss_n</code> and then give up and move on without warning</li>
 <li>Use <code>SS_ADVANCE</code> in <code>$ODE</code> to check if the system is currently being advanced</li>
-<li>Use <code>ss_cmt</code> in <code>[ set ]</code> (inside your model) to select the compartments to be considered when finding steady state; you might have better success / efficiency if you focus on key compartments (or exclude unhelpful compartments like a depot compartment)</li>
+<li>Use <code>ss_cmt</code> in <code>$SET</code> (inside your model) to select the compartments to be considered when finding steady state; you might have better success / efficiency if you focus on key compartments (or exclude unhelpful compartments like a depot compartment)</li>
 </ul>
 </section>
 <section id="introduction" class="level2" data-number="11.2">
@@ -394,11 +405,13 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>In this example, the <code>ss=1</code> flag tells mrgsolve to advance the system to steady state under a dosing regimen of 100 mg every 12 hours (and then give a total of 5 doses). When using the <code>ss=1</code> flag, the user is required to indicate the dosing interval (here every 12 hours) and additional doses are optional. Similar behavior can be achieved for intermittent infusions by setting the infusion <code>rate</code>.</p>
+<p>In this example, the <code>ss=1</code> flag tells mrgsolve to advance the system to steady state under a dosing regimen of 100 mg every 12 hours (and then give a total of 5 doses). When using the <code>ss=1</code> flag, the user is required to indicate the dosing interval (here every 12 hours) and additional doses (<code>addl</code>) are optional. The additional doses are given after the system reaches steady state. Similar behavior can be achieved for intermittent infusions by setting the infusion <code>rate</code>.</p>
+<p>The examples in this chapter use <code>recsort = 3</code> in <code>mrgsim()</code>. This places the dose before the observation at the same time, so that the output at time 0 reflects the system after the steady-state dose. See <code>?mrgsim</code> for details on <code>recsort</code>.</p>
+<p>When <code>ss=1</code>, the state of the system is replaced by the steady-state values; amounts in the system prior to the <code>ss=1</code> record are discarded.</p>
 </section>
 <section id="continuous-infusion" class="level3" data-number="11.2.2">
 <h3 data-number="11.2.2" class="anchored" data-anchor-id="continuous-infusion"><span class="header-section-number">11.2.2</span> Continuous infusion</h3>
-<p>A continuous infusion can be dosed to steady state by including the <code>ss=1</code> flag, a value for <code>rate</code> (any positive rate or -1 if the rate is being modeled), and setting the dose amount (<code>amt</code>/<code>AMT</code>) to zero:</p>
+<p>A continuous infusion can be dosed to steady state by including the <code>ss=1</code> flag, a value for <code>rate</code> (any positive rate or -1 if the rate is being modeled), and setting the dose amount (<code>amt</code>/<code>AMT</code>) to zero. The dosing interval (<code>ii</code>) may be zero for a continuous infusion; for all other steady-state records, <code>ii</code> must be greater than zero.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>infus <span class="ot">&lt;-</span> <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">0</span>, <span class="at">rate =</span> <span class="dv">5</span>, <span class="at">ss =</span> <span class="dv">1</span>, <span class="at">cmt =</span> <span class="st">"CENT"</span>)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -411,32 +424,55 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>Because <code>CL</code> is equal to 1 in this model, we see that the continuous (never-ending) infusion was started at steady state with a value of 5.</p>
+<p>Because <code>CL</code> is equal to 1 in this model, we see that the continuous (never-ending) infusion was started at steady state with a concentration of 5 (infusion rate divided by <code>CL</code>).</p>
 </section>
 </section>
-<section id="advance-to-ss" class="level2" data-number="11.3">
-<h2 data-number="11.3" class="anchored" data-anchor-id="advance-to-ss"><span class="header-section-number">11.3</span> Advance to SS</h2>
-<p>It’s important to recognize that <code>SS</code> is related to the PK dosing system; it is finding the state of the system after an infinite number of doses have been administered under a certain regimen. And this is essentially how mrgsolve goes about finding steady state: when the <code>ss=1</code> flag is encountered, mrgsolve starts repeatedly administering doses and advancing the system to the next dose according to the inter-dose interval (<code>ii</code>). Once mrgsolve determines that the amounts in the system at any dose are the same as they were at the preceding dose, mrgsolve declares that <code>SS</code> has been achieved.</p>
+<section id="sec-steady-state-ss2" class="level2" data-number="11.3">
+<h2 data-number="11.3" class="anchored" data-anchor-id="sec-steady-state-ss2"><span class="header-section-number">11.3</span> Superimposing regimens with <code>ss=2</code></h2>
+<p>Use <code>ss=2</code> to add a steady-state regimen to the system without discarding what is already there (<code>ss=1</code> replaces the state of the system). This allows different regimens to be combined, assuming linear kinetics. For example, to give 10 mg every 24 hours starting at time 0 and 20 mg every 24 hours starting at time 12, both at steady state:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>mod2 <span class="ot">&lt;-</span> <span class="fu">modlib</span>(<span class="st">"pk1"</span>, <span class="at">end =</span> <span class="dv">48</span>, <span class="at">delta =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>. Loading model from cache.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">10</span>, <span class="at">ii =</span> <span class="dv">24</span>, <span class="at">ss =</span> <span class="dv">1</span>, <span class="at">time =</span> <span class="dv">0</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">20</span>, <span class="at">ii =</span> <span class="dv">24</span>, <span class="at">ss =</span> <span class="dv">2</span>, <span class="at">time =</span> <span class="dv">12</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mrgsim</span>(mod2, <span class="fu">c</span>(a, b), <span class="at">recsort =</span> <span class="dv">3</span>) <span class="sc">%&gt;%</span> <span class="fu">plot</span>(<span class="st">"CP"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="steady-state_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The <code>ss=1</code> record comes first to establish the first regimen; each following <code>ss=2</code> record adds its regimen on top. These results are the same as dosing both regimens for many days until steady state is reached.</p>
+<p>Steady-state dosing with a lag time (<code>ALAG</code>) is supported with <code>ss=1</code>. The combination of <code>ss=2</code> and a lag time is not supported and will result in an error.</p>
 </section>
-<section id="control-advance-to-ss" class="level2" data-number="11.4">
-<h2 data-number="11.4" class="anchored" data-anchor-id="control-advance-to-ss"><span class="header-section-number">11.4</span> Control advance to SS</h2>
-<section id="tolerances-for-ss" class="level3" data-number="11.4.1">
-<h3 data-number="11.4.1" class="anchored" data-anchor-id="tolerances-for-ss"><span class="header-section-number">11.4.1</span> Tolerances for SS</h3>
-<p>mrgsolve uses a local error estimate to determine the degree to which concentrations are changing or not changing between doses on the way to <code>SS</code>. This is determined by a relative tolerance parameter (<code>ss_rtol</code>) and an absolute tolerance parameter (<code>ss_atol</code>). As of mrgsolve version 0.10.3, these tolerances are distinct from the tolerances used for solving the differential equations (<code>rtol</code> and <code>atol</code>, respectively). Note that when advancing to <code>SS</code> in an ODE model, <code>ss_rtol</code> (the relative tolerance for determining <code>SS</code>) must be larger (less precise) than <code>rtol</code> (the relative tolerance used by the ODE solver). Once the difference between two trough concentrations is less than A<span class="math inline">\(_{trough}\)</span> * <code>ss_rtol</code> + <code>ss_atol</code>, then the system is said to be at steady state. By default, this calculation is done for every single compartment in the model and all compartments have to meet this criteria before the system is said to be at steady state. So, increasing <code>ss_rtol</code> (say from 1e-8 to 1e-3) will also allow us to call it “good” with respect to steady state sooner.</p>
+<section id="advance-to-ss" class="level2" data-number="11.4">
+<h2 data-number="11.4" class="anchored" data-anchor-id="advance-to-ss"><span class="header-section-number">11.4</span> Advance to SS</h2>
+<p>It’s important to recognize that <code>SS</code> is related to the PK dosing system; it is finding the state of the system after an infinite number of doses have been administered under a certain regimen. And this is essentially how mrgsolve goes about finding steady state: when the <code>ss=1</code> flag is encountered, mrgsolve starts repeatedly administering doses and advancing the system to the next dose according to the inter-dose interval (<code>ii</code>). Once mrgsolve determines that the amounts in the system at any dose are the same as they were at the preceding dose, mrgsolve declares that <code>SS</code> has been achieved. The tolerances used to make this determination are described below.</p>
+</section>
+<section id="control-advance-to-ss" class="level2" data-number="11.5">
+<h2 data-number="11.5" class="anchored" data-anchor-id="control-advance-to-ss"><span class="header-section-number">11.5</span> Control advance to SS</h2>
+<section id="tolerances-for-ss" class="level3" data-number="11.5.1">
+<h3 data-number="11.5.1" class="anchored" data-anchor-id="tolerances-for-ss"><span class="header-section-number">11.5.1</span> Tolerances for SS</h3>
+<p>mrgsolve uses a local error estimate to determine the degree to which concentrations are changing or not changing between doses on the way to <code>SS</code>. This is determined by a relative tolerance parameter (<code>ss_rtol</code>) and an absolute tolerance parameter (<code>ss_atol</code>). These tolerances are distinct from the tolerances used for solving the differential equations (<code>rtol</code> and <code>atol</code>, respectively). Both <code>ss_rtol</code> and <code>ss_atol</code> default to 1e-8. Note that when advancing to <code>SS</code> in an ODE model, <code>ss_rtol</code> (the relative tolerance for determining <code>SS</code>) must be larger (less precise) than <code>rtol</code> (the relative tolerance used by the ODE solver). Once the difference between the amounts in a compartment at two consecutive pre-dose times is less than A<span class="math inline">\(_{trough}\)</span> * <code>ss_rtol</code> + <code>ss_atol</code> (where A<span class="math inline">\(_{trough}\)</span> is the current pre-dose amount), then that compartment is said to be at steady state. By default, this calculation is done for every compartment in the model and all compartments have to meet this criterion before the system is said to be at steady state. So, increasing <code>ss_rtol</code> (say from 1e-8 to 1e-3) will also allow us to call it “good” with respect to steady state sooner.</p>
 <p>Both tolerances for steady state are stored in the model object and can be set with the update method. For example,</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">house</span>()</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">update</span>(mod, <span class="at">ss_rtol =</span> <span class="fl">1e-5</span>, <span class="at">ss_atol =</span> <span class="fl">1e-8</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">house</span>()</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">update</span>(mod, <span class="at">ss_rtol =</span> <span class="fl">1e-5</span>, <span class="at">ss_atol =</span> <span class="fl">1e-8</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
-<section id="max-dose-number" class="level3" data-number="11.4.2">
-<h3 data-number="11.4.2" class="anchored" data-anchor-id="max-dose-number"><span class="header-section-number">11.4.2</span> Max dose number</h3>
+<section id="max-dose-number" class="level3" data-number="11.5.2">
+<h3 data-number="11.5.2" class="anchored" data-anchor-id="max-dose-number"><span class="header-section-number">11.5.2</span> Max dose number</h3>
 <p>It was noted above that mrgsolve advances the system to steady state with a brute force approach: doses are repeatedly administered at a regular interval (for intermittent <code>SS</code>) until pre-dose concentrations are the same dose to dose. mrgsolve sets an upper limit (equal to 500) to the number of doses that will be administered before giving up on trying to find steady state. Once this maximum number of doses is exceeded, mrgsolve will issue a warning that steady state was not achieved and continue on with the problem. For example:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>dose <span class="ot">&lt;-</span> <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">100</span>, <span class="at">ii =</span> <span class="dv">12</span>, <span class="at">ss =</span> <span class="dv">1</span>, <span class="at">VC =</span> <span class="dv">800</span>)</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">mrgsim</span>(<span class="fu">house</span>(), dose)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>dose <span class="ot">&lt;-</span> <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">100</span>, <span class="at">ii =</span> <span class="dv">12</span>, <span class="at">ss =</span> <span class="dv">1</span>, <span class="at">VC =</span> <span class="dv">800</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">mrgsim</span>(<span class="fu">house</span>(), dose)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>. Warning in (function (x, data, idata = no_idata_set(), carry_out = carry.out, : [steady_bolus] ID 1 failed to reach steady state
 .   ss_n: 500, ss_rtol: 1e-08, ss_atol: 1e-08</code></pre>
@@ -445,43 +481,43 @@ window.Quarto = {
 <p>Here, mrgsolve administered 500 doses and the pre-dose concentrations were still not similar enough to declare the system to be at steady state.</p>
 <p>The maximum dose number can be set with the <code>ss_n</code> argument to <code>mrgsim</code> (or one of the variants; see <code>?do_mrgsim</code> help topic). This number can be increased to prevent the warning:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">mrgsim</span>(<span class="fu">house</span>(), dose, <span class="at">ss_n  =</span> <span class="dv">1000</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">mrgsim</span>(<span class="fu">house</span>(), dose, <span class="at">ss_n  =</span> <span class="dv">1000</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Alternatively, the <code>ss_fixed</code> argument to mrgsim (see <code>?do_mrgsim</code>) can be set to <code>TRUE</code> to silence the warning. In this case, <strong>up to</strong> <code>ss_n</code> doses will be administered and if <code>SS</code> is not achieved with that many doses, the problem will continue with no warning.</p>
 </section>
-<section id="include-exclude-compartments-for-ss" class="level3" data-number="11.4.3">
-<h3 data-number="11.4.3" class="anchored" data-anchor-id="include-exclude-compartments-for-ss"><span class="header-section-number">11.4.3</span> Include / exclude compartments for SS</h3>
+<section id="include-exclude-compartments-for-ss" class="level3" data-number="11.5.3">
+<h3 data-number="11.5.3" class="anchored" data-anchor-id="include-exclude-compartments-for-ss"><span class="header-section-number">11.5.3</span> Include / exclude compartments for SS</h3>
 <p>Sometimes it might be sufficient to only consider one compartment when determining <code>SS</code> (e.g.&nbsp;the central compartment in a PK model). Other times, it might be helpful to exclude a compartment when determining <code>SS</code> (e.g.&nbsp;a depot dosing compartment when concentrations can get very small toward the end of the dosing interval).</p>
-<p>mrgsolve allows the user to identify compartments to include or exclude in determining <code>SS</code>. This is done through the <code>ss_cmt</code> option in <code>$SET</code>. To only consider the <code>CENT</code> compartment, write the following in the model file:</p>
+<p>mrgsolve allows the user to identify compartments to include or exclude in determining <code>SS</code>. This is done through the <code>ss_cmt</code> option in <code>$SET</code> in the model file. <code>ss_cmt</code> can only be set in the model file; it cannot be changed with <code>update()</code>. To only consider the <code>CENT</code> compartment, write the following in the model file:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span> set <span class="op">]</span> ss_cmt <span class="op">=</span> <span class="st">"CENT"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>$SET ss_cmt <span class="op">=</span> <span class="st">"CENT"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>This says to <strong>only</strong> look at the <code>CENT</code> compartment when determining <code>SS</code>.</p>
 <p>Alternatively, you can exclude certain compartments like this:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span> set <span class="op">]</span> ss_cmt <span class="op">=</span> <span class="st">"-GUT,DEPOT"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>$SET ss_cmt <span class="op">=</span> <span class="st">"-GUT,DEPOT"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>This says to ignore the <code>GUT</code> and <code>DEPOT</code> compartments when determining <code>SS</code>.</p>
 <p>As another example, you might want to exclude an accumulator compartment when calculating <code>SS</code></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span> set <span class="op">]</span> ss_cmt <span class="op">=</span> <span class="st">"-AUC"</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="op">[</span> ode <span class="op">]</span> </span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>dxdt_CENT <span class="op">=</span> <span class="op">-</span>kel <span class="op">*</span> CENT<span class="op">;</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>dxdt_AUC <span class="op">=</span> CENT<span class="op">/</span>VC<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>$SET ss_cmt <span class="op">=</span> <span class="st">"-AUC"</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>$ODE</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>dxdt_CENT <span class="op">=</span> <span class="op">-</span>kel <span class="op">*</span> CENT<span class="op">;</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>dxdt_AUC <span class="op">=</span> CENT<span class="op">/</span>VC<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>This is just a partial model snippet, but it shows how you might exclude the AUC compartment when determining <code>SS</code>.</p>
 </section>
-<section id="ss_advance-flag" class="level3" data-number="11.4.4">
-<h3 data-number="11.4.4" class="anchored" data-anchor-id="ss_advance-flag"><span class="header-section-number">11.4.4</span> SS_ADVANCE flag</h3>
+<section id="ss_advance-flag" class="level3" data-number="11.5.4">
+<h3 data-number="11.5.4" class="anchored" data-anchor-id="ss_advance-flag"><span class="header-section-number">11.5.4</span> SS_ADVANCE flag</h3>
 <p>mrgsolve also provides an <code>SS_ADVANCE</code> indicator that is passed into <code>$ODE</code> and evaluates to <code>true</code> when the system is being advanced to steady state. So a better way to exclude the accumulator compartment from being considered for <code>SS</code> calculation would be this:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span> ode <span class="op">]</span> </span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>dxdt_AUC <span class="op">=</span> CENT<span class="op">/</span>VC<span class="op">;</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span><span class="op">(</span>SS_ADVANCE<span class="op">)</span> dxdt_AUC <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>$ODE</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>dxdt_AUC <span class="op">=</span> CENT<span class="op">/</span>VC<span class="op">;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span><span class="op">(</span>SS_ADVANCE<span class="op">)</span> dxdt_AUC <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>This code prevents the <code>AUC</code> compartment from changing during the advance to <code>SS</code> and the dose to dose difference in <code>AUC</code> will always be zero, effectively excluding this compartment from factoring into the <code>SS</code> determination. This should be the preferred approach to dealing with an <code>AUC</code> compartment.</p>
 

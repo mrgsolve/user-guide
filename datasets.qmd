@@ -45,15 +45,18 @@ aware of:
     - __2__ = other type event, with solver reset (stop and restart)
     - __3__ = system reset
     - __4__ = reset and dose
+    - __5__ and __9__ = for internal use only; do not use these values in
+      your data sets
     - __8__ = replace the amount in the compartment with `amt`
     - Other values for `EVID` are allowed; usually these are chosen to
       identify specific landmark times in a simulation to enable
       internal decision-making.
-      - `EVID` less than 100 is processed just like `EVID` 2: the record
-        is treated like a dosing record with a reset of the ODE solver
-        inserting a hard discontinuity in the simulation, but no actual
-        dose; this is associated with a small performance hit identical to
-        what you get when there's a dose, so use this only when needed.
+      - `EVID` from 5 through 99 (other than the values listed above) is
+        processed just like `EVID` 2: the ODE solver is reset (stopped and
+        restarted), inserting a hard discontinuity in the simulation, but
+        no actual dose is given; this is associated with a small performance
+        hit identical to what you get when there's a dose, so use this only
+        when needed.
       - `EVID` 100 or greater is processed like `EVID` 2, but there is
         not a restart of the ODE solver; use these `EVID` when you need the
         model to pass through certain times so you can monitor the system
@@ -64,7 +67,8 @@ aware of:
   value naming the compartment name. The compartment number must be consistent
   with the number of compartments in the model for dosing records (`evid`==1).
   For observation records, a `cmt` value of 0 is acceptable. Use a negative
-  compartment number with `evid` 2 to turn a compartment off.
+  compartment number with `evid` 2 to turn a compartment off; use a positive
+  compartment number with `evid` 2 to turn it back on.
 * `rate` or `RATE`: if non-zero and `evid=1` or `evid=4`, implements a
   zero-order infusion of duration `F_CMT*amt/rate`, where `F_CMT` is the
   bioavailability fraction for the dosing compartment. Use `rate = -1` to model
@@ -76,9 +80,12 @@ aware of:
 * `addl` or `ADDL`: additional doses; a non-zero value in `addl` requires
   non-zero `ii` on the same record
 * `ss` or `SS` steady state indicator; use 1 to implement steady-state dosing;
-  0 otherwise. mrgsolve also recognizes dosing records where `ss=2`. This
+  0 otherwise. Steady-state dosing requires a non-zero `ii` on the same record,
+  except for a continuous infusion to steady state (`amt=0` and `rate>0`), where
+  `ii` may be zero. mrgsolve also recognizes dosing records where `ss=2`. This
   allows combination of different steady state dosing regimens under linear
-  kinetics (e.g. 10 mg QAM and 20 mg QPM daily to steady state).
+  kinetics (e.g. 10 mg QAM and 20 mg QPM daily to steady state). See
+  @sec-steady-state.
 
 The column names in the preceding list were written either as lower case form
 (e.g. `amt`) or upper case form (e.g. `AMT`). Either may be used, however
@@ -91,6 +98,20 @@ In addition to these special column names, mrgsolve will recognize columns in
 names match up, it will update the values of those matching names based on what
 it finds as it moves through the data set (see
 @sec-topic-parameter-update).
+
+The special columns are summarized below.
+
+| Column | Description | Requirement |
+|:-------|:------------|:------------|
+| `ID` | Individual identifier | Required |
+| `time` | Time of the record | Required for models with compartments |
+| `evid` | Event type | Optional; when absent, all records are observations, so doses require `evid` |
+| `amt` | Dose amount | Optional; needed for dosing records |
+| `cmt` | Compartment name or number | Required for dosing records |
+| `rate` | Infusion rate (-1: model rate; -2: model duration) | Optional |
+| `ii` | Inter-dose interval | Optional |
+| `addl` | Number of additional doses | Optional; requires non-zero `ii` |
+| `ss` | Steady-state indicator (0, 1, 2) | Optional; requires non-zero `ii` unless `amt=0` and `rate>0` |
 
 ### Two types of `data_set`
 
@@ -169,6 +190,47 @@ The `ID`s in the data set can appear in any order. However, an error will be
 generated if `time` on any record is less than `time` on the previous record
 within any `ID`.
 
+Records for an `ID` should be kept together in a contiguous block. Because
+mrgsolve detects a new individual whenever the current `ID` differs from the
+immediately preceding `ID`, the same `ID` value appearing in two separate blocks
+is simulated as two separate individuals.
+
+### Time-varying parameters
+
+A column in a `data_set` with the same name as a model parameter updates that
+parameter at each record. The new value remains in effect until the next record
+for that individual.
+
+By default, mrgsolve uses the next observation carried backward (NOCB)
+convention: an observation record (`evid=0`) uses the parameter value from the
+next record in the data set. Set `nocb = FALSE` in `mrgsim()` to use last
+observation carried forward (LOCF) instead; an observation record then uses the
+parameter value from the previous record.
+
+Parameter columns must not contain missing values (`NA`). See
+@sec-topic-parameter-update for more detail.
+
+### Carrying data set columns into the output
+
+Use `carry_out` to copy columns from the data set into the simulated output.
+Column names are given as unquoted names or as a comma-separated string.
+
+```{r}
+#| eval: false
+mod %>% data_set(data) %>% carry_out(amt, evid) %>% mrgsim()
+```
+
+Use the `recover` argument to `mrgsim()` to copy columns from the input data
+into the output, including non-numeric columns (for example, a treatment group
+label).
+
+```{r}
+#| eval: false
+mod %>% data_set(data) %>% mrgsim(recover = "group")
+```
+
+`carry_out` may also be passed as an argument to `mrgsim()`.
+
 ### Creating data sets
 
 There are several convenience functions provided to help you create data set
@@ -209,6 +271,11 @@ e2 <- evd(amt = 10, ii = 12, addl = 10) %>% ev_rep(1:3)
 as_data_set(e1, e2)
 ```
 
+The event objects in this example are created with `evd()` (a dosing event) and
+replicated with `ev_rep()`. See @sec-event-as-data-set and the events chapter
+for the full set of event creation and manipulation functions, including
+`ev_seq()`.
+
 More examples of the `as_data_set()` pattern are provided in
 @sec-event-as-data-set.
 
@@ -227,7 +294,7 @@ ev_days(e1, days = "m,w,f")
 
 You can use `data_set()` in a pipeline to pass the data into the problem.
 
-```{r data_set-1}
+```{r}
 #| fig-height: 3.5
 #| label: example-data-set
 #| fig-cap: Example simulation output from a data set. 
@@ -243,6 +310,29 @@ Alternatively, just pass the data set to `mrgsim()`.
 
 ```{r}
 mod %>% mrgsim(data)
+```
+
+### Shortcut simulation functions
+
+The `mrgsim_*()` family combines the data-passing step and the simulation into
+one call. The suffix indicates the inputs, in the order of the arguments:
+
+| Function | Inputs |
+|:---------|:-------|
+| `mrgsim_e()` | events object |
+| `mrgsim_d()` | `data_set` |
+| `mrgsim_i()` | `idata_set` |
+| `mrgsim_ei()` | events object and `idata_set` |
+| `mrgsim_di()` | `data_set` and `idata_set` |
+
+For example:
+
+```{r}
+data(exidata)
+
+mrgsim_d(mod, data) %>% head()
+
+mrgsim_ei(mod, ev(amt = 100), exidata) %>% head()
 ```
 
 ## Individual data sets (`idata`) {#sec-idata-set}
@@ -262,9 +352,9 @@ in several different ways:
   identify one of several sampling designs for each individual or group of
   individuals.
 * __Individual-level compartment initialization__: if a model has a compartment
-  called `CMT` and mrgsolve finds a column in `idata` called `CMT_0`, the value
-  of `CMT_0` will be used to initialize that compartment with, potentially a
-  different value for each individual. Note that there are several other ways
+  called `X` (any compartment name) and mrgsolve finds a column in `idata`
+  called `X_0`, the value of `X_0` will be used to initialize that compartment
+  with, potentially a different value for each individual. Note that there are several other ways
   to initialize compartments detailed in @sec-topic-init.
 
 `idata_set` are entered as `data.frame` with one unique `ID` per row. In
@@ -297,7 +387,7 @@ Use the `idata_set` function to pass the data set into the problem.
 
 For example:
 
-```{r idata_set-1}
+```{r}
 #| label: example-idata-set
 #| fig-cap: Example simulation from an idata set.
 mod <- house()
@@ -313,12 +403,29 @@ Because there were 10 subjects in the `idata_set`, we get 10 profiles in the
 output. Each "individual" or "unit" received the same 100 mg dose. We would
 use a `data_set` to assign different doses to different individuals.
 
+### Using `data_set` and `idata_set` together
+
+`data_set` and `idata_set` may be used in the same simulation. A common pattern
+is to put events in the `data_set` and individual-level parameters, such as
+covariates, in the `idata_set`. Records are matched by `ID`.
+
+```{r}
+#| eval: false
+mod %>% data_set(data) %>% idata_set(idata) %>% mrgsim()
+```
+
+If the same parameter name is found in both data sets, the value in `data_set`
+takes precedence over the value in `idata_set`, and both take precedence over
+the value in the model parameter list. See @sec-topic-parameter-update.
+
 ## Numeric data only {#sec-numeric-only}
 
 The `data.frame` holding the `data_set` or `idata_set` may have any type of data
 in its columns. However, only numeric data can actually get passed into the
 simulation engine. mrgsolve will automatically look for non-numeric columns
-and drop them from the `data_set` or `idata_set` with a warning.
+and drop them from the `data_set` or `idata_set`. The exception is `cmt` (or
+`CMT`) in a `data_set`, which may be a character column holding compartment
+names; mrgsolve converts these to compartment numbers.
 
 ## Missing values
 

@@ -10,11 +10,22 @@ basic intervention (like dosing) for a single "individual" into your model.
 
 Event objects also offer an elegant way to compose complicated dosing regimens.
 Typically, the different parts of a regimen are composed as individual event
-objects and then combined to create a multi-faceted dose regiment.
+objects and then combined to create a multi-faceted dose regimen.
 
 Finally, once an event object is created (either simple or complex), this
 object can be "expanded" into multiple individuals to create a population
 data set for simulation.
+
+The main functions for working with event objects are
+
+- `ev()` and `evd()`: create an event object
+- `c()`: concatenate event objects
+- `seq()` / `ev_seq()` and `ev_repeat()`: put event objects into a sequence
+- `ev_rep()`: expand an event object to multiple individuals
+- `realize_addl()`: write out additional doses as individual records
+- `ev_days()` and `ev_rx()`: create regimens by day of the week or by
+  prescription notation
+- `as_data_set()`: combine event objects into a data set
 
 See details in the subsequent sections.
 
@@ -114,8 +125,23 @@ ev(amt = 100, rate = amt / 2)
 ```
 
 See the `?ev()` help topic for more information on additional arguments
-when constructing event objects. Here, I'd like to specifically highlight a
-handful of options that can be helpful when constructing event objects.
+when constructing event objects. The most commonly used arguments are
+
+| Argument | Description |
+|:---------|:------------|
+| `time` | time of the event |
+| `amt` | dose amount |
+| `cmt` | compartment name or number |
+| `evid` | event ID |
+| `rate` | infusion rate |
+| `tinf` | infusion duration |
+| `ii` | inter-dose interval |
+| `addl` | number of additional doses |
+| `ss` | steady-state indicator (see @sec-steady-state) |
+| `ID` | individual ID |
+
+Here are a handful of options that can be helpful when constructing event
+objects.
 
 __Infusion duration__
 
@@ -146,6 +172,14 @@ example, we can pass through `WT`
 
 ```{r}
 ev(amt = 100, WT = 80)
+```
+
+__Steady state__
+
+Set `ss = 1` and `ii` to dose to steady state. See @sec-steady-state.
+
+```{r}
+ev(amt = 100, ii = 12, ss = 1)
 ```
 
 ## Coerce to data set
@@ -207,7 +241,8 @@ example, we wanted the 200 mg to happen at 24 hours and we had to code that
 fact into `time` accordingly.
 
 By specifying a dosing interval (`ii`) we can ask mrgsolve to do that
-automatically by calling the `seq()` method.
+automatically by calling the `seq()` method. The `ev_seq()` function does the
+same thing; use whichever you prefer.
 
 ```{r}
 e1 <- ev(amt = 100, ii = 24)
@@ -284,7 +319,8 @@ e3 <- ev_seq(e1, e2)
 e3 %>% realize_addl()
 ```
 
-In this regimen, we have daily dosing for 7 doses. The last dose is given
+Here, `ev_seq(e1, e2)` is the same as `seq(e1, e2)`. In this regimen, we have
+daily dosing for 7 doses. The last dose is given
 at 144 hours. When putting this into a sequence, we'll wait one dosing interval
 and then the `wait` period and then start again
 
@@ -344,8 +380,7 @@ as_data_set(
 )
 ```
 
-With mrgsolve 1.5.1, we can also combine data frames with upper and lower
-case names
+We can also combine data frames with upper and lower case names
 
 ```{r}
 d1 <- ev_rep(ev(amt = 1000), 1:2)
@@ -422,15 +457,17 @@ mrgsolve has a couple of more creative ways to construct event objects.
 
 ### ev_days
 
-`ev_days()` will create dosing sequences when dosing are on certain days (of the
-week). For example, to dose only on Monday, Wednesday, and Friday for on month
+`ev_days()` will create dosing sequences when doses are given on certain days
+(of the week). For example, to dose only on Monday, Wednesday, and Friday for
+one month
 
 ```{r}
 e <- ev_days(ev(amt = 100), ii = 168, addl = 3, days = "m,w,f")
 e
 ```
 
-We can see how this works by simulating the regimen
+Note that `ev_days()` returns a regular data frame, not an event object. We can
+see how this works by simulating the regimen
 
 ```{r}
 #| fig-height: 4
@@ -455,6 +492,16 @@ ev_rx("500 mg over 2 hours q 24 h x3 in 1")
 
 See the `ev_rx()` documentation for more details and limitations.
 
+## Other functions
+
+Several other functions are available for creating event objects and data
+sets; see their help topics for details
+
+- `expand.ev()` and `expand.evd()`: create all combinations of the supplied
+  values (see @sec-data-set-chapter)
+- `ev_expand()` and `evd_expand()`: expand event objects
+- `ev_assign()`: assign event objects to individuals by group
+
 ## Upper case names {#sec-evd}
 
 You'll notice in the previous sections that most of the column names were
@@ -465,7 +512,7 @@ data set like object:
 as.data.frame(ev(amt = 100))
 ```
 
-And when this event object is use to simulate, you'll see these lower case names
+And when this event object is used to simulate, you'll see these lower case names
 in the simulated output. The reasons for this are historical and this behavior
 is unlikely to change because it goes so far back into the history of mrgsolve.
 
@@ -483,7 +530,7 @@ e
 ```
 
 The `d` in `evd()` indicates that the event object will render with names like
-a Data set and you will see a reminder of the data set like nature of this
+a Data set and you will see a reminder of the data-set-like nature of this
 object when it is printed.
 
 When this object is rendered to a data frame, you will see the names rendered in
@@ -500,25 +547,18 @@ as if it were created via `evd()`
 as.evd(ev(amt = 100))
 ```
 
-It is important to note that the case of the column names aren't made upper case
-until the data frame is rendered. So, in the previous example, `time` and `amt`
-are in lower case because we have not rendered yet. If you want to work on this
-object before it is rendered, be sure to lower case names before rendering and
-upper case after rendering. For example we use `rate` in the following
-example, not `RATE`:
+The column names are not made upper case until the data frame is rendered. So, in
+the previous example, `time` and `amt` are in lower case because we have not
+rendered yet. When you modify an `evd` object before it is rendered, use lower
+case names (for example, `rate`, not `RATE`); upper case names appear only
+after the object is converted to a data frame. For example:
 
 ```{r}
 evd(amt = 100) %>% mutate(rate = amt / 5)
 ```
 
-You can coerce a traditional event object to a data like event object with
-
-```{r}
-as.evd(ev(amt = 100))
-```
-
 And finally, there are two utility functions for changing the names of a
-data like or event object. To convert to upper case use `uctran()`
+data-set-like or event object. To convert to upper case use `uctran()`
 
 ```{r}
 ev(amt = 100) %>% as_data_set() %>% uctran()
