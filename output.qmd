@@ -263,15 +263,90 @@ possible to select outputs right in your `mrgsim()` call
 out <- mrgsim(mod, outvars = "CP, RESP")
 ```
 
-The requested outputs can also be set in the model file with `req` in `$SET`
-(@sec-block-set)
+The requested compartments can also be set in the model file with `req` in
+`$SET` (@sec-block-set)
 
 ```{c, eval = FALSE}
 $SET req = "RESP"
 ```
 
-The `Req` argument to `mrgsim()` also selects outputs; it has the same effect as
-`outvars`.
+The `req` setting applies to compartments only; all captured items are still
+returned. The `Req` argument to `mrgsim()` selects both compartments and
+captured items; it has the same effect as `outvars`.
+
+### Renaming output columns
+
+Columns in the simulated output can be renamed in two places: in the model
+file, with `$CAPTURE`, and at run time, with `outvars`. Both use the
+`newname = oldname` syntax.
+
+__Renaming in `$CAPTURE`__
+
+In the `$CAPTURE` block (@sec-block-capture), a captured variable is renamed by
+writing `newname = oldname`. The new name is the column name in the output
+and in the `capture` list of the model object. Variables listed without a new
+name keep their name.
+
+```{c, eval = FALSE}
+$CAPTURE CONC = CP, WT
+```
+
+Here, the model variable `CP` appears in the output as `CONC`, and `WT` keeps its
+name. This is the way to give output columns a different name than the
+variable used in the model code. The name chosen in `$CAPTURE` is also the name
+used in `outvars` and `Req` for that model object.
+
+A compartment can be copied into the output under another name in the same way
+(for example, `$CAPTURE AMT_CENT = CENT`). The compartment is still returned
+under its own name unless it is excluded with `outvars`.
+
+__Renaming with `outvars`__
+
+At run time, `outvars` renames the items that it selects. Use `newname = oldname`
+for the item to rename and list other items by name. Compartments and captured
+items can be renamed; `ID` and `time` cannot.
+
+```{r}
+mod <- house()
+
+out <- mrgsim(mod, ev(amt = 100), outvars = "conc = CP, CENT, RESP")
+
+head(out, 3)
+```
+
+When `outvars` is applied to the model object with `update()`, the new names stay
+with the object
+
+```{r}
+mod2 <- update(mod, outvars = "conc = CP, CENT")
+
+outvars(mod2)
+
+mrgsim(mod2, ev(amt = 100)) %>% head(3)
+```
+
+Rename and select in a single request: items that are not listed are not
+returned. Pass `outvars = "(all)"` to restore all of the compartments and
+captured items under their original names
+
+```{r}
+mod3 <- update(mod2, outvars = "(all)")
+
+outvars(mod3)
+```
+
+A few points apply to renaming with `outvars`:
+
+- Write the rename in a comma-separated string. Names on a character vector
+  (`c(conc = "CP")`) are not used for renaming.
+- A single `outvars` request can currently rename only one item. To rename
+  several items, use `$CAPTURE`.
+- Each new name must be unique; duplicate names in the request are an error, as
+  is naming an item that is not a compartment or captured item.
+- Columns appear in the output in the order of the model (compartments, then
+  captured items), not in the order of the request.
+- The `req` model setting and `req()` also accept `newname = oldname`, but only
+  for compartments.
 
 ### Other arguments that change the output
 

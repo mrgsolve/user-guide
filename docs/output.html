@@ -312,8 +312,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#background" id="toc-background" class="nav-link" data-scroll-target="#background"><span class="header-section-number">9.3.1</span> Background</a></li>
   <li><a href="#implementation" id="toc-implementation" class="nav-link" data-scroll-target="#implementation"><span class="header-section-number">9.3.2</span> Implementation</a></li>
-  <li><a href="#other-arguments-that-change-the-output" id="toc-other-arguments-that-change-the-output" class="nav-link" data-scroll-target="#other-arguments-that-change-the-output"><span class="header-section-number">9.3.3</span> Other arguments that change the output</a></li>
-  <li><a href="#copy-items-from-data-to-simulated-output" id="toc-copy-items-from-data-to-simulated-output" class="nav-link" data-scroll-target="#copy-items-from-data-to-simulated-output"><span class="header-section-number">9.3.4</span> Copy items from data to simulated output</a></li>
+  <li><a href="#renaming-output-columns" id="toc-renaming-output-columns" class="nav-link" data-scroll-target="#renaming-output-columns"><span class="header-section-number">9.3.3</span> Renaming output columns</a></li>
+  <li><a href="#other-arguments-that-change-the-output" id="toc-other-arguments-that-change-the-output" class="nav-link" data-scroll-target="#other-arguments-that-change-the-output"><span class="header-section-number">9.3.4</span> Other arguments that change the output</a></li>
+  <li><a href="#copy-items-from-data-to-simulated-output" id="toc-copy-items-from-data-to-simulated-output" class="nav-link" data-scroll-target="#copy-items-from-data-to-simulated-output"><span class="header-section-number">9.3.5</span> Copy items from data to simulated output</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -536,14 +537,81 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">mrgsim</span>(mod, <span class="at">outvars =</span> <span class="st">"CP, RESP"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The requested outputs can also be set in the model file with <code>req</code> in <code>$SET</code> (<a href="specification.html#sec-block-set" class="quarto-xref"><span>Section 2.2.21</span></a>)</p>
+<p>The requested compartments can also be set in the model file with <code>req</code> in <code>$SET</code> (<a href="specification.html#sec-block-set" class="quarto-xref"><span>Section 2.2.21</span></a>)</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>$SET req <span class="op">=</span> <span class="st">"RESP"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The <code>Req</code> argument to <code>mrgsim()</code> also selects outputs; it has the same effect as <code>outvars</code>.</p>
+<p>The <code>req</code> setting applies to compartments only; all captured items are still returned. The <code>Req</code> argument to <code>mrgsim()</code> selects both compartments and captured items; it has the same effect as <code>outvars</code>.</p>
 </section>
-<section id="other-arguments-that-change-the-output" class="level3" data-number="9.3.3">
-<h3 data-number="9.3.3" class="anchored" data-anchor-id="other-arguments-that-change-the-output"><span class="header-section-number">9.3.3</span> Other arguments that change the output</h3>
+<section id="renaming-output-columns" class="level3" data-number="9.3.3">
+<h3 data-number="9.3.3" class="anchored" data-anchor-id="renaming-output-columns"><span class="header-section-number">9.3.3</span> Renaming output columns</h3>
+<p>Columns in the simulated output can be renamed in two places: in the model file, with <code>$CAPTURE</code>, and at run time, with <code>outvars</code>. Both use the <code>newname = oldname</code> syntax.</p>
+<p><strong>Renaming in <code>$CAPTURE</code></strong></p>
+<p>In the <code>$CAPTURE</code> block (<a href="specification.html#sec-block-capture" class="quarto-xref"><span>Section 2.2.18</span></a>), a captured variable is renamed by writing <code>newname = oldname</code>. The new name is the column name in the output and in the <code>capture</code> list of the model object. Variables listed without a new name keep their name.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>$CAPTURE CONC <span class="op">=</span> CP<span class="op">,</span> WT</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Here, the model variable <code>CP</code> appears in the output as <code>CONC</code>, and <code>WT</code> keeps its name. This is the way to give output columns a different name than the variable used in the model code. The name chosen in <code>$CAPTURE</code> is also the name used in <code>outvars</code> and <code>Req</code> for that model object.</p>
+<p>A compartment can be copied into the output under another name in the same way (for example, <code>$CAPTURE AMT_CENT = CENT</code>). The compartment is still returned under its own name unless it is excluded with <code>outvars</code>.</p>
+<p><strong>Renaming with <code>outvars</code></strong></p>
+<p>At run time, <code>outvars</code> renames the items that it selects. Use <code>newname = oldname</code> for the item to rename and list other items by name. Compartments and captured items can be renamed; <code>ID</code> and <code>time</code> cannot.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">house</span>()</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">mrgsim</span>(mod, <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">100</span>), <span class="at">outvars =</span> <span class="st">"conc = CP, CENT, RESP"</span>)</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(out, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>.   ID time     CENT     RESP     conc
+. 1  1 0.00  0.00000 50.00000 0.000000
+. 2  1 0.00  0.00000 50.00000 0.000000
+. 3  1 0.25 25.74883 48.68223 1.287441</code></pre>
+</div>
+</div>
+<p>When <code>outvars</code> is applied to the model object with <code>update()</code>, the new names stay with the object</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>mod2 <span class="ot">&lt;-</span> <span class="fu">update</span>(mod, <span class="at">outvars =</span> <span class="st">"conc = CP, CENT"</span>)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="fu">outvars</span>(mod2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. $cmt
+. [1] "CENT"
+. 
+. $capture
+. [1] "conc"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mrgsim</span>(mod2, <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">100</span>)) <span class="sc">%&gt;%</span> <span class="fu">head</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>.   ID time     CENT     conc
+. 1  1 0.00  0.00000 0.000000
+. 2  1 0.00  0.00000 0.000000
+. 3  1 0.25 25.74883 1.287441</code></pre>
+</div>
+</div>
+<p>Rename and select in a single request: items that are not listed are not returned. Pass <code>outvars = "(all)"</code> to restore all of the compartments and captured items under their original names</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>mod3 <span class="ot">&lt;-</span> <span class="fu">update</span>(mod2, <span class="at">outvars =</span> <span class="st">"(all)"</span>)</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="fu">outvars</span>(mod3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>. $cmt
+. [1] "GUT"  "CENT" "RESP"
+. 
+. $capture
+. [1] "DV" "CP"</code></pre>
+</div>
+</div>
+<p>A few points apply to renaming with <code>outvars</code>:</p>
+<ul>
+<li>Write the rename in a comma-separated string. Names on a character vector (<code>c(conc = "CP")</code>) are not used for renaming.</li>
+<li>A single <code>outvars</code> request can currently rename only one item. To rename several items, use <code>$CAPTURE</code>.</li>
+<li>Each new name must be unique; duplicate names in the request are an error, as is naming an item that is not a compartment or captured item.</li>
+<li>Columns appear in the output in the order of the model (compartments, then captured items), not in the order of the request.</li>
+<li>The <code>req</code> model setting and <code>req()</code> also accept <code>newname = oldname</code>, but only for compartments.</li>
+</ul>
+</section>
+<section id="other-arguments-that-change-the-output" class="level3" data-number="9.3.4">
+<h3 data-number="9.3.4" class="anchored" data-anchor-id="other-arguments-that-change-the-output"><span class="header-section-number">9.3.4</span> Other arguments that change the output</h3>
 <ul>
 <li><code>obsonly = TRUE</code>: do not include dosing records in the output</li>
 <li><code>tad = TRUE</code>: add a <code>tad</code> column with the time after the most recent dose</li>
@@ -552,8 +620,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><code>obsaug = TRUE</code>: add the simulation time grid to the observation records in a data set (<a href="datasets.html#sec-data-set" class="quarto-xref"><span>Section 5.2</span></a>)</li>
 </ul>
 </section>
-<section id="copy-items-from-data-to-simulated-output" class="level3" data-number="9.3.4">
-<h3 data-number="9.3.4" class="anchored" data-anchor-id="copy-items-from-data-to-simulated-output"><span class="header-section-number">9.3.4</span> Copy items from data to simulated output</h3>
+<section id="copy-items-from-data-to-simulated-output" class="level3" data-number="9.3.5">
+<h3 data-number="9.3.5" class="anchored" data-anchor-id="copy-items-from-data-to-simulated-output"><span class="header-section-number">9.3.5</span> Copy items from data to simulated output</h3>
 <p>Users can also use <code>carry_out</code> and <code>recover</code> to copy items from the input data into the output. This is covered in <a href="datasets.html#sec-data-set" class="quarto-xref"><span>Section 5.2</span></a>.</p>
 
 

@@ -23,6 +23,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -259,8 +294,28 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#prerequisites" id="toc-prerequisites" class="nav-link active" data-scroll-target="#prerequisites"><span class="header-section-number">17.1</span> Prerequisites</a></li>
+  <li><a href="#installing-mrgsolve" id="toc-installing-mrgsolve" class="nav-link" data-scroll-target="#installing-mrgsolve"><span class="header-section-number">17.2</span> Installing mrgsolve</a>
+  <ul class="collapse">
+  <li><a href="#cran" id="toc-cran" class="nav-link" data-scroll-target="#cran"><span class="header-section-number">17.2.1</span> CRAN</a></li>
+  <li><a href="#mpn" id="toc-mpn" class="nav-link" data-scroll-target="#mpn"><span class="header-section-number">17.2.2</span> MPN</a></li>
+  <li><a href="#github" id="toc-github" class="nav-link" data-scroll-target="#github"><span class="header-section-number">17.2.3</span> GitHub</a></li>
+  </ul></li>
+  <li><a href="#sec-install-toolchain" id="toc-sec-install-toolchain" class="nav-link" data-scroll-target="#sec-install-toolchain"><span class="header-section-number">17.3</span> Compilers and build tools</a>
+  <ul class="collapse">
+  <li><a href="#windows" id="toc-windows" class="nav-link" data-scroll-target="#windows"><span class="header-section-number">17.3.1</span> Windows</a></li>
+  <li><a href="#macos" id="toc-macos" class="nav-link" data-scroll-target="#macos"><span class="header-section-number">17.3.2</span> macOS</a></li>
+  <li><a href="#linux" id="toc-linux" class="nav-link" data-scroll-target="#linux"><span class="header-section-number">17.3.3</span> Linux</a></li>
+  </ul></li>
+  <li><a href="#checking-the-installation" id="toc-checking-the-installation" class="nav-link" data-scroll-target="#checking-the-installation"><span class="header-section-number">17.4</span> Checking the installation</a></li>
+  <li><a href="#troubleshooting" id="toc-troubleshooting" class="nav-link" data-scroll-target="#troubleshooting"><span class="header-section-number">17.5</span> Troubleshooting</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -284,10 +339,126 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>The most up to date installation instructions can be found on our <code>github</code> site:</p>
-<p><a href="https://github.com/metrumresearchgroup/mrgsolve/">https://github.com/metrumresearchgroup/mrgsolve/</a> <a href="https://github.com/metrumresearchgroup/mrgsolve/wiki/mrgsolve-Installation">https://github.com/metrumresearchgroup/mrgsolve/wiki/mrgsolve-Installation</a></p>
+<p>Installing mrgsolve involves two steps: installing the mrgsolve package and installing the compilers that mrgsolve uses to build models. Both are required. mrgsolve translates model code to <code>C++</code>, compiles it and loads the result into <code>R</code> (<a href="lifecycle.html" class="quarto-xref"><span>Appendix C</span></a>), so a working compiler toolchain must be present on the machine where models are simulated, even when mrgsolve itself is installed as a pre-built binary.</p>
+<section id="prerequisites" class="level2" data-number="17.1">
+<h2 data-number="17.1" class="anchored" data-anchor-id="prerequisites"><span class="header-section-number">17.1</span> Prerequisites</h2>
+<ul>
+<li><code>R</code>: <a href="https://cran.r-project.org/" class="uri">https://cran.r-project.org/</a>. The current mrgsolve release requires a recent version of <code>R</code>; the minimum version is listed on the package page.</li>
+<li>A compiler toolchain for <code>C++</code> and Fortran (see <a href="#sec-install-toolchain" class="quarto-xref"><span>Section 17.3</span></a>).</li>
+<li>Optional but recommended: <a href="https://posit.co/download/rstudio-desktop/">RStudio</a> or another editor with <code>R</code> support.</li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Local drives only
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Install <code>R</code> and work with mrgsolve on local disk space. Do not run mrgsolve from a network drive or from a folder that is synced to a cloud service (such as Google Drive, Dropbox or OneDrive). Models are compiled and loaded from disk, and network or synced locations can cause compilation and loading to fail. By default, the compiled model is written to the temporary directory of the <code>R</code> session (<a href="lifecycle.html" class="quarto-xref"><span>Appendix C</span></a>).</p>
+</div>
+</div>
+</section>
+<section id="installing-mrgsolve" class="level2" data-number="17.2">
+<h2 data-number="17.2" class="anchored" data-anchor-id="installing-mrgsolve"><span class="header-section-number">17.2</span> Installing mrgsolve</h2>
+<section id="cran" class="level3" data-number="17.2.1">
+<h3 data-number="17.2.1" class="anchored" data-anchor-id="cran"><span class="header-section-number">17.2.1</span> CRAN</h3>
+<p>The release version of mrgsolve is available on CRAN: <a href="https://cran.r-project.org/package=mrgsolve" class="uri">https://cran.r-project.org/package=mrgsolve</a></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"mrgsolve"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>On Windows and macOS, <code>install.packages()</code> normally installs a pre-built binary package. On Linux, the package is built from source, so the toolchain described below must be in place first.</p>
+</section>
+<section id="mpn" class="level3" data-number="17.2.2">
+<h3 data-number="17.2.2" class="anchored" data-anchor-id="mpn"><span class="header-section-number">17.2.2</span> MPN</h3>
+<p>The Metrum Package Network (MPN) provides snapshots of CRAN-compatible package repositories, including mrgsolve and many other packages used for pharmacometric work, which makes it possible to install a fixed, reproducible set of package versions. See <a href="https://mpn.metworx.com" class="uri">https://mpn.metworx.com</a> for the repository URLs and instructions for setting <code>repos</code>.</p>
+<p>To install from MPN, pass the repository URL to <code>repos</code></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"mrgsolve"</span>, <span class="at">repos =</span> <span class="st">"&lt;mpn-repository-url&gt;"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>where <code>&lt;mpn-repository-url&gt;</code> is the URL of the MPN snapshot to use, as listed on the MPN site. To use MPN for all package installations in the session, set the <code>repos</code> option instead</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">repos =</span> <span class="fu">c</span>(<span class="at">MPN =</span> <span class="st">"&lt;mpn-repository-url&gt;"</span>))</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"mrgsolve"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="github" class="level3" data-number="17.2.3">
+<h3 data-number="17.2.3" class="anchored" data-anchor-id="github"><span class="header-section-number">17.2.3</span> GitHub</h3>
+<p>The development version of mrgsolve is hosted on GitHub: <a href="https://github.com/metrumresearchgroup/mrgsolve" class="uri">https://github.com/metrumresearchgroup/mrgsolve</a></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">"metrumresearchgroup/mrgsolve"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The development version is always built from source, so the toolchain described below is required on every operating system. The development version may contain changes that are not yet on CRAN (see <a href="news.html" class="quarto-xref"><span>Appendix D</span></a>); use the release version for production work.</p>
+</section>
+</section>
+<section id="sec-install-toolchain" class="level2" data-number="17.3">
+<h2 data-number="17.3" class="anchored" data-anchor-id="sec-install-toolchain"><span class="header-section-number">17.3</span> Compilers and build tools</h2>
+<p>mrgsolve requires a current <code>C++</code> compiler and the tools that <code>R</code> ordinarily uses to build packages from source; these include <code>make</code> and a Fortran compiler. mrgsolve has no Fortran source code, but a Fortran compiler is required to link to the <code>BLAS</code>, <code>LAPACK</code> and Fortran libraries. There are no mrgsolve-specific compiler requirements: the toolchain needed to build <code>R</code> packages with compiled code is the same toolchain needed to simulate with mrgsolve. If an <code>R</code> package with <code>C++</code> code can be built from source on the machine, mrgsolve models can be compiled there.</p>
+<p>The <code>R</code> project documents the toolchain for each platform in the <em>R Installation and Administration</em> manual: <a href="https://cran.r-project.org/doc/manuals/r-release/R-admin.html" class="uri">https://cran.r-project.org/doc/manuals/r-release/R-admin.html</a>. Always follow the <code>R</code> project’s current recommendation for compilers rather than installing an arbitrary version; the recommended toolchain changes with <code>R</code> releases.</p>
+<section id="windows" class="level3" data-number="17.3.1">
+<h3 data-number="17.3.1" class="anchored" data-anchor-id="windows"><span class="header-section-number">17.3.1</span> Windows</h3>
+<p>Install <strong>Rtools</strong>, the toolchain provided by the <code>R</code> project: <a href="https://cran.r-project.org/bin/windows/Rtools/" class="uri">https://cran.r-project.org/bin/windows/Rtools/</a></p>
+<ul>
+<li>Use the Rtools version that matches the version of <code>R</code> installed; the Rtools page lists which version goes with which <code>R</code>. Install a new Rtools when upgrading <code>R</code> to a new minor version.</li>
+<li>Use the toolchain from Rtools. Other <code>C++</code> toolchains (for example, a separately installed MinGW or Visual Studio) are not a substitute.</li>
+<li>Follow the installation instructions on the Rtools page. Recent versions of <code>R</code> find Rtools automatically after installation; restart <code>R</code> (or RStudio) after installing.</li>
+<li>For older versions of <code>R</code>, the <code>PATH</code> must include the Rtools directories. Check with <code>Sys.getenv("PATH")</code> after restarting <code>R</code>. If the installer offers an option to modify <code>PATH</code>, accept it.</li>
+</ul>
+</section>
+<section id="macos" class="level3" data-number="17.3.2">
+<h3 data-number="17.3.2" class="anchored" data-anchor-id="macos"><span class="header-section-number">17.3.2</span> macOS</h3>
+<p>Two pieces are needed: the Apple command line tools (<code>C++</code> compiler and <code>make</code>) and a Fortran compiler.</p>
+<ol type="1">
+<li><p>Install the Xcode command line tools by running the following in a terminal:</p>
+<pre><code>xcode-select --install</code></pre>
+<p>The full Xcode application is not required.</p></li>
+<li><p>Install the <code>gfortran</code> compiler recommended by the <code>R</code> project from <a href="https://cran.r-project.org/bin/macosx/tools/" class="uri">https://cran.r-project.org/bin/macosx/tools/</a>. That page also lists other tools that <code>R</code> expects on macOS and gives the installation instructions that go with each <code>R</code> release.</p></li>
+</ol>
+<p>The recommended <code>gfortran</code> is not necessarily the newest one available, and it may be described as belonging to an earlier macOS release. Use the version the <code>R</code> project recommends for the version of <code>R</code> installed, and be sure to choose the installer that matches the machine architecture (Apple silicon or Intel). Other <code>gfortran</code> builds (for example, from a package manager) often work as well, but the <code>R</code> project’s build is the one known to be compatible.</p>
+</section>
+<section id="linux" class="level3" data-number="17.3.3">
+<h3 data-number="17.3.3" class="anchored" data-anchor-id="linux"><span class="header-section-number">17.3.3</span> Linux</h3>
+<p>Install the compilers and build tools with the system package manager. On Debian or Ubuntu:</p>
+<pre><code>sudo apt-get update
+sudo apt-get install build-essential gfortran</code></pre>
+<p><code>R</code> itself is available as <code>r-base</code> or from the CRAN repositories for Debian and Ubuntu (see <a href="https://cran.r-project.org/bin/linux/" class="uri">https://cran.r-project.org/bin/linux/</a>). Installing <code>r-base-dev</code> brings in the packages needed to build <code>R</code> packages from source.</p>
+<p>On other distributions, install the equivalent <code>gcc</code>, <code>g++</code>, <code>gfortran</code> and <code>make</code> packages. Many distributions ship these tools already; Docker images and minimal server installs commonly do not.</p>
+</section>
+</section>
+<section id="checking-the-installation" class="level2" data-number="17.4">
+<h2 data-number="17.4" class="anchored" data-anchor-id="checking-the-installation"><span class="header-section-number">17.4</span> Checking the installation</h2>
+<p>The <code>pkgbuild</code> package can check whether the build tools are available to <code>R</code></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pkgbuild<span class="sc">::</span><span class="fu">check_build_tools</span>(<span class="at">debug =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>This compiles a small test program and reports whether the system is ready to build packages. The location of <code>make</code> can be checked with</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">Sys.which</span>(<span class="st">"make"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>To test mrgsolve itself, load the package and compile a model from the model library</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(mrgsolve)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">modlib</span>(<span class="st">"pk1"</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">mrgsim</span>(mod, <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">100</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>If the model compiles and the simulation returns output, the installation is complete.</p>
+</section>
+<section id="troubleshooting" class="level2" data-number="17.5">
+<h2 data-number="17.5" class="anchored" data-anchor-id="troubleshooting"><span class="header-section-number">17.5</span> Troubleshooting</h2>
+<ul>
+<li><strong>Models fail to build</strong> with messages from <code>make</code> or the compiler, or with “the model build step failed”: the toolchain is missing, not on the <code>PATH</code> or is not the version <code>R</code> expects. Run <code>pkgbuild::check_build_tools(debug = TRUE)</code> and review the output. The error text from the compiler is printed when the model is built.</li>
+<li><strong>Updated <code>R</code> and models stopped building</strong> (Windows and macOS): the build tools often need to be updated with a new <code>R</code> version. Install the toolchain that goes with the new <code>R</code>.</li>
+<li><strong>Errors after a compiler or <code>R</code> update on models that built before</strong>: remove the previously built model files and compile again; see <a href="lifecycle.html" class="quarto-xref"><span>Appendix C</span></a> for where the build files are written.</li>
+<li><strong>Questions and bug reports</strong>: post to the issue tracker at <a href="https://github.com/metrumresearchgroup/mrgsolve/issues" class="uri">https://github.com/metrumresearchgroup/mrgsolve/issues</a>. Include the output of <code>sessionInfo()</code> and the full compiler error message.</li>
+</ul>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

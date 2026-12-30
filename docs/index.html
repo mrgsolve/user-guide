@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Kyle Baron">
-<meta name="dcterms.date" content="2026-12-29">
+<meta name="dcterms.date" content="2026-12-30">
 
 <title>mrgsolve user guide</title>
 <style>
@@ -294,7 +294,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 29, 2026</p>
+      <p class="date">December 30, 2026</p>
     </div>
   </div>
   
@@ -316,10 +316,12 @@ ul.task-list li input[type="checkbox"] {
 <p>If you are accessing the user guide via html, you should be able to see a table of contents on the left. That has a lot of detail in there so I’m going to give you high-level overview of what is here (the high-level should be pretty clear in the pdfbook).</p>
 <ul>
 <li><a href="components.html" class="quarto-xref"><span>1&nbsp; Model components</span></a> tells you about what is in the mrgsolve model object (like parameters, compartments, C++ functions and the like)</li>
-<li><a href="specification.html" class="quarto-xref"><span>2&nbsp; Model specification</span></a> tells you about model specification. There are two main sections to this chapter: <a href="specification.html#sec-code-blocks" class="quarto-xref"><span>Code blocks</span></a>) lists the different model code blocks and <a href="specification.html#sec-variables-macros" class="quarto-xref"><span>Variables and macros</span></a>) lists the different variables that you can get (or set) in the different code blocks</li>
-<li><a href="read-write.html" class="quarto-xref"><span>4&nbsp; Read and write models</span></a> shows some brief examples for how to read in model files as well as new functionality with mrgsolve 1.5.1 that lets you <em>write</em> a model back to file</li>
+<li><a href="specification.html" class="quarto-xref"><span>2&nbsp; Model specification</span></a> tells you about model specification. There are two main sections to this chapter: <a href="specification.html#sec-code-blocks" class="quarto-xref"><span>Code blocks</span></a> lists the different model code blocks and <a href="specification.html#sec-variables-macros" class="quarto-xref"><span>Variables and macros</span></a> lists the different variables that you can get (or set) in the different code blocks</li>
+<li><a href="nonmem.html" class="quarto-xref"><span>3&nbsp; Working with NONMEM code</span></a> describes features that make it easier to move code between NONMEM and mrgsolve and the tools that convert NONMEM code to mrgsolve code</li>
+<li><a href="read-write.html" class="quarto-xref"><span>4&nbsp; Read and write models</span></a> shows some brief examples for how to read in model files as well as functionality (added in mrgsolve 1.5.0) that lets you <em>write</em> a model back to file</li>
 <li><a href="datasets.html" class="quarto-xref"><span>5&nbsp; Input data sets</span></a> shows you how to format input data sets</li>
 <li><a href="event.html" class="quarto-xref"><span>6&nbsp; Event objects</span></a> shows you how to create and work with simple data set objects called <code>event</code> objects</li>
+<li><a href="dose-events.html" class="quarto-xref"><span>7&nbsp; Dose events</span></a> shows how to implement bolus and infusion doses, including bioavailability, lag time and steady-state infusions</li>
 <li><a href="matrix.html" class="quarto-xref"><span>8&nbsp; Model matrices</span></a> shows how to work with model matrices</li>
 <li><a href="output.html" class="quarto-xref"><span>9&nbsp; Simulated output</span></a> tells you about the simulated output object and how you can work with it</li>
 <li><a href="sequence.html" class="quarto-xref"><span>10&nbsp; Simulation sequence</span></a> dives into the simulation sequence, showing you the steps that mrgsolve takes to work through a problem</li>
@@ -335,7 +337,7 @@ ul.task-list li input[type="checkbox"] {
 <li><a href="mtime.html" class="quarto-xref"><span>14&nbsp; Modeled events</span></a> talks about modeled events (discontinuities in the simulation that are triggered from within the model rather than from the data set)</li>
 <li><a href="topics.html" class="quarto-xref"><span>15&nbsp; Topics</span></a> is a collection of applied examples on different topics</li>
 <li><a href="q-and-a.html" class="quarto-xref"><span>16&nbsp; Questions and answers</span></a> are brief questions and answers providing some bits of information that don’t obviously fit into another chapter</li>
-<li><a href="install.html" class="quarto-xref"><span>17&nbsp; Installation</span></a> provides links to some Wiki pages that can help with installation</li>
+<li><a href="install.html" class="quarto-xref"><span>17&nbsp; Installation</span></a> gives instructions for installing mrgsolve and the compilers that it requires on Windows, macOS and Linux</li>
 </ul>
 <p>The appendices follow the main chapters:</p>
 <ul>
@@ -358,7 +360,7 @@ ul.task-list li input[type="checkbox"] {
 <li>Gallery: <a href="https://github.com/mrgsolve/gallery">github.com/mrgsolve/gallery</a></li>
 </ul>
 <hr>
-<p>This book was assembled on Tue Dec 29 21:11:21 2026 with mrgsolve version 2.1.0.9000.</p>
+<p>This book was assembled on Wed Dec 30 07:15:37 2026 with mrgsolve version 2.1.0.9000.</p>
 
 
 </section>

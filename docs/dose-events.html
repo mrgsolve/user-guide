@@ -109,6 +109,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -310,7 +339,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#infusion-dose" id="toc-infusion-dose" class="nav-link" data-scroll-target="#infusion-dose"><span class="header-section-number">7.3.2</span> Infusion dose</a></li>
   </ul></li>
   <li><a href="#lag-time" id="toc-lag-time" class="nav-link" data-scroll-target="#lag-time"><span class="header-section-number">7.4</span> Lag time</a></li>
-  <li><a href="#steady-state-infusion" id="toc-steady-state-infusion" class="nav-link" data-scroll-target="#steady-state-infusion"><span class="header-section-number">7.5</span> Steady-state infusion</a></li>
+  <li><a href="#sec-steady-state-infusion" id="toc-sec-steady-state-infusion" class="nav-link" data-scroll-target="#sec-steady-state-infusion"><span class="header-section-number">7.5</span> Steady-state infusion</a></li>
   </ul>
 </nav>
     </div>
@@ -319,7 +348,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title"><span id="dose-events-chapter" class="quarto-section-identifier"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Dose events</span></span></h1>
+<h1 class="title"><span id="sec-dose-events" class="quarto-section-identifier"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Dose events</span></span></h1>
 </div>
 
 
@@ -336,10 +365,53 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>mrgsolve can implement both bolus and infusion doses. Ordinarily, this is accomplished through an input data set (<a href="datasets.html" class="quarto-xref"><span>Chapter 5</span></a> and <a href="event.html" class="quarto-xref"><span>Chapter 6</span></a>). Doses can also be implemented from within the model itself (<a href="plugins.html#sec-plugin-evtools" class="quarto-xref"><span>Section 12.6</span></a>).</p>
+<p>mrgsolve can implement both bolus and infusion doses. Ordinarily, doses are implemented through an input data set (<a href="datasets.html" class="quarto-xref"><span>Chapter 5</span></a> and <a href="event.html" class="quarto-xref"><span>Chapter 6</span></a>). Doses can also be implemented from within the model itself (<a href="plugins.html#sec-plugin-evtools" class="quarto-xref"><span>Section 12.6</span></a>).</p>
+<p>Every dose record has an <code>evid</code> of 1, an <code>amt</code> and a <code>cmt</code>. The <code>cmt</code> can be the compartment number or name; the default is compartment 1. Adding <code>rate</code> makes the dose an infusion. Use <code>ii</code> and <code>addl</code> to repeat a dose (including an infusion) at a regular interval; see <a href="datasets.html" class="quarto-xref"><span>Chapter 5</span></a>.</p>
+<p>Model code can modify how a dose is administered. The following variables are set in <code>$PK</code> (or <code>$MAIN</code>) for compartment <code>CMT</code>:</p>
+<div id="tbl-dose-vars" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-dose-vars-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;7.1: Dose modifying variables
+</figcaption>
+<div aria-describedby="tbl-dose-vars-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: left;">Sets</th>
+<th style="text-align: left;"><code>nm-vars</code> equivalent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>F_CMT</code></td>
+<td style="text-align: left;">bioavailability</td>
+<td style="text-align: left;"><code>F1</code>, <code>F2</code>, …</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ALAG_CMT</code></td>
+<td style="text-align: left;">lag time</td>
+<td style="text-align: left;"><code>ALAG1</code>, <code>ALAG2</code>, …</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>R_CMT</code></td>
+<td style="text-align: left;">infusion rate</td>
+<td style="text-align: left;"><code>R1</code>, <code>R2</code>, …</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>D_CMT</code></td>
+<td style="text-align: left;">infusion duration</td>
+<td style="text-align: left;"><code>D1</code>, <code>D2</code>, …</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>In this table, <code>CMT</code> is the compartment name (e.g.&nbsp;<code>F_A1</code> for compartment <code>A1</code>) and the numbered versions are available with the <code>nm-vars</code> plugin (<a href="plugins.html#sec-plugin-nm-vars" class="quarto-xref"><span>Section 12.2</span></a>).</p>
 <section id="bolus-dose" class="level2" data-number="7.1">
 <h2 data-number="7.1" class="anchored" data-anchor-id="bolus-dose"><span class="header-section-number">7.1</span> Bolus dose</h2>
-<p>A bolus dose is implemented by adding the dose amount to the indicated compartment. To implement a bolus dose, use event ID <code>1</code>.</p>
+<p>A bolus dose is implemented by adding the dose amount to the indicated compartment. To implement a bolus dose, use <code>evid = 1</code>.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">modlib</span>(<span class="st">"pk1cmt"</span>, <span class="at">end =</span> <span class="dv">72</span>, <span class="at">delta =</span> <span class="fl">0.1</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -354,7 +426,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p>In this example, to give the dose at 10 hours, the system is advanced to the time of the dose record and the 100 unit dose amount is added to the first compartment. Before the problem continues, the ODE solver is reset, creating a discontinuity in the simulation. Specifically, the solver restarts with a new initial value (the amount already in <code>EV</code> at the time of the dose plus the added dose amount).</p>
+<p>To give the dose at 10 hours, the system is advanced to the time of the dose record and the 100 unit dose amount is added to the first compartment. Before the problem continues, the ODE solver is reset, creating a discontinuity in the simulation. The solver restarts with a new initial value: the amount already in the compartment (<code>EV</code>) at the time of the dose plus the added dose amount.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -365,7 +437,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>In the previous example, we specified each argument in the <code>ev()</code> constructor. All of the arguments were specified at their default values (e.g., <code>time = 0</code>, <code>evid = 1</code>) for clarity. The same event object can be created with</p>
+<p>In the previous example, every argument to the <code>ev()</code> constructor was specified. All of the arguments were specified at their default values (e.g., <code>time = 0</code>, <code>evid = 1</code>) for clarity, except for the values of <code>time</code> and <code>amt</code>. The same event object can be created with</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>dose <span class="ot">&lt;-</span> <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">100</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -375,7 +447,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="intermittent-infusion" class="level2" data-number="7.2">
 <h2 data-number="7.2" class="anchored" data-anchor-id="intermittent-infusion"><span class="header-section-number">7.2</span> Intermittent infusion</h2>
-<p>To implement a single, zero-order, intermittent infusion dose, specify a <code>rate</code> in the data set or event object for the dose. We can convert the previous bolus dose as an infusion like this</p>
+<p>To implement a single, zero-order, intermittent infusion dose, specify a <code>rate</code> in the data set or event object for the dose. The previous bolus dose is converted to an infusion like this</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>dose <span class="ot">&lt;-</span> <span class="fu">ev</span>(<span class="at">time =</span> <span class="dv">10</span>, <span class="at">evid =</span> <span class="dv">1</span>, <span class="at">amt =</span> <span class="dv">100</span>, <span class="at">rate =</span> <span class="dv">10</span>, <span class="at">cmt =</span> <span class="dv">1</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -388,13 +460,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p>Because there was a 100 mg dose infused at a rate of 10 mg/hr, the duration of the infusion is 10 hours. In this case, mrgsolve integrates up to the time of the infusion dose and starts a zero-order infusion at the specified rate. At the time the dose is started, mrgsolve schedules another event to turn the infusion off. Discontinuities (ODE solver resets) are introduced in the simulation at the times when infusions start or end.</p>
-<p>While infusions are sometimes thought of as extra-vascular administration (like an IV infusion), these doses can be administered to any compartment in the model.</p>
-<p>This is an intermittent dose because it has a definite start and end time.</p>
+<p>The duration of the infusion is</p>
+<p><span class="math display">\[
+\text{duration} = \frac{F \times \text{amt}}{\text{rate}}
+\]</span></p>
+<p>where <span class="math inline">\(F\)</span> is the bioavailability (1 unless set in the model). Here, a 100 mg dose infused at a rate of 10 mg/hr has a duration of 10 hours. mrgsolve integrates up to the time of the infusion dose and starts a zero-order infusion at the specified rate. When the infusion starts, mrgsolve schedules another event to turn the infusion off. Discontinuities (ODE solver resets) are introduced in the simulation at the times when infusions start or end.</p>
+<p>This is an intermittent infusion because it has a definite start and end time. Infusions can be administered to any compartment in the model; they are not limited to compartments that represent the central or vascular space.</p>
+<p>A non-zero <code>rate</code> requires a positive <code>amt</code>. A record with <code>rate &gt; 0</code> and <code>amt = 0</code> is an error, except for a steady-state infusion record (<a href="#sec-steady-state-infusion" class="quarto-xref"><span>Section 7.5</span></a>).</p>
 <section id="modeled-infusion-rate-and-duration" class="level3" data-number="7.2.1">
 <h3 data-number="7.2.1" class="anchored" data-anchor-id="modeled-infusion-rate-and-duration"><span class="header-section-number">7.2.1</span> Modeled infusion rate and duration</h3>
-<p>In certain cases, we’d like to model the infusion rate or the infusion duration. In that case, we cannot specify <code>rate</code> in the data set prior to the simulation; it must be set in the model itself.</p>
-<p>To do this, enter the infusion rate or duration in the <code>$PK</code> block. We’ll expand the example to model the duration of an infusion over 20 hours. We write the model with <code>D_A1 = 20;</code> to indicate that any infusion in to the <code>A1</code> (depot) compartment should have a duration of 20 hours. Here, we use <code>advan = 2</code> to get a one-compartment model with a depot compartment; the compartments are named <code>A1</code> (depot) and <code>A2</code> (central) by default.</p>
+<p>In some cases, the infusion rate or the infusion duration is a model quantity (for example, a parameter or a covariate effect). Then <code>rate</code> cannot be fixed in the data set prior to the simulation; the rate or duration is set in the model.</p>
+<p>To model the infusion rate, assign <code>R_CMT</code> in <code>$PK</code>. To model the infusion duration, assign <code>D_CMT</code>. The following model uses <code>D_A1 = 20;</code> so that any infusion into the <code>A1</code> compartment has a duration of 20 hours. The model uses <code>advan = 2</code> to get a one-compartment model with a depot compartment; the compartments are named <code>A1</code> (depot) and <code>A2</code> (central) by default.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>code <span class="ot">&lt;-</span> <span class="st">'</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="st">$PARAM CL = 1, V = 20, KA = 1</span></span>
@@ -406,21 +482,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mcode_cache</span>(<span class="st">"dose-events-1"</span>, code, <span class="at">end =</span> <span class="dv">72</span>, <span class="at">delta =</span> <span class="fl">0.1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>To model the infusion rate, use <code>R_A1 = 5;</code> to get a duration of 20 hours for 100 mg dose.</p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p><code>R_A1</code> and <code>D_A1</code> are the original variables to set for modeling infusion rate and duration, respectively. NONMEM uses <code>Rn</code> and <code>Dn</code> instead, where <code>n</code> is the compartment number (i.e.&nbsp;<code>R1</code> and <code>D1</code>). To use this syntax instead, you need to invoke the <code>nm-vars</code> plugin (<a href="plugins.html#sec-plugin-nm-vars" class="quarto-xref"><span>Section 12.2</span></a>).</p>
-</div>
-</div>
-<p>When modeling the infusion duration or rate, you must set <code>RATE</code> to <code>-1</code> (modeled infusion rate) or <code>-2</code> (modeled infusion duration) in your input data set or event object. In our case we modify the <code>rate</code> item in the event object to <code>-2</code> because we are modeling the infusion duration.</p>
+<p>When the rate or duration is modeled, set <code>rate</code> in the data set or event object to <code>-1</code> (modeled rate) or <code>-2</code> (modeled duration). Here, the duration is modeled, so <code>rate</code> is set to <code>-2</code>.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>dose_d <span class="ot">&lt;-</span> <span class="fu">mutate</span>(dose, <span class="at">rate =</span> <span class="sc">-</span><span class="dv">2</span>)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -433,50 +495,30 @@ Note
 </div>
 </div>
 </div>
-<p>mrgsolve will warn you if you have not provided a <code>RATE</code> data item that is consistent with your model. So, we would get warned if we forgot to set <code>RATE = -2</code>.</p>
+<p>To model the rate instead, set <code>R_A1</code> and use <code>rate = -1</code>. This model and dose give a 100 mg dose at a rate of 5 mg/hr; the infusion lasts 20 hours.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">mrgsim</span>(mod, dose)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>. Warning in (function (x, data, idata = no_idata_set(), carry_out = carry.out, :
-. [mrgsolve] RATE is not -2 on a dosing record with modeled infusion duration;
-. either set the modeled duration to zero or use the `@!check_modeled_infusions`
-. block option for $MAIN/$PK to silence this warning.</code></pre>
-</div>
-</div>
-<p>Note that it is not unreasonable to request either / both bolus or infusion doses into a compartment with a modeled infusion duration or rate. To enable this behavior, you can either write logic into <code>$PK</code> that detects the dose type and set either <code>R_CMT</code> or <code>D_CMT</code> to a positive number for an infusion or 0 for bolus; this will silence the warning from mrgsolve. A more global option is to set the <code>@!check_modeled_infusions</code> option on the <code>$PK</code> (or <code>$MAIN</code>) block.</p>
-</section>
-</section>
-<section id="bioavailability" class="level2" data-number="7.3">
-<h2 data-number="7.3" class="anchored" data-anchor-id="bioavailability"><span class="header-section-number">7.3</span> Bioavailability</h2>
-<section id="bolus-dose-1" class="level3" data-number="7.3.1">
-<h3 data-number="7.3.1" class="anchored" data-anchor-id="bolus-dose-1"><span class="header-section-number">7.3.1</span> Bolus dose</h3>
-<p>When you specify a bioavailability factor for bolus doses, mrgsolve multiplies the dose amount by that factor just before administering the dose.</p>
-<p>To illustrate, we code a model with <code>F = 0.5</code> through a parameter named <code>BA</code>.</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>code <span class="ot">&lt;-</span> <span class="st">'</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="st">$PARAM CL = 1, V = 20, KA = 1, BA = 0.5</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="st">$PKMODEL advan = 2, trans = 2</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="st">$PK</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="st">F_A1 = BA;</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mcode_cache</span>(<span class="st">"dose-events-2"</span>, code, <span class="at">end =</span> <span class="dv">72</span>, <span class="at">delta =</span> <span class="fl">0.1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>In the bolus dose case, this will be as if we had given 50 mg rather than 100 mg.</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>dose <span class="ot">&lt;-</span> <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">100</span>, <span class="at">time =</span> <span class="dv">10</span>) </span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mrgsim</span>(mod, dose) <span class="sc">%&gt;%</span> <span class="fu">plot</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>code <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="st">$PARAM CL = 1, V = 20, KA = 1</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="st">$PKMODEL advan = 2, trans = 2</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="st">$PK</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="st">R_A1 = 5;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>mod_r <span class="ot">&lt;-</span> <span class="fu">mcode_cache</span>(<span class="st">"dose-events-1r"</span>, code, <span class="at">end =</span> <span class="dv">72</span>, <span class="at">delta =</span> <span class="fl">0.1</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>dose_r <span class="ot">&lt;-</span> <span class="fu">mutate</span>(dose, <span class="at">rate =</span> <span class="sc">-</span><span class="dv">1</span>)</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="fu">mrgsim</span>(mod_r, dose_r) <span class="sc">%&gt;%</span> <span class="fu">plot</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="dose-events_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="dose-events_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
 </div>
-<p>Note that <code>F_CMT</code> can be greater than 1. In this case, you can <em>increase</em> the effective dose administered.</p>
+<p>When <code>rate = -1</code>, the modeled rate must be positive; otherwise, mrgsolve issues an error.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -487,34 +529,69 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>To get the NONMEM-like syntax <code>F1</code> or <code>F3</code> for bioavailability, invoke the <code>nm-vars</code> plugin (<a href="plugins.html#sec-plugin-nm-vars" class="quarto-xref"><span>Section 12.2</span></a>).</p>
+<p><code>R_A1</code> and <code>D_A1</code> are the original variables for modeling infusion rate and duration, respectively. NONMEM uses <code>Rn</code> and <code>Dn</code> instead, where <code>n</code> is the compartment number (i.e.&nbsp;<code>R1</code> and <code>D1</code>). To use this syntax instead, invoke the <code>nm-vars</code> plugin (<a href="plugins.html#sec-plugin-nm-vars" class="quarto-xref"><span>Section 12.2</span></a>).</p>
+</div>
+</div>
+<p>mrgsolve issues a warning when the <code>rate</code> data item is not consistent with the model. For example, the following simulation gives a warning because the model has a modeled duration but the dose record has <code>rate = 10</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">mrgsim</span>(mod, dose)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>. Warning in (function (x, data, idata = no_idata_set(), carry_out = carry.out, :
+. [mrgsolve] RATE is not -2 on a dosing record with modeled infusion duration;
+. either set the modeled duration to zero or use the `@!check_modeled_infusions`
+. block option for $MAIN/$PK to silence this warning.</code></pre>
+</div>
+</div>
+<p>A model can still receive bolus or fixed-rate infusion doses into a compartment with a modeled infusion rate or duration. To enable this behavior, either</p>
+<ul>
+<li>write logic into <code>$PK</code> that detects the dose type and sets <code>R_CMT</code> or <code>D_CMT</code> to a positive number for an infusion or to 0 for a bolus; this silences the warning, or</li>
+<li>set the <code>@!check_modeled_infusions</code> option on the <code>$PK</code> (or <code>$MAIN</code>) block to turn off the check globally.</li>
+</ul>
+</section>
+</section>
+<section id="bioavailability" class="level2" data-number="7.3">
+<h2 data-number="7.3" class="anchored" data-anchor-id="bioavailability"><span class="header-section-number">7.3</span> Bioavailability</h2>
+<p>mrgsolve multiplies the dose amount by the bioavailability factor (<code>F_CMT</code>) just before administering the dose. A value greater than 1 increases the effective dose.</p>
+<section id="bolus-dose-1" class="level3" data-number="7.3.1">
+<h3 data-number="7.3.1" class="anchored" data-anchor-id="bolus-dose-1"><span class="header-section-number">7.3.1</span> Bolus dose</h3>
+<p>The following model sets <code>F_A1 = 0.5</code> through a parameter named <code>BA</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>code <span class="ot">&lt;-</span> <span class="st">'</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="st">$PARAM CL = 1, V = 20, KA = 1, BA = 0.5</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="st">$PKMODEL advan = 2, trans = 2</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="st">$PK</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="st">F_A1 = BA;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mcode_cache</span>(<span class="st">"dose-events-2"</span>, code, <span class="at">end =</span> <span class="dv">72</span>, <span class="at">delta =</span> <span class="fl">0.1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>For a bolus dose, this is the same as giving 50 mg rather than 100 mg.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>dose <span class="ot">&lt;-</span> <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">100</span>, <span class="at">time =</span> <span class="dv">10</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mrgsim</span>(mod, dose) <span class="sc">%&gt;%</span> <span class="fu">plot</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="dose-events_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
 </div>
 </div>
 </section>
 <section id="infusion-dose" class="level3" data-number="7.3.2">
 <h3 data-number="7.3.2" class="anchored" data-anchor-id="infusion-dose"><span class="header-section-number">7.3.2</span> Infusion dose</h3>
-<p>When you specify a bioavailability factor for an infusion, mrgsolve again multiplies the dose amount by the bioavailability factor. When you have given and infusion rate or modeled the rate, changing the bioavailability factor from 1 will <em>change the duration of the infusion</em>: setting <code>F_CMT</code> less than 1 will reduce the infusion duration and setting <code>F_CMT</code> greater than 1 will increase the duration of the infusion.</p>
-<p>We use the same model and do sensitivity analysis on <code>BA</code> to look at how infusion duration change when rate is fixed.</p>
+<p>For an infusion, the dose amount is also multiplied by the bioavailability factor. When the rate is fixed in the data set or modeled with <code>R_CMT</code>, changing the bioavailability from 1 changes the <em>duration of the infusion</em>: <code>F_CMT</code> less than 1 shortens the infusion and <code>F_CMT</code> greater than 1 lengthens it.</p>
+<p>The following simulation uses the same model with different values of <code>BA</code> (set through an <code>idata_set</code>) and a fixed <code>rate</code> of 10 in the event object.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>code <span class="ot">&lt;-</span> <span class="st">'</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="st">$PARAM CL = 1, V = 20, KA = 1, BA = 0.5</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="st">$PKMODEL advan = 2, trans = 2</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="st">$PK</span></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="st">F_A1 = BA;</span></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mcode_cache</span>(<span class="st">"dose-events-2"</span>, code, <span class="at">end =</span> <span class="dv">72</span>, <span class="at">delta =</span> <span class="fl">0.1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>The key here is that we fix <code>RATE</code> to 10 in the data / event object.</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>dose <span class="ot">&lt;-</span> <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">100</span>, <span class="at">time =</span> <span class="dv">10</span>, <span class="at">rate =</span> <span class="dv">10</span>) </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>dose <span class="ot">&lt;-</span> <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">100</span>, <span class="at">time =</span> <span class="dv">10</span>, <span class="at">rate =</span> <span class="dv">10</span>)</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>idata <span class="ot">&lt;-</span> <span class="fu">expand.idata</span>(<span class="at">BA =</span> <span class="fu">c</span>(<span class="fl">1.5</span>, <span class="dv">1</span>, <span class="fl">0.5</span>))</span>
 <span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">mrgsim_ei</span>(mod, dose, idata, <span class="at">end =</span> <span class="dv">40</span>, <span class="at">recover =</span> <span class="st">"BA"</span>)</span>
 <span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(out, A1 <span class="sc">~</span> time <span class="sc">|</span><span class="fu">factor</span>(BA), <span class="at">scales =</span> <span class="fu">list</span>(<span class="at">y =</span> <span class="fu">list</span>(<span class="at">relation =</span> <span class="st">"same"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(out, A1 <span class="sc">~</span> time <span class="sc">|</span> <span class="fu">factor</span>(BA), <span class="at">scales =</span> <span class="fu">list</span>(<span class="at">y =</span> <span class="fu">list</span>(<span class="at">relation =</span> <span class="st">"same"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -523,7 +600,11 @@ Note
 </div>
 </div>
 </div>
-<p>When you model the infusion duration, the infusion will run for that duration regardless of the bioavailability.</p>
+<p>When the duration is modeled, the infusion runs for the modeled duration regardless of the bioavailability. The rate is then</p>
+<p><span class="math display">\[
+\text{rate} = \frac{F \times \text{amt}}{D}
+\]</span></p>
+<p>so that reducing the bioavailability reduces the infusion rate and the maximum amount in the compartment. The following model has a modeled duration of 20 hours; use <code>rate = -2</code> in the data set.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>code <span class="ot">&lt;-</span> <span class="st">'</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="st">$PARAM CL = 1, V = 20, KA = 1, BA = 0.5</span></span>
@@ -536,9 +617,8 @@ Note
 <span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mcode_cache</span>(<span class="st">"dose-events-3"</span>, code, <span class="at">end =</span> <span class="dv">40</span>, <span class="at">delta =</span> <span class="fl">0.1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Be sure to use <code>rate = -2</code> in the data set.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>dose <span class="ot">&lt;-</span> <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">100</span>, <span class="at">time =</span> <span class="dv">10</span>, <span class="at">rate =</span> <span class="sc">-</span><span class="dv">2</span>) </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>dose <span class="ot">&lt;-</span> <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">100</span>, <span class="at">time =</span> <span class="dv">10</span>, <span class="at">rate =</span> <span class="sc">-</span><span class="dv">2</span>)</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>out <span class="ot">&lt;-</span> <span class="fu">mrgsim_ei</span>(mod, dose, idata, <span class="at">end =</span> <span class="dv">40</span>, <span class="at">recover =</span> <span class="st">"BA"</span>)</span>
 <span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -551,12 +631,12 @@ Note
 </div>
 </div>
 </div>
-<p>With the duration fixed, reducing the bioavailability reduces the maximum concentration from the dose.</p>
+<p>Bioavailability does not apply to the rate of a steady-state infusion (<a href="#sec-steady-state-infusion" class="quarto-xref"><span>Section 7.5</span></a>).</p>
 </section>
 </section>
 <section id="lag-time" class="level2" data-number="7.4">
 <h2 data-number="7.4" class="anchored" data-anchor-id="lag-time"><span class="header-section-number">7.4</span> Lag time</h2>
-<p>Adding a lag time to your model simply pushes the effective time of dose administration into the future. This example sets the lag time of 5 hours.</p>
+<p>A lag time pushes the effective time of dose administration into the future. The following model sets a lag time of 5 hours.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>code <span class="ot">&lt;-</span> <span class="st">'</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="st">$PARAM CL = 1, V = 20, KA = 1, LT = 5</span></span>
@@ -567,19 +647,6 @@ Note
 <span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="st">'</span></span>
 <span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">mcode_cache</span>(<span class="st">"dose-events-4"</span>, code, <span class="at">end =</span> <span class="dv">40</span>, <span class="at">delta =</span> <span class="fl">0.1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>To get the NONMEM-like syntax <code>ALAG1</code> or <code>ALAG3</code> for lag times, invoke the <code>nm-vars</code> plugin (<a href="plugins.html#sec-plugin-nm-vars" class="quarto-xref"><span>Section 12.2</span></a>).</p>
-</div>
 </div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>dose <span class="ot">&lt;-</span> <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">100</span>, <span class="at">time =</span> <span class="dv">10</span>)</span>
@@ -593,11 +660,12 @@ Note
 </div>
 </div>
 </div>
-<p>Lag times work the same for bolus doses and intermittent infusions.</p>
+<p>Lag times work the same way for bolus doses and intermittent infusions. For an infusion, the start and the end of the infusion are both shifted by the lag time (a 10 hour infusion given at time 10 with a 5 hour lag runs from time 15 to time 25). Lag time can be combined with bioavailability.</p>
+<p>See <a href="sequence.html" class="quarto-xref"><span>Chapter 10</span></a> for how lagged doses are handled in the simulation sequence.</p>
 </section>
-<section id="steady-state-infusion" class="level2" data-number="7.5">
-<h2 data-number="7.5" class="anchored" data-anchor-id="steady-state-infusion"><span class="header-section-number">7.5</span> Steady-state infusion</h2>
-<p>A steady-state infusion is a single, infinitely long infusion at a specified rate. For example, you start a zero-order infusion at a given rate and keep it running at that rate out to steady state. You can do that in mrgsolve by specifying the infusion rate with the <code>SS = 1</code> flag, but zero in <code>AMT</code>.</p>
+<section id="sec-steady-state-infusion" class="level2" data-number="7.5">
+<h2 data-number="7.5" class="anchored" data-anchor-id="sec-steady-state-infusion"><span class="header-section-number">7.5</span> Steady-state infusion</h2>
+<p>A steady-state infusion record places the system at the steady state that results from a continuous infusion at a specified rate. To use it, set the infusion <code>rate</code>, <code>ss = 1</code> and <code>amt = 0</code>.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">modlib</span>(<span class="st">"pk1cmt"</span>, <span class="at">end =</span> <span class="dv">48</span>, <span class="at">delta =</span> <span class="fl">0.1</span>, <span class="at">start =</span> <span class="fl">0.1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
@@ -614,19 +682,22 @@ Note
 </div>
 </div>
 </div>
-<p>Notice that <code>CP</code> is 10 at <code>time = 0</code>. This is because we gave a 10 mg/h infusion and clearance was 1. Then the steady state concentration should be 10.</p>
+<p>At <code>time = 0</code>, <code>CP</code> is 10. With a 10 mg/h infusion and a clearance of 1, the steady-state concentration is <code>rate / CL</code></p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>dose<span class="sc">$</span>rate <span class="sc">/</span> mod<span class="sc">$</span>CL</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>. [1] 10</code></pre>
 </div>
 </div>
-<p>The steady-state infusion dose record just gets to Css at the time of the record. If additional doses are desired, they need to be coded into the data set after the steady state infusion record.</p>
-<p>Let’s reduce clearance to check.</p>
+<p>The record only brings the system to steady state at the time of the record; the infusion does not continue afterward. In the plot, the concentration declines from the steady-state value after time 0. (The simulation starts at <code>start = 0.1</code> to avoid a duplicate output row at time 0 from the dose record and the observation.)</p>
+<p>To keep the infusion running, add an infusion record that is long enough to cover the simulation, immediately after the steady-state record. In this example, the second record infuses 10000 mg at 10 mg/h (1000 hours).</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">param</span>(mod, <span class="at">CL =</span> <span class="fl">0.5</span>)</span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mrgsim</span>(mod, dose) <span class="sc">%&gt;%</span> <span class="fu">plot</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>dose <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">0</span>, <span class="at">rate =</span> <span class="dv">10</span>, <span class="at">ss =</span> <span class="dv">1</span>, <span class="at">cmt =</span> <span class="dv">2</span>),</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ev</span>(<span class="at">amt =</span> <span class="dv">10000</span>, <span class="at">rate =</span> <span class="dv">10</span>, <span class="at">cmt =</span> <span class="dv">2</span>, <span class="at">time =</span> <span class="fl">0.0001</span>)</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="fu">mrgsim</span>(mod, dose) <span class="sc">%&gt;%</span> <span class="fu">plot</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -635,7 +706,21 @@ Note
 </div>
 </div>
 </div>
-<p>Now, we get the expected Css of 20 mg/L.</p>
+<p>Any other doses are coded into the data set after the steady-state infusion record.</p>
+<p>The steady-state concentration depends on clearance. With <code>CL</code> reduced to 0.5, the steady-state concentration is 20.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>mod <span class="ot">&lt;-</span> <span class="fu">param</span>(mod, <span class="at">CL =</span> <span class="fl">0.5</span>)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mrgsim</span>(mod, dose) <span class="sc">%&gt;%</span> <span class="fu">plot</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="dose-events_files/figure-html/unnamed-chunk-19-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>See <a href="steady-state.html" class="quarto-xref"><span>Chapter 11</span></a> for more on steady-state dosing.</p>
 
 
 </section>

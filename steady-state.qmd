@@ -81,9 +81,11 @@ infus <- ev(amt = 0, rate = 5, ss = 1, cmt = "CENT")
 mrgsim(mod, infus, recsort = 3) %>% plot()
 ```
 
-Because `CL` is equal to 1 in this model, we see that the continuous
-(never-ending) infusion was started at steady state with a concentration of 5
-(infusion rate divided by `CL`).
+Because `CL` is equal to 1 in this model, the system starts at a steady-state
+concentration of 5 (infusion rate divided by `CL`). The record only brings the
+system to steady state at the time of the record; the infusion does not continue
+afterward, so the concentration declines. To keep the infusion running, add an
+infusion record after the steady-state record (@sec-steady-state-infusion).
 
 ## Superimposing regimens with `ss=2` {#sec-steady-state-ss2}
 

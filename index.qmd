@@ -78,8 +78,8 @@ pretty clear in the pdfbook).
 - @sec-topics is a collection of applied examples on different topics
 - @sec-q-and-a are brief questions and answers providing some bits
   of information that don't obviously fit into another chapter
-- @sec-install provides links to some Wiki pages that can help with
-  installation
+- @sec-install gives instructions for installing mrgsolve and the compilers
+  that it requires on Windows, macOS and Linux
 
 The appendices follow the main chapters:
 

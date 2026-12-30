@@ -1,6 +1,209 @@
 # Installation {#sec-install}
 
-The most up to date installation instructions can be found on our `github` site:
+Installing mrgsolve involves two steps: installing the mrgsolve package and
+installing the compilers that mrgsolve uses to build models. Both are required.
+mrgsolve translates model code to `C++`, compiles it and loads the result into
+`R` (@sec-lifecycle), so a working compiler toolchain must be present on the
+machine where models are simulated, even when mrgsolve itself is installed as a
+pre-built binary.
 
-[https://github.com/metrumresearchgroup/mrgsolve/](https://github.com/metrumresearchgroup/mrgsolve/)
-[https://github.com/metrumresearchgroup/mrgsolve/wiki/mrgsolve-Installation](https://github.com/metrumresearchgroup/mrgsolve/wiki/mrgsolve-Installation)
+## Prerequisites
+
+- `R`: <https://cran.r-project.org/>. The current mrgsolve release requires a
+  recent version of `R`; the minimum version is listed on the package page.
+- A compiler toolchain for `C++` and Fortran (see @sec-install-toolchain).
+- Optional but recommended: [RStudio](https://posit.co/download/rstudio-desktop/)
+  or another editor with `R` support.
+
+::: {.callout-important}
+# Local drives only
+
+Install `R` and work with mrgsolve on local disk space. Do not run mrgsolve
+from a network drive or from a folder that is synced to a cloud service (such
+as Google Drive, Dropbox or OneDrive). Models are compiled and loaded from disk,
+and network or synced locations can cause compilation and loading to fail. By
+default, the compiled model is written to the temporary directory of the `R`
+session (@sec-lifecycle).
+:::
+
+## Installing mrgsolve
+
+### CRAN
+
+The release version of mrgsolve is available on CRAN:
+<https://cran.r-project.org/package=mrgsolve>
+
+```{r}
+#| eval: false
+install.packages("mrgsolve")
+```
+
+On Windows and macOS, `install.packages()` normally installs a pre-built binary
+package. On Linux, the package is built from source, so the toolchain described
+below must be in place first.
+
+### MPN
+
+The Metrum Package Network (MPN) provides snapshots of CRAN-compatible package
+repositories, including mrgsolve and many other packages used for pharmacometric
+work, which makes it possible to install a fixed, reproducible set of package
+versions. See <https://mpn.metworx.com> for the repository URLs and instructions
+for setting `repos`.
+
+To install from MPN, pass the repository URL to `repos`
+
+```{r}
+#| eval: false
+install.packages("mrgsolve", repos = "<mpn-repository-url>")
+```
+
+where `<mpn-repository-url>` is the URL of the MPN snapshot to use, as listed on
+the MPN site. To use MPN for all package installations in the session, set the
+`repos` option instead
+
+```{r}
+#| eval: false
+options(repos = c(MPN = "<mpn-repository-url>"))
+
+install.packages("mrgsolve")
+```
+
+### GitHub
+
+The development version of mrgsolve is hosted on GitHub:
+<https://github.com/metrumresearchgroup/mrgsolve>
+
+```{r}
+#| eval: false
+remotes::install_github("metrumresearchgroup/mrgsolve")
+```
+
+The development version is always built from source, so the toolchain
+described below is required on every operating system. The development version
+may contain changes that are not yet on CRAN (see @sec-news); use the release
+version for production work.
+
+## Compilers and build tools {#sec-install-toolchain}
+
+mrgsolve requires a current `C++` compiler and the tools that `R` ordinarily
+uses to build packages from source; these include `make` and a Fortran
+compiler. mrgsolve has no Fortran source code, but a Fortran compiler is
+required to link to the `BLAS`, `LAPACK` and Fortran libraries. There are no mrgsolve-specific compiler requirements: the toolchain
+needed to build `R` packages with compiled code is the same toolchain needed to
+simulate with mrgsolve. If an `R` package with `C++` code can be built from
+source on the machine, mrgsolve models can be compiled there.
+
+The `R` project documents the toolchain for each platform in the _R
+Installation and Administration_ manual:
+<https://cran.r-project.org/doc/manuals/r-release/R-admin.html>. Always follow
+the `R` project's current recommendation for compilers rather than installing
+an arbitrary version; the recommended toolchain changes with `R` releases.
+
+### Windows
+
+Install **Rtools**, the toolchain provided by the `R` project:
+<https://cran.r-project.org/bin/windows/Rtools/>
+
+- Use the Rtools version that matches the version of `R` installed; the Rtools
+  page lists which version goes with which `R`. Install a new Rtools when
+  upgrading `R` to a new minor version.
+- Use the toolchain from Rtools. Other `C++` toolchains (for example, a
+  separately installed MinGW or Visual Studio) are not a substitute.
+- Follow the installation instructions on the Rtools page. Recent versions of
+  `R` find Rtools automatically after installation; restart `R` (or RStudio)
+  after installing.
+- For older versions of `R`, the `PATH` must include the Rtools directories.
+  Check with `Sys.getenv("PATH")` after restarting `R`. If the installer
+  offers an option to modify `PATH`, accept it.
+
+### macOS
+
+Two pieces are needed: the Apple command line tools (`C++` compiler and `make`)
+and a Fortran compiler.
+
+1. Install the Xcode command line tools by running the following in a
+   terminal:
+
+   ```
+   xcode-select --install
+   ```
+
+   The full Xcode application is not required.
+2. Install the `gfortran` compiler recommended by the `R` project from
+   <https://cran.r-project.org/bin/macosx/tools/>. That page also lists other
+   tools that `R` expects on macOS and gives the installation instructions that
+   go with each `R` release.
+
+The recommended `gfortran` is not necessarily the newest one available, and it
+may be described as belonging to an earlier macOS release. Use the version the
+`R` project recommends for the version of `R` installed, and be sure to
+choose the installer that matches the machine architecture (Apple silicon or
+Intel). Other `gfortran` builds (for example, from a package manager) often
+work as well, but the `R` project's build is the one known to be compatible.
+
+### Linux
+
+Install the compilers and build tools with the system package manager. On
+Debian or Ubuntu:
+
+```
+sudo apt-get update
+sudo apt-get install build-essential gfortran
+```
+
+`R` itself is available as `r-base` or from the CRAN repositories for Debian and
+Ubuntu (see <https://cran.r-project.org/bin/linux/>). Installing `r-base-dev`
+brings in the packages needed to build `R` packages from source.
+
+On other distributions, install the equivalent `gcc`, `g++`, `gfortran` and
+`make` packages. Many distributions ship these tools already; Docker images and
+minimal server installs commonly do not.
+
+## Checking the installation
+
+The `pkgbuild` package can check whether the build tools are available to `R`
+
+```{r}
+#| eval: false
+pkgbuild::check_build_tools(debug = TRUE)
+```
+
+This compiles a small test program and reports whether the system is ready to
+build packages. The location of `make` can be checked with
+
+```{r}
+#| eval: false
+Sys.which("make")
+```
+
+To test mrgsolve itself, load the package and compile a model from the model
+library
+
+```{r}
+#| eval: false
+library(mrgsolve)
+
+mod <- modlib("pk1")
+
+mrgsim(mod, ev(amt = 100))
+```
+
+If the model compiles and the simulation returns output, the installation is
+complete.
+
+## Troubleshooting
+
+- **Models fail to build** with messages from `make` or the compiler, or with
+  "the model build step failed": the toolchain is missing, not on the `PATH` or
+  is not the version `R` expects. Run
+  `pkgbuild::check_build_tools(debug = TRUE)` and review the output. The error text from the compiler is printed when
+  the model is built.
+- **Updated `R` and models stopped building** (Windows and macOS): the build
+  tools often need to be updated with a new `R` version. Install the toolchain
+  that goes with the new `R`.
+- **Errors after a compiler or `R` update on models that built before**: remove
+  the previously built model files and compile again; see @sec-lifecycle for
+  where the build files are written.
+- **Questions and bug reports**: post to the issue tracker at
+  <https://github.com/metrumresearchgroup/mrgsolve/issues>. Include the output
+  of `sessionInfo()` and the full compiler error message.
